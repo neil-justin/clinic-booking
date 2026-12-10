@@ -1,0 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace ClinicApi;
+
+public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbContext(options)
+{
+    public DbSet<Patient> Patients => Set<Patient>();
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<Slot> Slots => Set<Slot>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<WaitlistEntry> Waitlist => Set<WaitlistEntry>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Slot>()
+            .HasOne<Doctor>().WithMany().HasForeignKey(slot => slot.DoctorId);
+
+        modelBuilder.Entity<Booking>()
+            .HasOne<Slot>().WithMany().HasForeignKey(booking => booking.SlotId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Booking>()
+            .HasOne<Patient>().WithMany().HasForeignKey(booking => booking.PatientId);
+        modelBuilder.Entity<Booking>().HasIndex(booking => booking.SlotId).IsUnique();
+
+        modelBuilder.Entity<WaitlistEntry>()
+            .HasOne<Patient>().WithMany().HasForeignKey(entry => entry.PatientId);
+        modelBuilder.Entity<WaitlistEntry>()
+            .HasOne<Doctor>().WithMany().HasForeignKey(entry => entry.DoctorId);
+    }
+}
