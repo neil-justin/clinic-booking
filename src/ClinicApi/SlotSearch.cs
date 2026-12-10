@@ -6,7 +6,7 @@ namespace ClinicApi;
 /// </summary>
 public static class SlotSearch
 {
-    public static IReadOnlyList<Slot> ForDate(IEnumerable<Slot> slots, DateOnly date, string? doctorId) =>
+    public static IReadOnlyList<Slot> ForDate(IEnumerable<Slot> slots, DateOnly date, Guid? doctorId) =>
         slots
             .Where(slot => !slot.IsBooked)
             .Where(slot => DateOnly.FromDateTime(slot.StartsAtUtc) == date)

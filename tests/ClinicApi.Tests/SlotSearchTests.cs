@@ -3,9 +3,11 @@ namespace ClinicApi.Tests;
 public class SlotSearchTests
 {
     private static readonly DateOnly Day = new(2026, 12, 9);
+    private static readonly Guid DrA = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    private static readonly Guid DrB = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 
-    private static Slot SlotAt(int hour, int minute = 0, bool booked = false, string doctorId = "dr-a", int day = 9) =>
-        new(Guid.NewGuid(), doctorId, new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Utc), booked);
+    private static Slot SlotAt(int hour, int minute = 0, bool booked = false, Guid? doctorId = null, int day = 9) =>
+        new(Guid.NewGuid(), doctorId ?? DrA, new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Utc), booked);
 
     [Fact]
     public void ForDate_ExcludesBookedSlots()
@@ -36,14 +38,14 @@ public class SlotSearchTests
     {
         var slots = new[]
         {
-            SlotAt(9, doctorId: "dr-a"),
-            SlotAt(9, doctorId: "dr-b"),
+            SlotAt(9, doctorId: DrA),
+            SlotAt(9, doctorId: DrB),
         };
 
-        var result = SlotSearch.ForDate(slots, Day, doctorId: "dr-b");
+        var result = SlotSearch.ForDate(slots, Day, doctorId: DrB);
 
         Assert.Single(result);
-        Assert.Equal("dr-b", result[0].DoctorId);
+        Assert.Equal(DrB, result[0].DoctorId);
     }
 
     [Fact]
@@ -51,8 +53,8 @@ public class SlotSearchTests
     {
         var slots = new[]
         {
-            SlotAt(9, doctorId: "dr-a"),
-            SlotAt(10, doctorId: "dr-b"),
+            SlotAt(9, doctorId: DrA),
+            SlotAt(10, doctorId: DrB),
         };
 
         var result = SlotSearch.ForDate(slots, Day, doctorId: null);
@@ -101,9 +103,9 @@ public class SlotSearchTests
     [Fact]
     public void ForDate_WithUnknownDoctor_ReturnsEmpty()
     {
-        var slots = new[] { SlotAt(9, doctorId: "dr-a") };
+        var slots = new[] { SlotAt(9, doctorId: DrA) };
 
-        var result = SlotSearch.ForDate(slots, Day, doctorId: "dr-b");
+        var result = SlotSearch.ForDate(slots, Day, doctorId: DrB);
 
         Assert.Empty(result);
     }
