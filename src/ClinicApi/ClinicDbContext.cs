@@ -10,6 +10,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<Slot> Slots => Set<Slot>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<WaitlistEntry> Waitlist => Set<WaitlistEntry>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,5 +28,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .HasOne<Patient>().WithMany().HasForeignKey(entry => entry.PatientId);
         modelBuilder.Entity<WaitlistEntry>()
             .HasOne<Doctor>().WithMany().HasForeignKey(entry => entry.DoctorId);
+
+        modelBuilder.Entity<IdempotencyRecord>().HasIndex(record => record.Key).IsUnique();
     }
 }
