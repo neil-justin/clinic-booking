@@ -49,7 +49,7 @@ timestamps.
 - Joins and aggregates over bookings and waitlist are cheap; indexes for slot search
   can be added when query volume justifies them.
 - Postgres-specific types such as `timestamptz` become part of the contract.
-- Production on Azure Database for PostgreSQL is a paid service and is time-boxed and
-  torn down outside active work; local Docker is free.
+- Production runs on managed PostgreSQL (Neon on the no-card path); local Docker stays
+  free and is the default for development and tests.
 - If the data becomes document-shaped, or write volume outgrows one primary, revisit
   this decision. Keeping persistence behind EF Core limits the blast radius.

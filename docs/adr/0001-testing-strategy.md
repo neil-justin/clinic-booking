@@ -6,7 +6,7 @@
 ## Context
 
 The service is a clinic appointment API. Today it is a domain library with no HTTP
-layer and no database; it will gain both, on Azure. The suite must stay fast enough to
+layer and no database; it will gain both, in production. The suite must stay fast enough to
 run on every push while still proving the database contract and the booking journey.
 
 ## Decision

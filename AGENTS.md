@@ -1,7 +1,6 @@
 # Project instructions
 
-A clinic appointment and waitlist API, C#/.NET on Azure, from laptop to
-production.
+A clinic appointment and waitlist API, C#/.NET, from laptop to production.
 
 ## Local overrides
 
