@@ -32,8 +32,8 @@ public sealed class ClinicApiFactory : IDisposable
                 }));
         });
 
-        using var scope = _factory.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<ClinicDbContext>().Database.Migrate();
+        // touching Services starts the host, which applies the migrations the app runs at startup
+        _ = _factory.Services;
     }
 
     public HttpClient CreateClient() => _factory.CreateClient();
