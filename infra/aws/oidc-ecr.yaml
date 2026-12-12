@@ -4,10 +4,13 @@ Description: >
   repository's main branch can assume, an ECR repository to push to, and a budget alarm.
 
 Parameters:
-  GitHubRepository:
+  GitHubSubject:
     Type: String
-    Default: neil-justin/clinic-booking
-    Description: owner/repo allowed to assume the deploy role, for the main branch only.
+    Default: repo:neil-justin@93852206/clinic-booking@1489875437
+    Description: >
+      Subject prefix GitHub puts in the run token, without the :ref: suffix. It carries
+      immutable owner and repository IDs, so a rename does not break it. Check it with the
+      OIDC probe workflow rather than guessing.
   RepositoryName:
     Type: String
     Default: clinic-booking-api
@@ -41,7 +44,7 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
               StringLike:
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+                token.actions.githubusercontent.com:sub: !Sub ${GitHubSubject}:ref:refs/heads/main
       Policies:
         - PolicyName: push-to-ecr
           PolicyDocument:
