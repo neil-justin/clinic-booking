@@ -1,0 +1,18 @@
+# Deploy target: Render free plan, pulling the image CI already pushed to GHCR.
+# The database is Neon (free, no card); its connection string is set in the dashboard.
+services:
+  - type: web
+    runtime: image
+    name: clinic-booking-api
+    plan: free
+    image:
+      url: ghcr.io/neil-justin/clinic-booking:latest
+    healthCheckPath: /health
+    envVars:
+      - key: ConnectionStrings__Clinic
+        sync: false
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: ASPNETCORE_URLS
+        # Render forwards traffic to PORT, which defaults to 10000.
+        value: http://0.0.0.0:10000
