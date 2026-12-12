@@ -77,6 +77,20 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: [image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Redeploy the image this run pushed
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
+          curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
