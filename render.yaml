@@ -5,6 +5,7 @@ services:
     runtime: image
     name: clinic-booking-api
     plan: free
+    region: singapore
     image:
       url: ghcr.io/neil-justin/clinic-booking:latest
     healthCheckPath: /health
