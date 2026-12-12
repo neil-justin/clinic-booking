@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Identity and registry for the GitHub Actions lab: an OIDC provider, a role only this
+  repository's main branch can assume, an ECR repository to push to, and a budget alarm.
+
+Parameters:
+  GitHubRepository:
+    Type: String
+    Default: neil-justin/clinic-booking
+    Description: owner/repo allowed to assume the deploy role, for the main branch only.
+  RepositoryName:
+    Type: String
+    Default: clinic-booking-api
+  BudgetEmail:
+    Type: String
+    Description: Address that receives the budget notification.
+  BudgetAmountUsd:
+    Type: Number
+    Default: 1
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  GitHubActionsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Assumed by GitHub Actions for this repository's main branch.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubOidcProvider
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: push-to-ecr
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # returns a registry token before any repository is named, so it cannot be scoped
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !GetAtt Repository.Arn
+
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Ref RepositoryName
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  LabBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetLimit:
+          Amount: !Ref BudgetAmountUsd
+          Unit: USD
+        TimeUnit: MONTHLY
+        BudgetType: COST
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetEmail
+
+Outputs:
+  RoleArn:
+    Description: Set this as the AWS_ROLE_ARN repository variable.
+    Value: !GetAtt GitHubActionsRole.Arn
+  RepositoryUri:
+    Description: Registry and repository the workflow pushes to.
+    Value: !GetAtt Repository.RepositoryUri
+  Region:
+    Value: !Ref AWS::Region
