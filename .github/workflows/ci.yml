@@ -94,3 +94,22 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # schema and syntax: fails the job, because a template that does not parse is not a review finding.
+      # W3002 is ignored: lab.yaml points at local child templates on purpose and is only valid after
+      # `aws cloudformation package` rewrites those URLs.
+      - name: Lint the templates
+        run: uvx cfn-lint infra/aws/*.yaml -i W3002
+
+      # policy findings are triaged, not auto-failed: the lab intentionally runs without backups or
+      # encryption, and a red build for accepted findings teaches people to ignore the build
+      - name: Policy checks
+        run: uvx checkov --directory infra/aws --framework cloudformation --compact --soft-fail
