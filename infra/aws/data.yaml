@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Data for the clinic lab: a single Postgres instance in the lab VPC, reachable only from the
+  service security group, with the password generated into Secrets Manager and a derived
+  connection-string secret the app consumes. No backups: that is a later lesson, not this one.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: clinic-lab
+  SubnetIds:
+    Type: CommaDelimitedList
+  VpcId:
+    Type: String
+  ServiceSecurityGroupId:
+    Type: String
+
+Resources:
+  # one secret is the source of truth for the password; RDS reads it through a dynamic reference
+  DbPassword:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub ${ProjectName}-db-password
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"clinic"}'
+        GenerateStringKey: password
+        PasswordLength: 24
+        ExcludeCharacters: '"@/\;=`'
+
+  # what the app actually consumes: a full Npgsql string, built from the generated password
+  DbConnection:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub ${ProjectName}-db-connection
+      SecretString: !Join
+        - ""
+        - - "Host="
+          - !GetAtt Database.Endpoint.Address
+          - ";Port=5432;Database=clinic;Username=clinic;Password={{resolve:secretsmanager:"
+          - !Ref DbPassword
+          - ":SecretString:password}};SSL Mode=Require;Trust Server Certificate=true"
+
+  SubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Lab subnets for the clinic database.
+      SubnetIds: !Ref SubnetIds
+
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Postgres, reachable only from the API tasks.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref ServiceSecurityGroupId
+      Tags:
+        - Key: Name
+          Value: !Sub ${ProjectName}-db
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: postgres
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: "20"
+      StorageType: gp3
+      DBName: clinic
+      MasterUsername: clinic
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DbPassword}:SecretString:password}}"
+      DBSubnetGroupName: !Ref SubnetGroup
+      VPCSecurityGroups:
+        - !Ref DatabaseSecurityGroup
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 0
+      DeletionProtection: false
+
+Outputs:
+  Endpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  Port:
+    Value: !GetAtt Database.Endpoint.Port
+  ConnectionSecretArn:
+    Description: Pass this to the compute stack; the task reads it at start.
+    Value: !Ref DbConnection

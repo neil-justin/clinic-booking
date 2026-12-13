@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   Compute for the clinic lab: one ECS Fargate task running the image already in ECR, registered
-  into the load balancer's target group from aws02. No database yet: the API answers /health
-  without one, which is what the front door checks.
+  into the load balancer's target group from aws02, with the database connection injected from
+  Secrets Manager at start.
 
 Parameters:
   ProjectName:
@@ -20,6 +20,9 @@ Parameters:
     Type: String
   TargetGroupArn:
     Type: String
+  DbConnectionSecretArn:
+    Type: String
+    Description: ARN of the Secrets Manager secret holding the Npgsql connection string.
   DesiredCount:
     Type: Number
     Default: 1
@@ -42,8 +45,8 @@ Resources:
       LogGroupName: !Sub /ecs/${ProjectName}-api
       RetentionInDays: 7
 
-  # The task's own identity for pulling the image and writing logs. Nothing else: the app makes
-  # no AWS calls, so no task role is needed on top of this.
+  # The task's own identity: pull the image, write logs, read one secret. The app itself gets no
+  # AWS permissions; ECS injects the secret before the process starts.
   ExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -75,6 +78,9 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !GetAtt LogGroup.Arn
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref DbConnectionSecretArn
 
   TaskDefinition:
     Type: AWS::ECS::TaskDefinition
@@ -97,9 +103,13 @@ Resources:
             # the image EXPOSEs 8080; Kestrel is told the same port here
             - Name: ASPNETCORE_URLS
               Value: !Sub http://0.0.0.0:${ContainerPort}
-            # aws04 adds the database; /health does not need one, so migrations stay off
+            # aws04 supplies the database, so the app migrates on start under its advisory lock
             - Name: Database__MigrateOnStartup
-              Value: "false"
+              Value: "true"
+          # injected at start from Secrets Manager, never baked into the image or the template
+          Secrets:
+            - Name: ConnectionStrings__Clinic
+              ValueFrom: !Ref DbConnectionSecretArn
           LogConfiguration:
             LogDriver: awslogs
             Options:
