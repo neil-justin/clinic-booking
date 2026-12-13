@@ -1,0 +1,140 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Compute for the clinic lab: one ECS Fargate task running the image already in ECR, registered
+  into the load balancer's target group from aws02. No database yet: the API answers /health
+  without one, which is what the front door checks.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: clinic-lab
+  ImageUri:
+    Type: String
+    Description: Full image reference, including the commit tag pushed by CI.
+  ContainerPort:
+    Type: Number
+    Default: 8080
+  SubnetIds:
+    Type: CommaDelimitedList
+  ServiceSecurityGroupId:
+    Type: String
+  TargetGroupArn:
+    Type: String
+  DesiredCount:
+    Type: Number
+    Default: 1
+  Cpu:
+    Type: String
+    Default: "256"
+  Memory:
+    Type: String
+    Default: "512"
+
+Resources:
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub ${ProjectName}-cluster
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${ProjectName}-api
+      RetentionInDays: 7
+
+  # The task's own identity for pulling the image and writing logs. Nothing else: the app makes
+  # no AWS calls, so no task role is needed on top of this.
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: ECS pulls the image and writes logs on behalf of this service.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: pull-image-and-log
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # registry login happens before a repository is named, so it cannot be scoped
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                Resource: !Sub arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/clinic-booking-api
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt LogGroup.Arn
+
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${ProjectName}-api
+      Cpu: !Ref Cpu
+      Memory: !Ref Memory
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: api
+          Image: !Ref ImageUri
+          Essential: true
+          PortMappings:
+            - ContainerPort: !Ref ContainerPort
+              Protocol: tcp
+          Environment:
+            # the image EXPOSEs 8080; Kestrel is told the same port here
+            - Name: ASPNETCORE_URLS
+              Value: !Sub http://0.0.0.0:${ContainerPort}
+            # aws04 adds the database; /health does not need one, so migrations stay off
+            - Name: Database__MigrateOnStartup
+              Value: "false"
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: api
+
+  Service:
+    Type: AWS::ECS::Service
+    Properties:
+      # named, so the CLI and the lessons can address it; a generated name is unreadable
+      ServiceName: !Sub ${ProjectName}-api
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref TaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 60
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref SubnetIds
+          SecurityGroups:
+            - !Ref ServiceSecurityGroupId
+          # no NAT in aws02, so the task reaches ECR and CloudWatch through a public address
+          AssignPublicIp: ENABLED
+      LoadBalancers:
+        - ContainerName: api
+          ContainerPort: !Ref ContainerPort
+          TargetGroupArn: !Ref TargetGroupArn
+
+Outputs:
+  ClusterName:
+    Value: !Ref Cluster
+  ServiceName:
+    Value: !GetAtt Service.Name
+  TaskDefinitionArn:
+    Value: !Ref TaskDefinition
+  LogGroupName:
+    Value: !Ref LogGroup
