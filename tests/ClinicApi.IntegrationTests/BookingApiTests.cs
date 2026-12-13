@@ -38,6 +38,9 @@ public sealed class ClinicApiFactory : IDisposable
 
     public HttpClient CreateClient() => _factory.CreateClient();
 
+    public HttpClient CreateClient(string environment) =>
+        _factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment)).CreateClient();
+
     public IServiceScope CreateScope() => _factory.Services.CreateScope();
 
     public void Dispose()

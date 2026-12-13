@@ -1,9 +1,11 @@
 using ClinicApi;
 using ClinicApi.Api;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
 
 // read through DI so hosts and tests that supply the connection string after Program starts still land
 builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
@@ -15,6 +17,12 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 // shortcut: the app migrates itself while one instance runs; a second instance waits on
 // the lock instead of racing it, and the flag turns this off once two versions coexist

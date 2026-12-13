@@ -14,9 +14,18 @@ public static class ClinicApiEndpoints
     public static IEndpointRouteBuilder MapClinicApi(this IEndpointRouteBuilder app)
     {
         var v1 = app.MapGroup("/v1");
-        v1.MapGet("/slots", GetSlotsAsync);
-        v1.MapPost("/bookings", CreateBookingAsync);
-        v1.MapGet("/bookings/{id:guid}", GetBookingAsync);
+        v1.MapGet("/slots", GetSlotsAsync)
+            .Produces<PagedResponse<SlotResponse>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+        v1.MapPost("/bookings", CreateBookingAsync)
+            .Accepts<BookingRequest>("application/json")
+            .Produces<BookingResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
+            .Produces<BookingResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         return app;
     }
 
