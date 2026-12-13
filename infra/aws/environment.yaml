@@ -1,0 +1,76 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  The deployable system as one stack. Identity, network, data and compute are nested stacks, so one deploy
+  creates everything in dependency order and one delete removes it in reverse. The child templates
+  are uploaded by `aws cloudformation package`, never edited here.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: clinic
+  ImageUri:
+    Type: String
+    Default: ""
+    Description: >
+      Full image reference including the commit tag. Leave empty on the first deploy: the registry does
+      not exist yet, so there is no image to run until the workflow has pushed one.
+  BudgetEmail:
+    Type: String
+    Description: Address that receives the lab budget notification.
+
+Conditions:
+  HasImage: !Not [!Equals [!Ref ImageUri, ""]]
+
+Resources:
+  Identity:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: oidc-ecr.yaml
+      Parameters:
+        BudgetEmail: !Ref BudgetEmail
+        RepositoryName: clinic-booking-api
+
+  Network:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: network.yaml
+      Parameters:
+        ProjectName: !Ref ProjectName
+
+  Data:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: data.yaml
+      Parameters:
+        ProjectName: !Ref ProjectName
+        VpcId: !GetAtt Network.Outputs.VpcId
+        SubnetIds: !GetAtt Network.Outputs.PublicSubnetIds
+        ServiceSecurityGroupId: !GetAtt Network.Outputs.ServiceSecurityGroupId
+
+  Compute:
+    Type: AWS::CloudFormation::Stack
+    Condition: HasImage
+    Properties:
+      TemplateURL: compute.yaml
+      Parameters:
+        ProjectName: !Ref ProjectName
+        ImageUri: !Ref ImageUri
+        SubnetIds: !GetAtt Network.Outputs.PublicSubnetIds
+        ServiceSecurityGroupId: !GetAtt Network.Outputs.ServiceSecurityGroupId
+        TargetGroupArn: !GetAtt Network.Outputs.TargetGroupArn
+        DbConnectionSecretArn: !GetAtt Data.Outputs.ConnectionSecretArn
+
+Outputs:
+  Url:
+    Description: The front door. 503 until the task is healthy, 200 after.
+    Value: !GetAtt Network.Outputs.Url
+  ServiceName:
+    Condition: HasImage
+    Value: !GetAtt Compute.Outputs.ServiceName
+  RepositoryUri:
+    Value: !GetAtt Identity.Outputs.RepositoryUri
+  RoleArn:
+    Description: Set this as the AWS_ROLE_ARN repository variable after the stack creates the role.
+    Value: !GetAtt Identity.Outputs.RoleArn
+  ConnectionSecretArn:
+    Value: !GetAtt Data.Outputs.ConnectionSecretArn

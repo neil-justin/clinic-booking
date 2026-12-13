@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Identity and registry for the GitHub Actions lab: an OIDC provider, a role only this
+  Identity and registry for GitHub Actions deploys: an OIDC provider, a role only this
   repository's main branch can assume, an ECR repository to push to, and a budget alarm.
 
 Parameters:
@@ -70,6 +70,8 @@ Resources:
       RepositoryName: !Ref RepositoryName
       ImageScanningConfiguration:
         ScanOnPush: true
+      # deleting the stack removes the images too, so teardown is one command
+      EmptyOnDelete: true
 
   LabBudget:
     Type: AWS::Budgets::Budget
