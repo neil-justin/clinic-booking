@@ -1,0 +1,143 @@
+# Clinic Booking Platform
+
+Appointment booking and waitlist for a single clinic. A .NET API, an Angular web
+client and a Flutter Android client, all deployed from a push to `main`.
+
+Status: the API and its deployment path are in place. The web client, the Android
+client and the operational tooling are still being added.
+
+## What it does
+
+- Search open slots by date. Results come from the database, then a Redis cache
+  and the CDN edge.
+- Create a booking. The request is idempotent, so a retry cannot double-book.
+- Offer cancelled slots to a waitlist from a background dispatcher, once per
+  patient.
+- Keep staff and patient roles apart. A patient sees only their own bookings.
+- Answer booking questions in plain language, using a function-calling model
+  grounded in the clinic's own rules.
+- Serve two clients from one API contract: an Angular web app, and a Flutter APK
+  attached to a GitHub release.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    Web["Angular web<br/>Cloudflare Pages"]
+    Apk["Flutter APK<br/>GitHub Releases"]
+  end
+
+  subgraph Edge
+    Cdn["Cloudflare CDN<br/>cached GET /v1/slots"]
+  end
+
+  subgraph "Render: N stateless replicas"
+    Lb["Load balancer<br/>health check on /health"]
+    Api["ASP.NET Core API<br/>/v1/slots, /v1/bookings"]
+    Dispatcher["Outbox dispatcher<br/>lease and fencing token"]
+  end
+
+  subgraph "Neon: PostgreSQL"
+    Db[("bookings, partitioned<br/>by month")]
+    Dlx[("dead letters")]
+  end
+
+  Redis[("Redis<br/>slot cache, rate limits")]
+  Groq["Groq<br/>tool calling"]
+  Mail["Email provider"]
+  Grafana["Grafana Cloud<br/>traces, metrics, alerts"]
+
+  Web --> Cdn --> Lb
+  Apk --> Lb
+  Lb --> Api
+  Api -->|"read, write,<br/>outbox row"| Db
+  Api -->|"cache, counter"| Redis
+  Api -->|"function calls"| Groq
+  Api -.->|"OTLP"| Grafana
+  Dispatcher -->|"FOR UPDATE<br/>SKIP LOCKED"| Db
+  Dispatcher -->|"book or cancel"| Mail
+  Dispatcher -->|"park failure"| Dlx
+```
+
+The API holds no session state, so any replica can serve any request. Rate limits
+and the slot cache live in Redis, which makes both per service instead of per
+replica. Schema migrations run at startup under a Postgres advisory lock, and a
+second instance starting at the same moment waits for the first instead of racing
+it.
+
+A booking writes its row and its outbox message in one transaction. The dispatcher
+claims due rows with `FOR UPDATE SKIP LOCKED`, so two replicas never send the same
+email, and a lease with a fencing token stops a paused dispatcher from writing
+after it wakes. A message that fails repeatedly moves to the dead-letter table,
+where it can be replayed.
+
+## Prerequisites
+
+- .NET 10 SDK. `global.json` pins the 10.0.4xx band.
+- Docker with Compose, for the local database and the integration tests.
+- Node.js for the Angular client, Flutter SDK for the Android client.
+
+## Run locally
+
+```bash
+docker compose up --build
+curl localhost:18080/health    # {"status":"ok"}
+```
+
+Compose starts Postgres and the API on port 18080; migrations run at startup. In
+development the API serves docs at `/scalar/v1` from `/openapi/v1.json`.
+
+## Test
+
+```bash
+dotnet test                                     # both projects
+dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
+```
+
+The unit suite needs nothing but the SDK. The integration suite starts its own
+Postgres through Testcontainers and calls the API in process.
+
+## Deploy
+
+CI publishes `ghcr.io/neil-justin/clinic-booking`, and Render's free plan pulls
+that image and checks `/health`. The service definition lives in `render.yaml`;
+the Neon connection string is set in the Render dashboard. A release is gated on
+staging through a GitHub environment, rolls back by image tag, and can be turned
+off with a feature flag. Traces, metrics and alerts go to Grafana Cloud, and the
+alerts point at a runbook in `docs/`.
+
+Production runs on free tiers: Render for the API, Neon for Postgres, Cloudflare
+Pages for the web client, and GitHub Releases for the APK.
+
+## API
+
+The generated OpenAPI document is served at `/openapi/v1.json` in development,
+with a Scalar UI alongside it. The web and Android clients generate their typed
+HTTP layers from that document.
+
+Setting `Api:Sunset` to a timestamp adds `Deprecation` and `Sunset` headers to
+every `/v1` response, so clients can see a version being retired before it goes
+away.
+
+## Decisions
+
+Storage, identifiers, hosting, testing and the AWS deployment each have a record
+in `docs/adr/`. Read those before changing a choice they cover.
+
+## Also here
+
+The same API is deployed to AWS as a lab: ECS Fargate behind an ALB, RDS for
+Postgres, and one CloudFormation command that creates the stack and one that
+deletes it. A smaller lab runs the image on kind with Helm and ArgoCD. Production
+stays on Render.
+
+## Contributing
+
+Open an issue for a bug or a question. Pull requests are welcome for fixes; for
+anything larger, open an issue first so we can agree on the approach.
+
+## License
+
+UNLICENSED. There is no `LICENSE` file yet, so no rights are granted beyond
+reading the code.
