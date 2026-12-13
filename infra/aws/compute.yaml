@@ -1,13 +1,13 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Compute for the clinic lab: one ECS Fargate task running the image already in ECR, registered
+  Compute for the clinic API: one ECS Fargate task running the image already in ECR, registered
   into the load balancer's target group from aws02, with the database connection injected from
   Secrets Manager at start.
 
 Parameters:
   ProjectName:
     Type: String
-    Default: clinic-lab
+    Default: clinic
   ImageUri:
     Type: String
     Description: Full image reference, including the commit tag pushed by CI.

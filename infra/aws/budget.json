@@ -1,5 +1,5 @@
 {
-  "BudgetName": "clinic-lab-monthly",
+  "BudgetName": "clinic-monthly",
   "BudgetLimit": {
     "Amount": "1",
     "Unit": "USD"

@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Network and front door for the clinic API lab: a VPC with two public subnets in two
+  Network and front door for the clinic API: a VPC with two public subnets in two
   zones, an internet-facing Application Load Balancer, and security groups that keep the
   app reachable only through the balancer. No targets yet: the 503 is expected until the
   service is created in aws03.
@@ -8,7 +8,7 @@ Description: >
 Parameters:
   ProjectName:
     Type: String
-    Default: clinic-lab
+    Default: clinic
   VpcCidr:
     Type: String
     Default: 10.20.0.0/16
