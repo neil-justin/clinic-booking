@@ -1,3 +1,4 @@
+using System.Globalization;
 using ClinicApi;
 using ClinicApi.Api;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,27 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// a retirement date turns every v1 response into a deprecation notice; unset means v1 is current
+if (app.Configuration["Api:Sunset"] is { } sunsetText)
+{
+    if (!DateTimeOffset.TryParse(sunsetText, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var sunset))
+    {
+        throw new InvalidOperationException("Api:Sunset must be an ISO 8601 timestamp.");
+    }
+
+    var deprecation = $"@{sunset.ToUnixTimeSeconds()}";
+    var sunsetHeader = sunset.ToString("R", CultureInfo.InvariantCulture);
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.StartsWithSegments("/v1"))
+        {
+            context.Response.Headers["Deprecation"] = deprecation;
+            context.Response.Headers["Sunset"] = sunsetHeader;
+        }
+        await next();
+    });
+}
 
 if (app.Environment.IsDevelopment())
 {
