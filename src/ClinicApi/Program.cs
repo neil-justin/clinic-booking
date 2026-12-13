@@ -7,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
+// Render kills 30s after SIGTERM; finish in-flight requests with headroom before that
+builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(20));
+
 // read through DI so hosts and tests that supply the connection string after Program starts still land
 builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
     options.UseNpgsql(ClinicConnectionString.Normalize(
