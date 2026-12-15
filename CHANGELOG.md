@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/neil-justin/clinic-booking/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* **doctors:** add contract migration for full name ([01321d6](https://github.com/neil-justin/clinic-booking/commit/01321d6d25dd3acd351c38eb0e9e931bc9d2c96d))
+* **doctors:** expand doctor name to full name ([8d45542](https://github.com/neil-justin/clinic-booking/commit/8d45542ff714ac34eb7d735282d7f43eb4fcd1fc))
+* **observability:** add structured logs traces and metrics ([3b72ca6](https://github.com/neil-justin/clinic-booking/commit/3b72ca6cd538064304fb8226095c966e63dd02ec))
+* **observability:** define availability and slot search SLOs ([c1ade97](https://github.com/neil-justin/clinic-booking/commit/c1ade973ed93dc5743422bb56a4b28e0d17aaff6))
+* **observability:** provision SLO dashboard alerts and uptime check ([b6b44da](https://github.com/neil-justin/clinic-booking/commit/b6b44da7969336243825fc6673c7b26de6cdee8c))
+
 ## [0.2.0](https://github.com/neil-justin/clinic-booking/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
