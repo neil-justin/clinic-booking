@@ -1,0 +1,24 @@
+{
+  "job": "clinic-booking-api-uptime",
+  "target": "https://clinic-booking-api.onrender.com/health",
+  "description": "External HTTPS check of the production health endpoint",
+  "enabled": true,
+  "frequency": 300000,
+  "timeout": 15000,
+  "alertSensitivity": "none",
+  "basicMetricsOnly": true,
+  "folderUid": "clinic-booking",
+  "probes": ["Singapore"],
+  "labels": [
+    { "name": "service", "value": "clinic-booking-api" },
+    { "name": "environment", "value": "production" }
+  ],
+  "settings": {
+    "http": {
+      "method": "GET",
+      "validStatusCodes": [200],
+      "failIfNotSSL": true,
+      "followRedirects": true
+    }
+  }
+}
