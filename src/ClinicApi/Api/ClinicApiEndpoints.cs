@@ -29,7 +29,11 @@ public static class ClinicApiEndpoints
         return app;
     }
 
-    private static async Task<IResult> GetSlotsAsync(HttpRequest request, ClinicDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetSlotsAsync(
+        HttpRequest request,
+        ClinicDbContext db,
+        FeatureFlags flags,
+        CancellationToken ct)
     {
         if (!TryParseDate(request.Query["date"].ToString(), out var date))
             return Problem(400, "invalid_date", "Use a date in yyyy-MM-dd format.");
@@ -46,6 +50,13 @@ public static class ClinicApiEndpoints
             .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
         if (doctorId is not null)
             query = query.Where(slot => slot.DoctorId == doctorId);
+
+        // the cohort is the doctor, so the rule can roll out one doctor at a time
+        if (flags.IsOn("SameDayCutoff", doctorId?.ToString() ?? "all"))
+        {
+            var hours = flags.GetInt("SameDayCutoff", "Hours", 2);
+            query = query.NotBefore(DateTime.UtcNow.AddHours(hours));
+        }
 
         var total = await query.CountAsync(ct);
         var items = await query
