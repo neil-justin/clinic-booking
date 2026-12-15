@@ -83,10 +83,28 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
+  staging:
     needs: [image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # its own secret and no approver: the image reaches the staging service unattended
+    environment:
+      name: staging
+    steps:
+      - name: Redeploy the image this run pushed
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
+          curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+
+  production:
+    needs: [staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # required reviewers live on this environment, so the same hook waits for a person
+    environment:
+      name: production
     steps:
       - name: Redeploy the image this run pushed
         env:
