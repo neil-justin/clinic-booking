@@ -109,4 +109,25 @@ public class SlotSearchTests
 
         Assert.Empty(result);
     }
+
+    [Fact]
+    public void NotBefore_DropsSlotsThatStartEarlier()
+    {
+        var slots = new[] { SlotAt(8), SlotAt(10) };
+
+        var result = slots.AsQueryable().NotBefore(new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc)).ToList();
+
+        Assert.Single(result);
+        Assert.Equal(10, result[0].StartsAtUtc.Hour);
+    }
+
+    [Fact]
+    public void NotBefore_KeepsTheSlotExactlyAtTheCutoff()
+    {
+        var cutoff = new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc);
+
+        var result = new[] { SlotAt(9) }.AsQueryable().NotBefore(cutoff).ToList();
+
+        Assert.Single(result);
+    }
 }

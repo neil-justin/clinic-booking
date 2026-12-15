@@ -17,3 +17,11 @@ services:
       - key: ASPNETCORE_URLS
         # Render forwards traffic to PORT, which defaults to 10000.
         value: http://0.0.0.0:10000
+      - key: OTEL_SERVICE_NAME
+        value: clinic-booking-api
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_PROTOCOL
+        value: http/protobuf

@@ -38,8 +38,15 @@ public sealed class ClinicApiFactory : IDisposable
 
     public HttpClient CreateClient() => _factory.CreateClient();
 
-    public HttpClient CreateClient(string environment) =>
-        _factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment)).CreateClient();
+    public HttpClient CreateClient(string environment, IDictionary<string, string?>? settings = null) =>
+        _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment(environment);
+            if (settings is not null)
+            {
+                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
+            }
+        }).CreateClient();
 
     public IServiceScope CreateScope() => _factory.Services.CreateScope();
 
