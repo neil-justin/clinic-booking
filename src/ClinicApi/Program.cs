@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
+builder.AddClinicObservability();
 
 // Render kills 30s after SIGTERM; finish in-flight requests with headroom before that
 builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(20));
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
 
 var app = builder.Build();
 
+app.UseClinicObservability();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

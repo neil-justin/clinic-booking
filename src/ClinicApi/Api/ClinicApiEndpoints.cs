@@ -135,6 +135,7 @@ public static class ClinicApiEndpoints
 
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
+            ClinicMetrics.BookingsCreated.Add(1);
 
             return Results.Json(response, JsonOptions, statusCode: 201);
         }
