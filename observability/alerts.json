@@ -1,0 +1,240 @@
+{
+  "folder": {
+    "uid": "clinic-booking",
+    "title": "Clinic Booking"
+  },
+  "contact_point": {
+    "name": "clinic-booking-alerts",
+    "type": "email",
+    "settings": {
+      "addresses": "${ALERT_EMAIL}",
+      "singleEmail": false
+    },
+    "disableResolveMessage": false
+  },
+  "notification_policy": {
+    "receiver": "empty",
+    "group_by": ["grafana_folder", "alertname"],
+    "routes": [
+      {
+        "receiver": "clinic-booking-alerts",
+        "object_matchers": [["service", "=", "clinic-booking-api"]],
+        "group_by": ["alertname", "service"],
+        "group_wait": "30s",
+        "group_interval": "5m",
+        "repeat_interval": "4h",
+        "continue": false
+      }
+    ]
+  },
+  "alert_rules": [
+    {
+      "uid": "clinic-api-availability-fast-burn",
+      "title": "Clinic API availability fast burn",
+      "ruleGroup": "clinic-booking-api",
+      "condition": "B",
+      "for": "2m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "isPaused": false,
+      "labels": {
+        "service": "clinic-booking-api",
+        "severity": "critical",
+        "slo": "availability"
+      },
+      "annotations": {
+        "summary": "More than 5% of /v1 requests are 5xx over 5 minutes (burn rate > 10).",
+        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "datasourceUid": "grafanacloud-prom",
+          "relativeTimeRange": { "from": 600, "to": 0 },
+          "model": {
+            "refId": "A",
+            "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+            "editorMode": "code",
+            "instant": true,
+            "range": false,
+            "expr": "sum(rate(http_server_request_duration_seconds_count{service_name=\"clinic-booking-api\",http_route=~\"/v1/.*\",http_response_status_code=~\"5..\"}[5m])) / sum(rate(http_server_request_duration_seconds_count{service_name=\"clinic-booking-api\",http_route=~\"/v1/.*\"}[5m]))"
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "relativeTimeRange": { "from": 0, "to": 0 },
+          "model": {
+            "refId": "B",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": { "type": "gt", "params": [0.05] },
+                "operator": { "type": "and" },
+                "query": { "params": ["A"] },
+                "reducer": { "type": "last", "params": [] }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "clinic-api-availability-slow-burn",
+      "title": "Clinic API availability slow burn",
+      "ruleGroup": "clinic-booking-api",
+      "condition": "B",
+      "for": "15m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "isPaused": false,
+      "labels": {
+        "service": "clinic-booking-api",
+        "severity": "warning",
+        "slo": "availability"
+      },
+      "annotations": {
+        "summary": "More than 1% of /v1 requests are 5xx over 1 hour (burn rate > 2).",
+        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "datasourceUid": "grafanacloud-prom",
+          "relativeTimeRange": { "from": 3600, "to": 0 },
+          "model": {
+            "refId": "A",
+            "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+            "editorMode": "code",
+            "instant": true,
+            "range": false,
+            "expr": "sum(rate(http_server_request_duration_seconds_count{service_name=\"clinic-booking-api\",http_route=~\"/v1/.*\",http_response_status_code=~\"5..\"}[1h])) / sum(rate(http_server_request_duration_seconds_count{service_name=\"clinic-booking-api\",http_route=~\"/v1/.*\"}[1h]))"
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "relativeTimeRange": { "from": 0, "to": 0 },
+          "model": {
+            "refId": "B",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": { "type": "gt", "params": [0.01] },
+                "operator": { "type": "and" },
+                "query": { "params": ["A"] },
+                "reducer": { "type": "last", "params": [] }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "clinic-api-slot-search-latency-burn",
+      "title": "Clinic API slot search latency burn",
+      "ruleGroup": "clinic-booking-api",
+      "condition": "B",
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "isPaused": false,
+      "labels": {
+        "service": "clinic-booking-api",
+        "severity": "warning",
+        "slo": "slot_search_latency"
+      },
+      "annotations": {
+        "summary": "More than 10% of slot searches are slower than 500ms over 15 minutes.",
+        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "datasourceUid": "grafanacloud-prom",
+          "relativeTimeRange": { "from": 900, "to": 0 },
+          "model": {
+            "refId": "A",
+            "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+            "editorMode": "code",
+            "instant": true,
+            "range": false,
+            "expr": "1 - (sum(rate(http_server_request_duration_seconds_bucket{service_name=\"clinic-booking-api\",http_route=\"/v1/slots\",http_response_status_code!~\"5..\",le=\"0.5\"}[15m])) / sum(rate(http_server_request_duration_seconds_count{service_name=\"clinic-booking-api\",http_route=\"/v1/slots\",http_response_status_code!~\"5..\"}[15m])))"
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "relativeTimeRange": { "from": 0, "to": 0 },
+          "model": {
+            "refId": "B",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": { "type": "gt", "params": [0.10] },
+                "operator": { "type": "and" },
+                "query": { "params": ["A"] },
+                "reducer": { "type": "last", "params": [] }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "clinic-api-external-uptime",
+      "title": "Clinic API external uptime failure",
+      "ruleGroup": "clinic-booking-api",
+      "condition": "B",
+      "for": "2m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "isPaused": false,
+      "labels": {
+        "service": "clinic-booking-api",
+        "severity": "critical",
+        "slo": "uptime"
+      },
+      "annotations": {
+        "summary": "External /health check success rate is below 90% over 10 minutes.",
+        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "datasourceUid": "grafanacloud-prom",
+          "relativeTimeRange": { "from": 600, "to": 0 },
+          "model": {
+            "refId": "A",
+            "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+            "editorMode": "code",
+            "instant": true,
+            "range": false,
+            "expr": "sum(rate(probe_all_success_sum{job=\"clinic-booking-api-uptime\"}[10m])) / sum(rate(probe_all_success_count{job=\"clinic-booking-api-uptime\"}[10m]))"
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "relativeTimeRange": { "from": 0, "to": 0 },
+          "model": {
+            "refId": "B",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": { "type": "lt", "params": [0.9] },
+                "operator": { "type": "and" },
+                "query": { "params": ["A"] },
+                "reducer": { "type": "last", "params": [] }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
