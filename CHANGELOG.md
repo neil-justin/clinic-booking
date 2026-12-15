@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/neil-justin/clinic-booking/compare/v0.1.0...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* **feature-flags:** evaluate flags per cohort by hash ([39d4988](https://github.com/neil-justin/clinic-booking/commit/39d4988356286e1683ddffbc1ab01be2c12c429c))
+* **slot-search:** add cutoff filter helper ([2d0a74c](https://github.com/neil-justin/clinic-booking/commit/2d0a74c79749549db60872d3c2fd14e8128cbd2e))
+* **slots:** hide same-day slots behind feature flag ([11092c0](https://github.com/neil-justin/clinic-booking/commit/11092c089600ceaf39aacee15f93f7c4e7fc9b92))
+
 ## 0.1.0 (2026-12-13)
 
 
