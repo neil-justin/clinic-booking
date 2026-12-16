@@ -83,6 +83,61 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  load:
+    if: github.event_name == 'push'
+    needs: [image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: clinic
+          POSTGRES_USER: clinic
+          POSTGRES_PASSWORD: clinic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clinic -d clinic"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Start the API image
+        run: |
+          docker pull "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          docker run -d --name clinic-api --network host \
+            -e ASPNETCORE_URLS=http://127.0.0.1:8080 \
+            -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
+            -e Database__MigrateOnStartup=true \
+            "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs clinic-api
+          exit 1
+
+      - name: Seed load data
+        run: |
+          docker run --rm --network host -v "$PWD/load:/load:ro" postgres:19-alpine \
+            psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 -f /load/seed.sql
+
+      - name: Run k6 slot search load test
+        run: |
+          docker run --rm --network host -e BASE_URL=http://127.0.0.1:8080 \
+            -v "$PWD/load:/load:ro" grafana/k6:2.4.0 run /load/slot-search.js
+
   staging:
     needs: [image]
     runs-on: ubuntu-latest
