@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace ClinicApi;
+namespace ClinicApi.Data;
 
 /// <summary>
 /// Turns the database URL a host injects (postgresql://user:pass@host:port/db?sslmode=...)

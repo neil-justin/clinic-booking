@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ClinicApi.Data;
 using ClinicApi.Domain;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

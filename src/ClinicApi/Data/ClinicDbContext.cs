@@ -1,7 +1,7 @@
 using ClinicApi.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace ClinicApi;
+namespace ClinicApi.Data;
 
 public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbContext(options)
 {

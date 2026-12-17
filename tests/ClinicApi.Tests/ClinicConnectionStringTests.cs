@@ -1,4 +1,5 @@
 using ClinicApi;
+using ClinicApi.Data;
 using Npgsql;
 
 namespace ClinicApi.Tests;

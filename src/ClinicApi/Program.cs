@@ -1,6 +1,8 @@
 using System.Globalization;
 using ClinicApi;
 using ClinicApi.Api;
+using ClinicApi.Data;
+using ClinicApi.Domain;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

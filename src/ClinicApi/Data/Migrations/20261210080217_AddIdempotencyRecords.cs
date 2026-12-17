@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ClinicApi.Migrations
+namespace ClinicApi.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddIdempotencyRecords : Migration

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ClinicApi.Migrations
+namespace ClinicApi.Data.Migrations
 {
     /// <inheritdoc />
     public partial class ExpandDoctorFullName : Migration
