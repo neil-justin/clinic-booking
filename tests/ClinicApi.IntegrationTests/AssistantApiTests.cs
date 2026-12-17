@@ -1,0 +1,238 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ClinicApi.Assistant;
+using ClinicApi.Data;
+using ClinicApi.Domain;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using Testcontainers.PostgreSql;
+
+namespace ClinicApi.IntegrationTests;
+
+public sealed class AssistantApiFactory : IDisposable
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine")
+        .Build();
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public AssistantApiFactory(bool configured = true)
+    {
+        _postgres.StartAsync().GetAwaiter().GetResult();
+
+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+                    ["Groq:ApiKey"] = configured ? "test-key" : "",
+                }));
+            if (configured)
+            {
+                builder.ConfigureServices(services =>
+                {
+                    services.RemoveAll<GroqAssistant>();
+                    services.AddSingleton(new GroqAssistant(
+                        new HttpClient(GroqHandler) { BaseAddress = new Uri("http://groq.test/v1/") },
+                        Options.Create(new GroqOptions
+                        {
+                            ApiKey = "test-key",
+                            Model = "test-model",
+                            BaseUrl = "http://groq.test/v1/",
+                        })));
+                });
+            }
+        });
+
+        // touching Services starts the host, which applies the migrations the app runs at startup
+        _ = _factory.Services;
+    }
+
+    public StubGroqHandler GroqHandler { get; } = new();
+
+    public HttpClient CreateClient() => _factory.CreateClient();
+
+    public IServiceScope CreateScope() => _factory.Services.CreateScope();
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+        _postgres.DisposeAsync().AsTask().GetAwaiter().GetResult();
+    }
+}
+
+public sealed class StubGroqHandler : HttpMessageHandler
+{
+    public Queue<string> Responses { get; } = new();
+
+    public List<string> Bodies { get; } = [];
+
+    public HttpStatusCode? FailureStatus { get; set; }
+
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        Bodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+
+        if (FailureStatus is { } failure)
+            return new HttpResponseMessage(failure);
+
+        var body = Responses.Count > 0 ? Responses.Dequeue() : null;
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                body ?? throw new InvalidOperationException("No stubbed Groq response left."),
+                Encoding.UTF8, "application/json"),
+        };
+    }
+}
+
+public class AssistantApiTests
+{
+    [Fact]
+    public async Task AskAssistant_RunsSearchSlotsAgainstDatabase()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory();
+        var seeded = await SeedAsync(factory);
+        var date = seeded.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        factory.GroqHandler.Responses.Enqueue(
+            ToolCallJson("call_1", "search_slots", $"{{\"date\":\"{date}\"}}"));
+        factory.GroqHandler.Responses.Enqueue(PlainJson("There is a slot at 09:00 UTC."));
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = $"What slots are free on {date}?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("There is a slot at 09:00 UTC.", body.GetProperty("reply").GetString());
+        Assert.Equal(2, factory.GroqHandler.Bodies.Count);
+        Assert.Contains(seeded.AvailableSlotId.ToString(), factory.GroqHandler.Bodies[1]);
+        Assert.DoesNotContain(seeded.BookedSlotId.ToString(), factory.GroqHandler.Bodies[1]);
+    }
+
+    [Fact]
+    public async Task AskAssistant_WithoutApiKeyReturns503()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(configured: false);
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = "What slots are free?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("assistant_unconfigured", await ProblemCode(response));
+    }
+
+    [Fact]
+    public async Task AskAssistant_BlankMessageReturns400()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory();
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = " " });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("invalid_message", await ProblemCode(response));
+    }
+
+    [Fact]
+    public async Task AskAssistant_UpstreamFailureReturns503()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory();
+        factory.GroqHandler.FailureStatus = HttpStatusCode.Unauthorized;
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = "What slots are free?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("assistant_unavailable", await ProblemCode(response));
+    }
+
+    private static async Task<Seeded> SeedAsync(AssistantApiFactory factory)
+    {
+        using var scope = factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+
+        var date = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30));
+        var doctorId = ClinicId.New();
+        var availableSlotId = ClinicId.New();
+        var bookedSlotId = ClinicId.New();
+
+        db.Doctors.Add(new Doctor(doctorId, "Dr Test"));
+        db.Slots.Add(new Slot(
+            availableSlotId, doctorId,
+            date.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc), false));
+        db.Slots.Add(new Slot(
+            bookedSlotId, doctorId,
+            date.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc), true));
+
+        await db.SaveChangesAsync();
+        return new Seeded(availableSlotId, bookedSlotId, date);
+    }
+
+    private static string PlainJson(string content) =>
+        ChatJson(new JsonObject
+        {
+            ["role"] = "assistant",
+            ["content"] = content,
+        }).ToJsonString();
+
+    private static string ToolCallJson(string id, string name, string arguments) =>
+        ChatJson(new JsonObject
+        {
+            ["role"] = "assistant",
+            ["content"] = null,
+            ["tool_calls"] = new JsonArray(new JsonObject
+            {
+                ["id"] = id,
+                ["type"] = "function",
+                ["function"] = new JsonObject
+                {
+                    ["name"] = name,
+                    ["arguments"] = arguments,
+                },
+            }),
+        }).ToJsonString();
+
+    private static JsonObject ChatJson(JsonObject message) => new()
+    {
+        ["choices"] = new JsonArray(new JsonObject { ["message"] = message }),
+    };
+
+    private static async Task<string?> ProblemCode(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return body.TryGetProperty("code", out var code) ? code.GetString() : null;
+    }
+
+    private sealed record Seeded(Guid AvailableSlotId, Guid BookedSlotId, DateOnly Date);
+}
