@@ -1,4 +1,5 @@
 using ClinicApi;
+using ClinicApi.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;

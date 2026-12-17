@@ -1,3 +1,4 @@
+using ClinicApi.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicApi;

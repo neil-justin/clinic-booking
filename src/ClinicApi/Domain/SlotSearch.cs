@@ -1,4 +1,4 @@
-namespace ClinicApi;
+namespace ClinicApi.Domain;
 
 /// <summary>
 /// Defines "available": unbooked slots starting on the given UTC calendar day,
