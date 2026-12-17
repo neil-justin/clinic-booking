@@ -58,20 +58,23 @@ public static class ClinicApiEndpoints
             query = query.NotBefore(DateTime.UtcNow.AddHours(hours));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(ct).WaitAsync(ct);
         var items = await query
             .OrderBy(slot => slot.StartsAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
-            .ToListAsync(ct);
+            .ToListAsync(ct)
+            .WaitAsync(ct);
 
         return Results.Json(new PagedResponse<SlotResponse>(items, page, pageSize, total), JsonOptions);
     }
 
     private static async Task<IResult> GetBookingAsync(Guid id, ClinicDbContext db, CancellationToken ct)
     {
-        var booking = await db.Bookings.AsNoTracking().SingleOrDefaultAsync(booking => booking.Id == id, ct);
+        var booking = await db.Bookings.AsNoTracking()
+            .SingleOrDefaultAsync(booking => booking.Id == id, ct)
+            .WaitAsync(ct);
         return booking is null
             ? Problem(404, "booking_not_found", "No booking with that id.")
             : Results.Json(
@@ -101,27 +104,29 @@ public static class ClinicApiEndpoints
 
         var hash = RequestHash(body);
         var existing = await db.IdempotencyRecords.AsNoTracking()
-            .SingleOrDefaultAsync(record => record.Key == key, ct);
+            .SingleOrDefaultAsync(record => record.Key == key, ct)
+            .WaitAsync(ct);
         if (existing is not null)
             return Replay(existing, hash);
 
-        var slotExists = await db.Slots.AnyAsync(slot => slot.Id == body.SlotId, ct);
+        var slotExists = await db.Slots.AnyAsync(slot => slot.Id == body.SlotId, ct).WaitAsync(ct);
         if (!slotExists)
             return Problem(404, "slot_not_found", "No slot with that id.");
 
-        var patientExists = await db.Patients.AnyAsync(patient => patient.Id == body.PatientId, ct);
+        var patientExists = await db.Patients.AnyAsync(patient => patient.Id == body.PatientId, ct).WaitAsync(ct);
         if (!patientExists)
             return Problem(404, "patient_not_found", "No patient with that id.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct).WaitAsync(ct);
         try
         {
             var claimed = await db.Slots
                 .Where(slot => slot.Id == body.SlotId && !slot.IsBooked)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
+                .WaitAsync(ct);
             if (claimed == 0)
             {
-                await transaction.RollbackAsync(ct);
+                await transaction.RollbackAsync(ct).WaitAsync(ct);
                 return Problem(409, "slot_unavailable", "That slot is already booked.");
             }
 
@@ -133,20 +138,21 @@ public static class ClinicApiEndpoints
             db.IdempotencyRecords.Add(
                 new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, DateTime.UtcNow));
 
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            await db.SaveChangesAsync(ct).WaitAsync(ct);
+            await transaction.CommitAsync(ct).WaitAsync(ct);
             ClinicMetrics.BookingsCreated.Add(1);
 
             return Results.Json(response, JsonOptions, statusCode: 201);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
         {
-            await transaction.RollbackAsync(ct);
+            await transaction.RollbackAsync(ct).WaitAsync(ct);
 
             if (violation.ConstraintName == "IX_IdempotencyRecords_Key")
             {
                 var seen = await db.IdempotencyRecords.AsNoTracking()
-                    .SingleOrDefaultAsync(record => record.Key == key, ct);
+                    .SingleOrDefaultAsync(record => record.Key == key, ct)
+                    .WaitAsync(ct);
                 return seen is not null
                     ? Replay(seen, hash)
                     : Problem(409, "idempotency_conflict", "Retry the request.");

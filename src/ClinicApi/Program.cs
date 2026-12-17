@@ -1,13 +1,16 @@
 using System.Globalization;
 using ClinicApi;
 using ClinicApi.Api;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
+builder.Services.AddClinicResilience(builder.Configuration);
 builder.AddClinicObservability();
 
 // Render kills 30s after SIGTERM; finish in-flight requests with headroom before that
@@ -15,15 +18,29 @@ builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = Tim
 
 // read through DI so hosts and tests that supply the connection string after Program starts still land
 builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
-    options.UseNpgsql(ClinicConnectionString.Normalize(
-        services.GetRequiredService<IConfiguration>().GetConnectionString("Clinic")
-            ?? throw new InvalidOperationException("ConnectionStrings:Clinic is not configured."))));
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var connectionString = new NpgsqlConnectionStringBuilder(ClinicConnectionString.Normalize(
+        configuration.GetConnectionString("Clinic")
+            ?? throw new InvalidOperationException("ConnectionStrings:Clinic is not configured.")))
+    {
+        Timeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
+        CommandTimeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
+    };
+    options.UseNpgsql(connectionString.ConnectionString);
+});
 
 var app = builder.Build();
 
 app.UseClinicObservability();
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = exception => IsTimeout(exception)
+        ? StatusCodes.Status504GatewayTimeout
+        : StatusCodes.Status500InternalServerError,
+});
 app.UseStatusCodePages();
+app.UseRequestTimeouts();
 
 // a retirement date turns every v1 response into a deprecation notice; unset means v1 is current
 if (app.Configuration["Api:Sunset"] is { } sunsetText)
@@ -77,5 +94,16 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapClinicApi();
 
 app.Run();
+
+static bool IsTimeout(Exception exception)
+{
+    for (Exception? current = exception; current is not null; current = current.InnerException)
+    {
+        if (current is TimeoutException or OperationCanceledException ||
+            current is PostgresException { SqlState: "57014" })
+            return true;
+    }
+    return false;
+}
 
 public partial class Program { }
