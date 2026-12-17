@@ -9,6 +9,8 @@ RUN dotnet publish src/ClinicApi/ClinicApi.csproj -c Release -o /app --no-restor
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
 WORKDIR /app
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
 
 COPY --from=build /app .
 

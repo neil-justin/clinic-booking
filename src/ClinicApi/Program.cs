@@ -95,7 +95,8 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     }
 }
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+var version = Environment.GetEnvironmentVariable("APP_VERSION") ?? "dev";
+app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
 app.MapClinicApi();
 
 app.Run();
