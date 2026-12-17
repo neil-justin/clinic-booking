@@ -77,6 +77,7 @@ jobs:
         with:
           context: .
           push: true
+          build-args: APP_VERSION=${{ github.sha }}
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
@@ -141,8 +142,10 @@ jobs:
   staging:
     needs: [image]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # its own secret and no approver: the image reaches the staging service unattended
+    timeout-minutes: 15
+    concurrency:
+      group: staging-deploy
+      cancel-in-progress: true
     environment:
       name: staging
     steps:
@@ -153,11 +156,25 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
 
+      - name: Wait until staging serves this commit
+        env:
+          BASE_URL: ${{ vars.STAGING_URL }}
+        run: |
+          test -n "$BASE_URL" || { echo "set STAGING_URL repository or staging environment variable"; exit 1; }
+          for i in $(seq 1 180); do
+            if curl -fsS "$BASE_URL/health" | grep -q "$GITHUB_SHA"; then exit 0; fi
+            sleep 5
+          done
+          curl -sS "$BASE_URL/health" || true
+          exit 1
+
   production:
     needs: [staging]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # required reviewers live on this environment, so the same hook waits for a person
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: true
     environment:
       name: production
     steps:
