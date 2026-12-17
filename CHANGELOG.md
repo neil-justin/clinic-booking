@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/neil-justin/clinic-booking/compare/v0.3.0...v0.4.0) (2026-12-17)
+
+
+### Features
+
+* **resilience:** add request deadlines and outbound retry breaker ([cb7c858](https://github.com/neil-justin/clinic-booking/commit/cb7c85867d1b4e59b952542fd6d11b35dbfd6219))
+
 ## [0.3.0](https://github.com/neil-justin/clinic-booking/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
