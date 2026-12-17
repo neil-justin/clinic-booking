@@ -13,6 +13,13 @@ services:
       timeout: 3s
       retries: 10
 
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    command: ["-host", "0.0.0.0"]
+    ports:
+      - "8474:8474"
+      - "5434:5434"
+
   api:
     build: .
     image: clinic-api:local
