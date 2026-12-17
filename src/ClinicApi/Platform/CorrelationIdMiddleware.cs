@@ -1,6 +1,6 @@
 using Serilog.Context;
 
-namespace ClinicApi;
+namespace ClinicApi.Platform;
 
 /// <summary>Gives every request a correlation id, echoes a safe caller value and enriches logs.</summary>
 public sealed class CorrelationIdMiddleware(RequestDelegate next)

@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ClinicApi;
+namespace ClinicApi.Platform;
 
 /// <summary>
 /// Turns Features:&lt;name&gt; configuration into a stable per-cohort decision, with a kill switch

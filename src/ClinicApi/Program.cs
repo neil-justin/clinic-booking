@@ -3,6 +3,7 @@ using ClinicApi;
 using ClinicApi.Api;
 using ClinicApi.Data;
 using ClinicApi.Domain;
+using ClinicApi.Platform;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

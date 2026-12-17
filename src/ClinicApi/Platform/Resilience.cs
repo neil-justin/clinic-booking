@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.Extensions.Http.Resilience;
 using Polly;
 
-namespace ClinicApi;
+namespace ClinicApi.Platform;
 
 public sealed class ResilienceOptions
 {

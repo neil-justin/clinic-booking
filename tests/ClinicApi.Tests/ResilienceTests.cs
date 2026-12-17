@@ -1,5 +1,6 @@
 using System.Net;
 using ClinicApi;
+using ClinicApi.Platform;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Polly.Timeout;

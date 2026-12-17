@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using ClinicApi.Data;
 using ClinicApi.Domain;
+using ClinicApi.Platform;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
