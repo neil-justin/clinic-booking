@@ -1,6 +1,7 @@
 using System.Globalization;
 using ClinicApi;
 using ClinicApi.Api;
+using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
@@ -14,6 +15,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
 builder.Services.AddClinicResilience(builder.Configuration);
+builder.Services.AddGroqAssistant(builder.Configuration);
 builder.AddClinicObservability();
 
 // Render kills 30s after SIGTERM; finish in-flight requests with headroom before that

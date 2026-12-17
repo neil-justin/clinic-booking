@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
@@ -29,6 +30,13 @@ public static class ClinicApiEndpoints
         v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
             .Produces<BookingResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        // an LLM round trip cannot fit the 3s database deadline, so this endpoint gets its own
+        v1.MapPost("/assistant/messages", AskAssistantAsync)
+            .Accepts<AssistantRequest>("application/json")
+            .Produces<AssistantResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .WithRequestTimeout(TimeSpan.FromSeconds(30));
         return app;
     }
 
@@ -163,6 +171,86 @@ public static class ClinicApiEndpoints
 
             return Problem(409, "slot_unavailable", "That slot is already booked.");
         }
+    }
+
+    private static async Task<IResult> AskAssistantAsync(
+        HttpRequest request,
+        ClinicDbContext db,
+        FeatureFlags flags,
+        GroqAssistant assistant,
+        CancellationToken ct)
+    {
+        AssistantRequest? parsed;
+        try
+        {
+            parsed = await JsonSerializer.DeserializeAsync<AssistantRequest>(request.Body, JsonOptions, ct);
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+        }
+
+        if (string.IsNullOrWhiteSpace(parsed?.Message) || parsed.Message.Length > 2000)
+            return Problem(400, "invalid_message", "Body must contain a message of at most 2000 characters.");
+        if (!assistant.IsConfigured)
+            return Problem(503, "assistant_unconfigured", "The assistant is not configured on this service.");
+
+        string reply;
+        try
+        {
+            reply = await assistant.AskAsync(parsed.Message, arguments => SearchSlotsToolAsync(arguments, db, flags, ct), ct);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TimeoutException or Polly.Timeout.TimeoutRejectedException or Polly.CircuitBreaker.BrokenCircuitException)
+        {
+            return Problem(503, "assistant_unavailable", "The assistant could not be reached. Try again shortly.");
+        }
+
+        return Results.Json(new AssistantResponse(reply), JsonOptions);
+    }
+
+    // the only data the model can reach: the same availability rule as GET /slots, capped at one page
+    private static async Task<string> SearchSlotsToolAsync(
+        string arguments, ClinicDbContext db, FeatureFlags flags, CancellationToken ct)
+    {
+        string? dateText = null;
+        string? doctorText = null;
+        try
+        {
+            using var document = JsonDocument.Parse(arguments);
+            if (document.RootElement.TryGetProperty("date", out var dateElement))
+                dateText = dateElement.GetString();
+            if (document.RootElement.TryGetProperty("doctorId", out var doctorElement))
+                doctorText = doctorElement.GetString();
+        }
+        catch (JsonException)
+        {
+            return "{\"error\":\"invalid_arguments\"}";
+        }
+
+        if (!TryParseDate(dateText ?? "", out var date))
+            return "{\"error\":\"date must be yyyy-MM-dd\"}";
+        if (!TryParseOptionalGuid(doctorText ?? "", out var doctorId))
+            return "{\"error\":\"doctorId must be a GUID\"}";
+
+        var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var end = start.AddDays(1);
+        var query = db.Slots.AsNoTracking()
+            .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
+        if (doctorId is not null)
+            query = query.Where(slot => slot.DoctorId == doctorId);
+        if (flags.IsOn("SameDayCutoff", doctorId?.ToString() ?? "all"))
+        {
+            var hours = flags.GetInt("SameDayCutoff", "Hours", 2);
+            query = query.NotBefore(DateTime.UtcNow.AddHours(hours));
+        }
+
+        var items = await query
+            .OrderBy(slot => slot.StartsAtUtc)
+            .Take(20)
+            .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
+            .ToListAsync(ct)
+            .WaitAsync(ct);
+        return JsonSerializer.Serialize(items, JsonOptions);
     }
 
     private static IResult Replay(IdempotencyRecord record, string hash) =>

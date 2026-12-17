@@ -28,6 +28,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Clinic: Host=db;Port=5432;Database=clinic;Username=clinic;Password=clinic
+      Groq__ApiKey: ${GROQ_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy

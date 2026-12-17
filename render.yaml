@@ -25,3 +25,7 @@ services:
         sync: false
       - key: OTEL_EXPORTER_OTLP_PROTOCOL
         value: http/protobuf
+      - key: Groq__ApiKey
+        sync: false
+      - key: Groq__Model
+        value: openai/gpt-oss-20b
