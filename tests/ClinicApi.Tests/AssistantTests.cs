@@ -60,6 +60,42 @@ public class AssistantTests
     }
 
     [Fact]
+    public async Task PlainReplyWithUnverifiedTime_IsReplaced()
+    {
+        // Arrange
+        var handler = new StubHandler(PlainJson("There is a slot at 09:00 UTC."));
+        var assistant = CreateAssistant(handler);
+
+        // Act
+        var reply = await assistant.AskAsync(
+            "When do you open?",
+            _ => Task.FromResult("[]"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(AssistantGuardrails.UngroundedReply, reply);
+    }
+
+    [Fact]
+    public async Task GroundedClockTime_IsKept()
+    {
+        // Arrange
+        var handler = new StubHandler(
+            ToolCallJson("call_1", "search_slots", "{\"date\":\"2026-12-20\"}"),
+            PlainJson("There is a slot at 09:00 UTC."));
+        var assistant = CreateAssistant(handler);
+
+        // Act
+        var reply = await assistant.AskAsync(
+            "What slots are free on 2026-12-20?",
+            _ => Task.FromResult("[{\"id\":\"slot-1\"}]"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal("There is a slot at 09:00 UTC.", reply);
+    }
+
+    [Fact]
     public async Task UnknownTool_FeedsErrorToModelThenAnswers()
     {
         // Arrange

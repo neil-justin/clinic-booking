@@ -196,6 +196,8 @@ public static class ClinicApiEndpoints
 
         if (string.IsNullOrWhiteSpace(parsed?.Message) || parsed.Message.Length > assistant.MaxInputChars)
             return Problem(400, "invalid_message", $"Body must contain a message of at most {assistant.MaxInputChars} characters.");
+        if (AssistantGuardrails.IsPromptInjection(parsed.Message))
+            return Problem(400, "message_rejected", AssistantGuardrails.InjectionRefusal);
         if (!assistant.IsConfigured)
         {
             return await FallbackOrUnavailableAsync(
