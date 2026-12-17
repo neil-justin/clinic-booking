@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
@@ -193,7 +194,11 @@ public static class ClinicApiEndpoints
         if (string.IsNullOrWhiteSpace(parsed?.Message) || parsed.Message.Length > 2000)
             return Problem(400, "invalid_message", "Body must contain a message of at most 2000 characters.");
         if (!assistant.IsConfigured)
-            return Problem(503, "assistant_unconfigured", "The assistant is not configured on this service.");
+        {
+            return await FallbackOrUnavailableAsync(
+                parsed.Message, db, flags, ct,
+                () => Problem(503, "assistant_unconfigured", "The assistant is not configured on this service."));
+        }
 
         string reply;
         try
@@ -202,10 +207,35 @@ public static class ClinicApiEndpoints
         }
         catch (Exception ex) when (ex is HttpRequestException or TimeoutException or Polly.Timeout.TimeoutRejectedException or Polly.CircuitBreaker.BrokenCircuitException)
         {
-            return Problem(503, "assistant_unavailable", "The assistant could not be reached. Try again shortly.");
+            return await FallbackOrUnavailableAsync(
+                parsed.Message, db, flags, ct,
+                () => Problem(503, "assistant_unavailable", "The assistant could not be reached. Try again shortly."));
         }
 
         return Results.Json(new AssistantResponse(reply), JsonOptions);
+    }
+
+    // when the model is down, a message naming an ISO date can still be answered by plain slot search
+    private static async Task<IResult> FallbackOrUnavailableAsync(
+        string message,
+        ClinicDbContext db,
+        FeatureFlags flags,
+        CancellationToken ct,
+        Func<IResult> unavailable)
+    {
+        var match = Regex.Match(message, @"\b\d{4}-\d{2}-\d{2}\b");
+        if (!match.Success || !TryParseDate(match.Value, out var date))
+            return unavailable();
+
+        var dateText = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var json = await SearchSlotsToolAsync($"{{\"date\":\"{dateText}\"}}", db, flags, ct);
+        var slots = JsonSerializer.Deserialize<List<SlotResponse>>(json, JsonOptions) ?? [];
+        var reply = slots.Count == 0
+            ? $"The assistant is unavailable. No slots are available on {dateText}."
+            : $"The assistant is unavailable. Available slots on {dateText}: "
+                + string.Join(", ", slots.Select(slot =>
+                    slot.StartsAtUtc.ToString("HH:mm", CultureInfo.InvariantCulture) + " UTC"));
+        return Results.Json(new AssistantResponse(reply, Fallback: true), JsonOptions);
     }
 
     // the only data the model can reach: the same availability rule as GET /slots, capped at one page

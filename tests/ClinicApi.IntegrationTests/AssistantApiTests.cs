@@ -177,6 +177,51 @@ public class AssistantApiTests
         Assert.Equal("assistant_unavailable", await ProblemCode(response));
     }
 
+    [Fact]
+    public async Task AskAssistant_UpstreamFailureWithDateFallsBackToSlotSearch()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory();
+        var seeded = await SeedAsync(factory);
+        var date = seeded.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        factory.GroqHandler.FailureStatus = HttpStatusCode.Unauthorized;
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = $"What slots are free on {date}?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("fallback").GetBoolean());
+        var reply = body.GetProperty("reply").GetString();
+        Assert.Contains("09:00 UTC", reply);
+        Assert.DoesNotContain("10:00 UTC", reply);
+    }
+
+    [Fact]
+    public async Task AskAssistant_WithoutApiKeyWithDateFallsBackToSlotSearch()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(configured: false);
+        var seeded = await SeedAsync(factory);
+        var date = seeded.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = $"What slots are free on {date}?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("fallback").GetBoolean());
+        Assert.Contains("09:00 UTC", body.GetProperty("reply").GetString());
+    }
+
     private static async Task<Seeded> SeedAsync(AssistantApiFactory factory)
     {
         using var scope = factory.CreateScope();

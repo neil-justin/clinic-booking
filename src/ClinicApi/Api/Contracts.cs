@@ -10,4 +10,4 @@ public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int Page
 
 public sealed record AssistantRequest(string? Message);
 
-public sealed record AssistantResponse(string Reply);
+public sealed record AssistantResponse(string Reply, bool Fallback = false);
