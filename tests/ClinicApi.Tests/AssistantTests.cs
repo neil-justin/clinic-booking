@@ -127,6 +127,31 @@ public class AssistantTests
     }
 
     [Fact]
+    public async Task Request_CapsCompletionTokensAndReportsUsage()
+    {
+        // Arrange
+        var handler = new StubHandler(ChatJson(new JsonObject
+        {
+            ["role"] = "assistant",
+            ["content"] = "Hi.",
+        }, totalTokens: 123).ToJsonString());
+        var assistant = CreateAssistant(handler);
+        var usage = new List<int>();
+
+        // Act
+        var reply = await assistant.AskAsync(
+            "Hi",
+            _ => Task.FromResult("[]"),
+            CancellationToken.None,
+            usage.Add);
+
+        // Assert
+        Assert.Equal("Hi.", reply);
+        Assert.Contains("\"max_completion_tokens\":256", handler.Bodies[0]);
+        Assert.Equal(123, Assert.Single(usage));
+    }
+
+    [Fact]
     public async Task UpstreamError_Throws()
     {
         // Arrange
@@ -177,9 +202,10 @@ public class AssistantTests
             }),
         }).ToJsonString();
 
-    private static JsonObject ChatJson(JsonObject message) => new()
+    private static JsonObject ChatJson(JsonObject message, int totalTokens = 10) => new()
     {
         ["choices"] = new JsonArray(new JsonObject { ["message"] = message }),
+        ["usage"] = new JsonObject { ["total_tokens"] = totalTokens },
     };
 
     private sealed class StubHandler : HttpMessageHandler

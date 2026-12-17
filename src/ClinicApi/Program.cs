@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.RateLimiting;
 using ClinicApi;
 using ClinicApi.Api;
 using ClinicApi.Assistant;
@@ -6,6 +7,7 @@ using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Scalar.AspNetCore;
@@ -17,6 +19,39 @@ builder.Services.AddSingleton<FeatureFlags>();
 builder.Services.AddClinicResilience(builder.Configuration);
 builder.Services.AddGroqAssistant(builder.Configuration);
 builder.AddClinicObservability();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("assistant", httpContext =>
+    {
+        var configuration = httpContext.RequestServices.GetRequiredService<IConfiguration>();
+        return RateLimitPartition.GetFixedWindowLimiter(
+            AssistantCaller.Key(httpContext.Request),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = configuration.GetValue("Assistant:RateLimit:PermitLimit", 10),
+                Window = TimeSpan.FromSeconds(configuration.GetValue("Assistant:RateLimit:WindowSeconds", 60)),
+                QueueLimit = 0,
+            });
+    });
+    options.OnRejected = async (context, ct) =>
+    {
+        var windowSeconds = context.HttpContext.RequestServices
+            .GetRequiredService<IConfiguration>()
+            .GetValue("Assistant:RateLimit:WindowSeconds", 60);
+        var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var value)
+            ? (int)Math.Ceiling(value.TotalSeconds)
+            : windowSeconds;
+        context.HttpContext.Response.Headers.RetryAfter = retryAfter.ToString(CultureInfo.InvariantCulture);
+        await Results.Problem(
+            statusCode: StatusCodes.Status429TooManyRequests,
+            title: "assistant rate limited",
+            detail: "Too many assistant requests. Retry later.",
+            extensions: new Dictionary<string, object?> { ["code"] = "assistant_rate_limited" })
+            .ExecuteAsync(context.HttpContext);
+    };
+});
 
 // Render kills 30s after SIGTERM; finish in-flight requests with headroom before that
 builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(20));
@@ -45,6 +80,8 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
         : StatusCodes.Status500InternalServerError,
 });
 app.UseStatusCodePages();
+app.UseRouting();
+app.UseRateLimiter();
 app.UseRequestTimeouts();
 
 // a retirement date turns every v1 response into a deprecation notice; unset means v1 is current

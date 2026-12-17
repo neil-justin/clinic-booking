@@ -36,7 +36,9 @@ public static class ClinicApiEndpoints
             .Accepts<AssistantRequest>("application/json")
             .Produces<AssistantResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .RequireRateLimiting("assistant")
             .WithRequestTimeout(TimeSpan.FromSeconds(30));
         return app;
     }
@@ -179,6 +181,7 @@ public static class ClinicApiEndpoints
         ClinicDbContext db,
         FeatureFlags flags,
         GroqAssistant assistant,
+        AssistantBudget budget,
         CancellationToken ct)
     {
         AssistantRequest? parsed;
@@ -191,8 +194,8 @@ public static class ClinicApiEndpoints
             parsed = null;
         }
 
-        if (string.IsNullOrWhiteSpace(parsed?.Message) || parsed.Message.Length > 2000)
-            return Problem(400, "invalid_message", "Body must contain a message of at most 2000 characters.");
+        if (string.IsNullOrWhiteSpace(parsed?.Message) || parsed.Message.Length > assistant.MaxInputChars)
+            return Problem(400, "invalid_message", $"Body must contain a message of at most {assistant.MaxInputChars} characters.");
         if (!assistant.IsConfigured)
         {
             return await FallbackOrUnavailableAsync(
@@ -200,10 +203,22 @@ public static class ClinicApiEndpoints
                 () => Problem(503, "assistant_unconfigured", "The assistant is not configured on this service."));
         }
 
+        var caller = AssistantCaller.Key(request);
+        if (budget.IsExhausted(caller))
+        {
+            request.HttpContext.Response.Headers.RetryAfter =
+                ((int)Math.Ceiling(budget.TimeUntilReset().TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            return Problem(429, "assistant_budget_exhausted", "The assistant's daily token budget for this caller is used up.");
+        }
+
         string reply;
         try
         {
-            reply = await assistant.AskAsync(parsed.Message, arguments => SearchSlotsToolAsync(arguments, db, flags, ct), ct);
+            reply = await assistant.AskAsync(
+                parsed.Message,
+                arguments => SearchSlotsToolAsync(arguments, db, flags, ct),
+                ct,
+                tokens => budget.Record(caller, tokens));
         }
         catch (Exception ex) when (ex is HttpRequestException or TimeoutException or Polly.Timeout.TimeoutRejectedException or Polly.CircuitBreaker.BrokenCircuitException)
         {

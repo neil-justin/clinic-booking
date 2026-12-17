@@ -24,7 +24,7 @@ public sealed class AssistantApiFactory : IDisposable
         .Build();
     private readonly WebApplicationFactory<Program> _factory;
 
-    public AssistantApiFactory(bool configured = true)
+    public AssistantApiFactory(bool configured = true, IReadOnlyDictionary<string, string?>? settings = null)
     {
         _postgres.StartAsync().GetAwaiter().GetResult();
 
@@ -32,11 +32,17 @@ public sealed class AssistantApiFactory : IDisposable
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, config) =>
-                config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                var values = new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
-                }));
+                };
+                if (settings is not null)
+                    foreach (var pair in settings)
+                        values[pair.Key] = pair.Value;
+                config.AddInMemoryCollection(values);
+            });
             if (configured)
             {
                 builder.ConfigureServices(services =>
@@ -202,6 +208,63 @@ public class AssistantApiTests
     }
 
     [Fact]
+    public async Task AskAssistant_ExhaustedDailyBudgetReturns429()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(settings: new Dictionary<string, string?>
+        {
+            ["Assistant:DailyTokenLimit"] = "50",
+        });
+        factory.GroqHandler.Responses.Enqueue(PlainJson("Hello.", totalTokens: 100));
+        var client = factory.CreateClient();
+        var first = await client.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        // Act
+        var second = await client.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+        Assert.Equal("assistant_budget_exhausted", await ProblemCode(second));
+        Assert.True(second.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task AskAssistant_ExceedingRateLimitReturns429()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(configured: false, settings: new Dictionary<string, string?>
+        {
+            ["Assistant:RateLimit:PermitLimit"] = "2",
+            ["Assistant:RateLimit:WindowSeconds"] = "60",
+        });
+        var client = factory.CreateClient();
+        for (var i = 0; i < 2; i++)
+        {
+            var allowed = await PostAssistantAsync(client);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, allowed.StatusCode);
+        }
+
+        // Act
+        var limited = await PostAssistantAsync(client);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Equal("assistant_rate_limited", await ProblemCode(limited));
+        Assert.True(limited.Headers.Contains("Retry-After"));
+    }
+
+    private static async Task<HttpResponseMessage> PostAssistantAsync(HttpClient client)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/assistant/messages")
+        {
+            Content = JsonContent.Create(new { message = "What slots?" }),
+        };
+        request.Headers.Add("X-Forwarded-For", "198.51.100.7");
+        return await client.SendAsync(request);
+    }
+
+    [Fact]
     public async Task AskAssistant_WithoutApiKeyWithDateFallsBackToSlotSearch()
     {
         // Arrange
@@ -244,12 +307,12 @@ public class AssistantApiTests
         return new Seeded(availableSlotId, bookedSlotId, date);
     }
 
-    private static string PlainJson(string content) =>
+    private static string PlainJson(string content, int totalTokens = 10) =>
         ChatJson(new JsonObject
         {
             ["role"] = "assistant",
             ["content"] = content,
-        }).ToJsonString();
+        }, totalTokens).ToJsonString();
 
     private static string ToolCallJson(string id, string name, string arguments) =>
         ChatJson(new JsonObject
@@ -268,9 +331,10 @@ public class AssistantApiTests
             }),
         }).ToJsonString();
 
-    private static JsonObject ChatJson(JsonObject message) => new()
+    private static JsonObject ChatJson(JsonObject message, int totalTokens = 10) => new()
     {
         ["choices"] = new JsonArray(new JsonObject { ["message"] = message }),
+        ["usage"] = new JsonObject { ["total_tokens"] = totalTokens },
     };
 
     private static async Task<string?> ProblemCode(HttpResponseMessage response)

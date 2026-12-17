@@ -18,6 +18,8 @@ public sealed class GroqOptions
     public int TotalTimeoutMs { get; set; } = 25000;
     public int AttemptTimeoutMs { get; set; } = 8000;
     public int MaxRetryAttempts { get; set; } = 1;
+    public int MaxCompletionTokens { get; set; } = 256;
+    public int MaxInputChars { get; set; } = 2000;
 }
 
 /// <summary>
@@ -62,10 +64,13 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(_options.ApiKey);
 
+    public int MaxInputChars => _options.MaxInputChars;
+
     public async Task<string> AskAsync(
         string userMessage,
         Func<string, Task<string>> runToolAsync,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<int>? onUsage = null)
     {
         var messages = new JsonArray
         {
@@ -90,6 +95,7 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
                 ["tools"] = new JsonArray(JsonNode.Parse(SearchSlotsTool.ToJsonString())),
                 ["tool_choice"] = "auto",
                 ["temperature"] = 0.2,
+                ["max_completion_tokens"] = _options.MaxCompletionTokens,
             };
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
@@ -102,6 +108,8 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
 
             var payload = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct))
                 ?? throw new HttpRequestException("Groq returned an empty response.");
+            if (payload["usage"]?["total_tokens"]?.GetValue<int>() is { } usedTokens)
+                onUsage?.Invoke(usedTokens);
             var message = payload["choices"]?[0]?["message"]
                 ?? throw new HttpRequestException("Groq returned no message.");
 
@@ -151,6 +159,8 @@ public static class GroqAssistantRegistration
     public static IServiceCollection AddGroqAssistant(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<GroqOptions>(configuration.GetSection("Groq"));
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<AssistantBudget>();
         var groq = configuration.GetSection("Groq").Get<GroqOptions>() ?? new GroqOptions();
         var resilience = configuration.GetSection("Resilience").Get<ResilienceOptions>() ?? new ResilienceOptions();
 
