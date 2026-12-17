@@ -1,3 +1,5 @@
+using ClinicApi.Domain;
+
 namespace ClinicApi.Tests;
 
 public class ClinicIdTests

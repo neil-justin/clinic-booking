@@ -1,4 +1,6 @@
 using ClinicApi;
+using ClinicApi.Data;
+using ClinicApi.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -74,7 +76,7 @@ public class ContractDoctorFullNameTests
             await db.SaveChangesAsync();
 
             var sql = await File.ReadAllTextAsync(
-                Path.Combine(RepoRoot(), "src", "ClinicApi", "Migrations", "ContractDoctorFullName.sql"));
+                Path.Combine(RepoRoot(), "src", "ClinicApi", "Data", "Migrations", "ContractDoctorFullName.sql"));
             await db.Database.ExecuteSqlRawAsync(sql);
 
             var doctor = await db.Doctors.AsNoTracking().SingleAsync(doctor => doctor.Id == id);

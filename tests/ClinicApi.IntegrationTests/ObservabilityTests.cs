@@ -1,6 +1,9 @@
 using System.Diagnostics.Metrics;
 using System.Net.Http.Json;
 using ClinicApi;
+using ClinicApi.Data;
+using ClinicApi.Platform;
+using ClinicApi.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ClinicApi.IntegrationTests;

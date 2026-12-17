@@ -1,6 +1,7 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using ClinicApi;
+using ClinicApi.Domain;
 
 BenchmarkRunner.Run<SlotSearchBenchmarks>();
 

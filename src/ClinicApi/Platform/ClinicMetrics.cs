@@ -1,6 +1,6 @@
 using System.Diagnostics.Metrics;
 
-namespace ClinicApi;
+namespace ClinicApi.Platform;
 
 public static class ClinicMetrics
 {

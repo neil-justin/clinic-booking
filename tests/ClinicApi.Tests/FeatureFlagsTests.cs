@@ -1,3 +1,5 @@
+using ClinicApi.Platform;
+
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 

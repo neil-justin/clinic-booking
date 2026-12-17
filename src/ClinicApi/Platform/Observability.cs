@@ -6,7 +6,7 @@ using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Formatting.Json;
 
-namespace ClinicApi;
+namespace ClinicApi.Platform;
 
 public static class Observability
 {
