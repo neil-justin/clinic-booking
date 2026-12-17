@@ -22,7 +22,7 @@ namespace ClinicApi.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("ClinicApi.Booking", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Booking", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -47,7 +47,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("ClinicApi.Doctor", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Doctor", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -62,7 +62,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Doctors");
                 });
 
-            modelBuilder.Entity("ClinicApi.IdempotencyRecord", b =>
+            modelBuilder.Entity("ClinicApi.Domain.IdempotencyRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -94,7 +94,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("IdempotencyRecords");
                 });
 
-            modelBuilder.Entity("ClinicApi.Patient", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Patient", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -113,7 +113,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Patients");
                 });
 
-            modelBuilder.Entity("ClinicApi.Service", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Service", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -131,7 +131,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Services");
                 });
 
-            modelBuilder.Entity("ClinicApi.Slot", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Slot", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -153,7 +153,7 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Slots");
                 });
 
-            modelBuilder.Entity("ClinicApi.WaitlistEntry", b =>
+            modelBuilder.Entity("ClinicApi.Domain.WaitlistEntry", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -177,39 +177,39 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("Waitlist");
                 });
 
-            modelBuilder.Entity("ClinicApi.Booking", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Booking", b =>
                 {
-                    b.HasOne("ClinicApi.Patient", null)
+                    b.HasOne("ClinicApi.Domain.Patient", null)
                         .WithMany()
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ClinicApi.Slot", null)
+                    b.HasOne("ClinicApi.Domain.Slot", null)
                         .WithMany()
                         .HasForeignKey("SlotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClinicApi.Slot", b =>
+            modelBuilder.Entity("ClinicApi.Domain.Slot", b =>
                 {
-                    b.HasOne("ClinicApi.Doctor", null)
+                    b.HasOne("ClinicApi.Domain.Doctor", null)
                         .WithMany()
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClinicApi.WaitlistEntry", b =>
+            modelBuilder.Entity("ClinicApi.Domain.WaitlistEntry", b =>
                 {
-                    b.HasOne("ClinicApi.Doctor", null)
+                    b.HasOne("ClinicApi.Domain.Doctor", null)
                         .WithMany()
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ClinicApi.Patient", null)
+                    b.HasOne("ClinicApi.Domain.Patient", null)
                         .WithMany()
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
