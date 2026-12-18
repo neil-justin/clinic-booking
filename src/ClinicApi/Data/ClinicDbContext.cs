@@ -39,5 +39,6 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
 
         modelBuilder.Entity<IdempotencyRecord>().HasIndex(record => record.Key).IsUnique();
         modelBuilder.Entity<OutboxMessage>().HasIndex(message => message.ProcessedAtUtc);
+        modelBuilder.HasSequence<long>("OutboxFencingTokenSequence");
     }
 }

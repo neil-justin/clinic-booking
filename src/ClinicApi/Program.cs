@@ -122,6 +122,8 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
     using var scope = app.Services.CreateScope();
     var database = scope.ServiceProvider.GetRequiredService<ClinicDbContext>().Database;
+    // waiting on the advisory lock can outlast the 2s request query timeout
+    database.SetCommandTimeout(TimeSpan.FromMinutes(5));
 
     await database.OpenConnectionAsync();
     try

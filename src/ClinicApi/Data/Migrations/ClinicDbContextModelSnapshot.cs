@@ -24,6 +24,8 @@ namespace ClinicApi.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OutboxFencingTokenSequence");
+
             modelBuilder.Entity("ClinicApi.Domain.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -129,6 +131,15 @@ namespace ClinicApi.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LeaseOwner")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("LeaseToken")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LockedUntilUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Payload")

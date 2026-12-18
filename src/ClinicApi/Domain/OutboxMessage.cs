@@ -4,4 +4,7 @@ public sealed record OutboxMessage(Guid Id, string Type, string Payload, DateTim
 {
     public DateTime? ProcessedAtUtc { get; set; }
     public int Attempts { get; set; }
+    public Guid? LeaseOwner { get; set; }
+    public long? LeaseToken { get; set; }
+    public DateTime? LockedUntilUtc { get; set; }
 }

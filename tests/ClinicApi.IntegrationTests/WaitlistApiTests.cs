@@ -73,6 +73,68 @@ public class WaitlistApiTests : IClassFixture<ClinicApiFactory>
     }
 
     [Fact]
+    public async Task PausedDispatcher_AfterLeaseExpiry_CannotMarkProcessedWithStaleToken()
+    {
+        // Arrange
+        var seeded = await SeedAsync(patientCount: 1);
+        var payload = JsonSerializer.Serialize(
+            new WaitlistNotification(
+                seeded.PatientIds[0],
+                $"{seeded.PatientIds[0]:N}@example.test",
+                "Patient",
+                "Dr Test",
+                DateTime.UtcNow.AddDays(1)),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            db.OutboxMessages.Add(new OutboxMessage(ClinicId.New(), "waitlist.slot_opened", payload, DateTime.UtcNow));
+            await db.SaveChangesAsync();
+        }
+
+        var sender = new RecordingSender();
+        using var firstScope = _factory.CreateScope();
+        var firstDb = firstScope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+        var paused = new WaitlistOutbox(firstDb, sender, Config(batchSize: 1, leaseSeconds: 1));
+        var claimed = await paused.ClaimAsync(Guid.NewGuid(), CancellationToken.None);
+        Assert.Single(claimed);
+        var staleToken = claimed[0].LeaseToken!.Value;
+
+        using (var earlyScope = _factory.CreateScope())
+        {
+            var early = new WaitlistOutbox(
+                earlyScope.ServiceProvider.GetRequiredService<ClinicDbContext>(),
+                sender,
+                Config(batchSize: 1, leaseSeconds: 1));
+            Assert.Empty(await early.ClaimAsync(Guid.NewGuid(), CancellationToken.None));
+        }
+
+        await Task.Delay(TimeSpan.FromMilliseconds(1200));
+
+        using var secondScope = _factory.CreateScope();
+        var fresh = new WaitlistOutbox(
+            secondScope.ServiceProvider.GetRequiredService<ClinicDbContext>(),
+            sender,
+            Config(batchSize: 1, leaseSeconds: 10));
+        var reclaimed = await fresh.ClaimAsync(Guid.NewGuid(), CancellationToken.None);
+
+        // Act
+        var staleWrite = await paused.TryMarkProcessedAsync(claimed[0].Id, staleToken, CancellationToken.None);
+        var freshWrite = await fresh.TryMarkProcessedAsync(reclaimed[0].Id, reclaimed[0].LeaseToken!.Value, CancellationToken.None);
+
+        // Assert
+        Assert.Single(reclaimed);
+        Assert.NotEqual(staleToken, reclaimed[0].LeaseToken!.Value);
+        Assert.False(staleWrite);
+        Assert.True(freshWrite);
+        using var verifyScope = _factory.CreateScope();
+        var verifyDb = verifyScope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+        var row = await verifyDb.OutboxMessages.SingleAsync(message => message.Id == claimed[0].Id);
+        Assert.NotNull(row.ProcessedAtUtc);
+        Assert.Equal(1, row.Attempts);
+    }
+
+    [Fact]
     public async Task CompetingDispatchers_ClaimDistinctOutboxRowsWithoutDuplicates()
     {
         // Arrange
@@ -134,11 +196,12 @@ public class WaitlistApiTests : IClassFixture<ClinicApiFactory>
         return new Seeded(doctorId, slotId, patientIds);
     }
 
-    private static IConfiguration Config(int batchSize) =>
+    private static IConfiguration Config(int batchSize, int leaseSeconds = 30) =>
         new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Outbox:BatchSize"] = batchSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["Outbox:LeaseSeconds"] = leaseSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
             })
             .Build();
 
