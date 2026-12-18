@@ -8,6 +8,10 @@ public sealed record BookingResponse(Guid Id, Guid SlotId, Guid PatientId, DateT
 
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int PageSize, int Total);
 
+public sealed record WaitlistRequest(Guid PatientId, Guid DoctorId);
+
+public sealed record WaitlistResponse(Guid Id, Guid PatientId, Guid DoctorId, DateTime CreatedAtUtc);
+
 public sealed record AssistantRequest(string? Message);
 
 public sealed record AssistantResponse(string Reply, bool Fallback = false);

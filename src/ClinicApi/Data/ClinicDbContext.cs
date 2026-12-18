@@ -13,6 +13,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<WaitlistEntry> Waitlist => Set<WaitlistEntry>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<ClinicDocument> ClinicDocuments => Set<ClinicDocument>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,5 +38,6 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .HasOne<Doctor>().WithMany().HasForeignKey(entry => entry.DoctorId);
 
         modelBuilder.Entity<IdempotencyRecord>().HasIndex(record => record.Key).IsUnique();
+        modelBuilder.Entity<OutboxMessage>().HasIndex(message => message.ProcessedAtUtc);
     }
 }

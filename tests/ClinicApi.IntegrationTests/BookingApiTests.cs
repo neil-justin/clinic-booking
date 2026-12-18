@@ -31,6 +31,7 @@ public sealed class ClinicApiFactory : IDisposable
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+                    ["Outbox:Enabled"] = "false",
                 }));
         });
 

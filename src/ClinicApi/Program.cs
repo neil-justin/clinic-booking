@@ -6,6 +6,7 @@ using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
+using ClinicApi.Waitlist;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,9 @@ builder.Services.AddSingleton<FeatureFlags>();
 builder.Services.AddClinicResilience(builder.Configuration);
 builder.Services.AddGroqAssistant(builder.Configuration);
 builder.AddClinicObservability();
+builder.Services.AddSingleton<INotificationSender, LogNotificationSender>();
+builder.Services.AddScoped<WaitlistOutbox>();
+builder.Services.AddHostedService<WaitlistOutboxWorker>();
 
 builder.Services.AddRateLimiter(options =>
 {

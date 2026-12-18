@@ -37,6 +37,7 @@ public sealed class AssistantApiFactory : IDisposable
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
+                    ["Outbox:Enabled"] = "false",
                 };
                 if (settings is not null)
                     foreach (var pair in settings)

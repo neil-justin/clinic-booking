@@ -32,6 +32,7 @@ public sealed class StartupMigrationsTests : IAsyncLifetime
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+                    ["Outbox:Enabled"] = "false",
                 }));
         });
 

@@ -7,6 +7,7 @@ using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
+using ClinicApi.Waitlist;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Pgvector.EntityFrameworkCore;
@@ -31,6 +32,14 @@ public static class ClinicApiEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict);
         v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
             .Produces<BookingResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        v1.MapDelete("/bookings/{id:guid}", CancelBookingAsync)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        v1.MapPost("/waitlist", JoinWaitlistAsync)
+            .Accepts<WaitlistRequest>("application/json")
+            .Produces<WaitlistResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
         // an LLM round trip cannot fit the 3s database deadline, so this endpoint gets its own
         v1.MapPost("/assistant/messages", AskAssistantAsync)
@@ -174,6 +183,102 @@ public static class ClinicApiEndpoints
             }
 
             return Problem(409, "slot_unavailable", "That slot is already booked.");
+        }
+    }
+
+    private static async Task<IResult> JoinWaitlistAsync(HttpRequest request, ClinicDbContext db, CancellationToken ct)
+    {
+        WaitlistRequest? parsed;
+        try
+        {
+            parsed = await JsonSerializer.DeserializeAsync<WaitlistRequest>(request.Body, JsonOptions, ct);
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+        }
+
+        if (parsed is null || parsed.PatientId == Guid.Empty || parsed.DoctorId == Guid.Empty)
+            return Problem(400, "invalid_body", "Body must contain patientId and doctorId.");
+        if (!await db.Patients.AnyAsync(patient => patient.Id == parsed.PatientId, ct).WaitAsync(ct))
+            return Problem(404, "patient_not_found", "No patient with that id.");
+        if (!await db.Doctors.AnyAsync(doctor => doctor.Id == parsed.DoctorId, ct).WaitAsync(ct))
+            return Problem(404, "doctor_not_found", "No doctor with that id.");
+
+        var entry = new WaitlistEntry(ClinicId.New(), parsed.PatientId, parsed.DoctorId, DateTime.UtcNow);
+        db.Waitlist.Add(entry);
+        await db.SaveChangesAsync(ct).WaitAsync(ct);
+        return Results.Json(
+            new WaitlistResponse(entry.Id, entry.PatientId, entry.DoctorId, entry.CreatedAtUtc),
+            JsonOptions,
+            statusCode: 201);
+    }
+
+    private static async Task<IResult> CancelBookingAsync(Guid id, ClinicDbContext db, CancellationToken ct)
+    {
+        var booking = await db.Bookings.AsNoTracking()
+            .SingleOrDefaultAsync(booking => booking.Id == id, ct)
+            .WaitAsync(ct);
+        if (booking is null)
+            return Problem(404, "booking_not_found", "No booking with that id.");
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct).WaitAsync(ct);
+        try
+        {
+            var deleted = await db.Bookings
+                .Where(existing => existing.Id == id)
+                .ExecuteDeleteAsync(ct)
+                .WaitAsync(ct);
+            if (deleted == 0)
+            {
+                await transaction.RollbackAsync(ct).WaitAsync(ct);
+                return Problem(404, "booking_not_found", "No booking with that id.");
+            }
+
+            var slot = await db.Slots.AsNoTracking()
+                .SingleAsync(slot => slot.Id == booking.SlotId, ct)
+                .WaitAsync(ct);
+            await db.Slots
+                .Where(existing => existing.Id == booking.SlotId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(existing => existing.IsBooked, false), ct)
+                .WaitAsync(ct);
+
+            var doctorName = await db.Doctors.AsNoTracking()
+                .Where(doctor => doctor.Id == slot.DoctorId)
+                .Select(doctor => doctor.FullName ?? "Doctor")
+                .SingleAsync(ct)
+                .WaitAsync(ct);
+            var waitlist = await db.Waitlist.AsNoTracking()
+                .Where(entry => entry.DoctorId == slot.DoctorId)
+                .ToListAsync(ct)
+                .WaitAsync(ct);
+            var patientIds = waitlist.Select(entry => entry.PatientId).ToList();
+            var patients = await db.Patients.AsNoTracking()
+                .Where(patient => patientIds.Contains(patient.Id))
+                .ToDictionaryAsync(patient => patient.Id, ct)
+                .WaitAsync(ct);
+
+            foreach (var entry in waitlist)
+            {
+                if (!patients.TryGetValue(entry.PatientId, out var patient))
+                    continue;
+                var notification = new WaitlistNotification(
+                    patient.Id, patient.Email, patient.Name, doctorName, slot.StartsAtUtc);
+                db.OutboxMessages.Add(new OutboxMessage(
+                    ClinicId.New(),
+                    "waitlist.slot_opened",
+                    JsonSerializer.Serialize(notification, JsonOptions),
+                    DateTime.UtcNow));
+            }
+
+            await db.SaveChangesAsync(ct).WaitAsync(ct);
+            await transaction.CommitAsync(ct).WaitAsync(ct);
+            return Results.NoContent();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
+        {
+            await transaction.RollbackAsync(ct).WaitAsync(ct);
+            return Problem(409, "booking_conflict", "The booking could not be cancelled. Retry the request.");
         }
     }
 
