@@ -91,7 +91,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:19-alpine
+        image: pgvector/pgvector:pg19
         env:
           POSTGRES_DB: clinic
           POSTGRES_USER: clinic
@@ -131,7 +131,7 @@ jobs:
 
       - name: Seed load data
         run: |
-          docker run --rm --network host -v "$PWD/load:/load:ro" postgres:19-alpine \
+          docker run --rm --network host -v "$PWD/load:/load:ro" pgvector/pgvector:pg19 \
             psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 -f /load/seed.sql
 
       - name: Run k6 slot search load test

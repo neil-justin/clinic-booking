@@ -12,9 +12,15 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<WaitlistEntry> Waitlist => Set<WaitlistEntry>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+    public DbSet<ClinicDocument> ClinicDocuments => Set<ClinicDocument>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("vector");
+        modelBuilder.Entity<ClinicDocument>()
+            .Property(document => document.Embedding)
+            .HasColumnType($"vector({ClinicDocument.EmbeddingDimensions})");
+
         modelBuilder.Entity<Slot>()
             .HasOne<Doctor>().WithMany().HasForeignKey(slot => slot.DoctorId);
 

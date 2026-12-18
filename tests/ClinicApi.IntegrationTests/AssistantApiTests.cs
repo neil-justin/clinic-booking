@@ -20,7 +20,7 @@ namespace ClinicApi.IntegrationTests;
 
 public sealed class AssistantApiFactory : IDisposable
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine")
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg19")
         .Build();
     private readonly WebApplicationFactory<Program> _factory;
 
@@ -205,6 +205,31 @@ public class AssistantApiTests
         var reply = body.GetProperty("reply").GetString();
         Assert.Contains("09:00 UTC", reply);
         Assert.DoesNotContain("10:00 UTC", reply);
+    }
+
+    [Fact]
+    public async Task AskAssistant_SearchesClinicInfoThroughPgvector()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory();
+        factory.GroqHandler.Responses.Enqueue(
+            ToolCallJson("call_1", "search_clinic_info", "{\"query\":\"what should I bring to my appointment\"}"));
+        factory.GroqHandler.Responses.Enqueue(PlainJson("Bring a photo ID and your insurance card."));
+        var client = factory.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/assistant/messages",
+            new { message = "What should I bring to my appointment?" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Bring a photo ID and your insurance card.", body.GetProperty("reply").GetString());
+        Assert.Equal(2, factory.GroqHandler.Bodies.Count);
+        Assert.Contains("search_clinic_info", factory.GroqHandler.Bodies[0]);
+        Assert.Contains("Bring a photo ID", factory.GroqHandler.Bodies[1]);
+        Assert.DoesNotContain("24 hours", factory.GroqHandler.Bodies[1]);
     }
 
     [Fact]

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Pgvector.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,7 +68,7 @@ builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
         Timeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
         CommandTimeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
     };
-    options.UseNpgsql(connectionString.ConnectionString);
+    options.UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.UseVector());
 });
 
 var app = builder.Build();
@@ -123,6 +124,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     {
         await database.ExecuteSqlRawAsync("SELECT pg_advisory_lock(hashtext('clinic_schema'))");
         await database.MigrateAsync();
+        await ClinicKnowledgeSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ClinicDbContext>());
     }
     finally
     {

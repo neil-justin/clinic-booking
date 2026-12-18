@@ -16,7 +16,7 @@ namespace ClinicApi.IntegrationTests;
 
 public sealed class ClinicApiFactory : IDisposable
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine")
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg19")
         .Build();
     private readonly WebApplicationFactory<Program> _factory;
 

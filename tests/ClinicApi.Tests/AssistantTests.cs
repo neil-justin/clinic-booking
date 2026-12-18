@@ -60,6 +60,37 @@ public class AssistantTests
     }
 
     [Fact]
+    public async Task ClinicInfoTool_RunsThroughNamedHandler()
+    {
+        // Arrange
+        var handler = new StubHandler(
+            ToolCallJson("call_1", "search_clinic_info", "{\"query\":\"what to bring\"}"),
+            PlainJson("Bring a photo ID."));
+        var assistant = CreateAssistant(handler);
+        string? calledName = null;
+        string? calledArguments = null;
+
+        // Act
+        var reply = await assistant.AskAsync(
+            "What should I bring?",
+            (name, arguments) =>
+            {
+                calledName = name;
+                calledArguments = arguments;
+                return Task.FromResult("[{\"title\":\"What to bring\",\"content\":\"Bring a photo ID.\"}]");
+            },
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Bring a photo ID.", reply);
+        Assert.Equal("search_clinic_info", calledName);
+        Assert.Equal("{\"query\":\"what to bring\"}", calledArguments);
+        Assert.Equal(2, handler.Bodies.Count);
+        Assert.Contains("\"name\":\"search_clinic_info\"", handler.Bodies[0]);
+        Assert.Contains("photo ID", handler.Bodies[1]);
+    }
+
+    [Fact]
     public async Task PlainReplyWithUnverifiedTime_IsReplaced()
     {
         // Arrange

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:19-alpine
+    image: pgvector/pgvector:pg19
     environment:
       POSTGRES_DB: clinic
       POSTGRES_USER: clinic

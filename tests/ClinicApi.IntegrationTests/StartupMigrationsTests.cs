@@ -8,7 +8,7 @@ namespace ClinicApi.IntegrationTests;
 
 public sealed class StartupMigrationsTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg19").Build();
     private readonly List<WebApplicationFactory<Program>> _hosts = [];
 
     public Task InitializeAsync() => _postgres.StartAsync();

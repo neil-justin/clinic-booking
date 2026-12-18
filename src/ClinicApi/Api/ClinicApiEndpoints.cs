@@ -9,6 +9,7 @@ using ClinicApi.Domain;
 using ClinicApi.Platform;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Pgvector.EntityFrameworkCore;
 
 namespace ClinicApi.Api;
 
@@ -218,7 +219,9 @@ public static class ClinicApiEndpoints
         {
             reply = await assistant.AskAsync(
                 parsed.Message,
-                arguments => SearchSlotsToolAsync(arguments, db, flags, ct),
+                (name, arguments) => name == "search_slots"
+                    ? SearchSlotsToolAsync(arguments, db, flags, ct)
+                    : SearchClinicInfoToolAsync(arguments, db, ct),
                 ct,
                 tokens => budget.Record(caller, tokens));
         }
@@ -253,6 +256,46 @@ public static class ClinicApiEndpoints
                 + string.Join(", ", slots.Select(slot =>
                     slot.StartsAtUtc.ToString("HH:mm", CultureInfo.InvariantCulture) + " UTC"));
         return Results.Json(new AssistantResponse(reply, Fallback: true), JsonOptions);
+    }
+
+    // cosine-nearest clinic policy documents; the local embedder is lexical, so unrelated questions miss the threshold
+    private static async Task<string> SearchClinicInfoToolAsync(
+        string arguments, ClinicDbContext db, CancellationToken ct)
+    {
+        string? query = null;
+        try
+        {
+            using var document = JsonDocument.Parse(arguments);
+            if (document.RootElement.TryGetProperty("query", out var queryElement))
+                query = queryElement.GetString();
+        }
+        catch (JsonException)
+        {
+            return "{\"error\":\"invalid_arguments\"}";
+        }
+
+        if (string.IsNullOrWhiteSpace(query))
+            return "{\"error\":\"query is required\"}";
+        if (query.Length > 500)
+            query = query[..500];
+
+        var embedding = TextEmbedder.Embed(query);
+        var matches = await db.ClinicDocuments.AsNoTracking()
+            .Select(document => new
+            {
+                document.Title,
+                document.Content,
+                Distance = document.Embedding.CosineDistance(embedding),
+            })
+            .OrderBy(match => match.Distance)
+            .Take(3)
+            .ToListAsync(ct)
+            .WaitAsync(ct);
+        var relevant = matches
+            .Where(match => match.Distance <= 0.65)
+            .Select(match => new { match.Title, match.Content })
+            .ToList();
+        return JsonSerializer.Serialize(relevant, JsonOptions);
     }
 
     // the only data the model can reach: the same availability rule as GET /slots, capped at one page
