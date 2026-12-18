@@ -1,5 +1,5 @@
 service: clinic-booking-api
-window: 30d
+window: 13d
 objectives:
   - name: availability
     description: Share of /v1 requests that are not server errors.
@@ -9,12 +9,12 @@ objectives:
         service_name="clinic-booking-api",
         http_route=~"/v1/.*",
         http_response_status_code!~"5.."
-      }[30d]))
+      }[13d]))
     total_query: >
       sum(rate(http_server_request_duration_seconds_count{
         service_name="clinic-booking-api",
         http_route=~"/v1/.*"
-      }[30d]))
+      }[13d]))
   - name: slot_search_latency
     description: Share of successful /v1/slots requests served within 500ms.
     target: 0.95
@@ -24,10 +24,10 @@ objectives:
         http_route="/v1/slots",
         http_response_status_code!~"5..",
         le="0.5"
-      }[30d]))
+      }[13d]))
     total_query: >
       sum(rate(http_server_request_duration_seconds_count{
         service_name="clinic-booking-api",
         http_route="/v1/slots",
         http_response_status_code!~"5.."
-      }[30d]))
+      }[13d]))

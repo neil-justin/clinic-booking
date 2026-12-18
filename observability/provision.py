@@ -114,10 +114,12 @@ def validate_slo(slo: dict, dashboard: dict, alerts: dict) -> None:
         allowed = 1 - target
 
         if not any(
-            good in selectors(expr, slo["service"]) and total in selectors(expr, slo["service"])
+            good in selectors(expr, slo["service"])
+            and total in selectors(expr, slo["service"])
+            and f"[{slo['window']}]" in expr
             for expr in dashboard_exprs
         ):
-            errors.append(f"{name}: no dashboard panel contains both SLO selectors")
+            errors.append(f"{name}: no dashboard panel computes the {slo['window']} SLO")
         if name == "availability":
             has_budget_panel = False
             for expr in dashboard_exprs:
