@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -40,6 +41,9 @@ public static class ClinicApiEndpoints
             .Accepts<WaitlistRequest>("application/json")
             .Produces<WaitlistResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        v1.MapPost("/outbox/dead-letters/{id:guid}/replay", ReplayDeadLetterAsync)
+            .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
         // an LLM round trip cannot fit the 3s database deadline, so this endpoint gets its own
         v1.MapPost("/assistant/messages", AskAssistantAsync)
@@ -214,8 +218,21 @@ public static class ClinicApiEndpoints
             statusCode: 201);
     }
 
-    private static async Task<IResult> CancelBookingAsync(Guid id, ClinicDbContext db, CancellationToken ct)
+    private static async Task<IResult> ReplayDeadLetterAsync(
+        Guid id, WaitlistOutbox outbox, CancellationToken ct) =>
+        await outbox.ReplayAsync(id, ct)
+            ? Results.NoContent()
+            : Problem(404, "dead_letter_not_found", "No dead letter with that id.");
+
+    private static async Task<IResult> CancelBookingAsync(
+        Guid id, HttpRequest request, ClinicDbContext db, CancellationToken ct)
     {
+        var traceParent = request.Headers["traceparent"].ToString();
+        if (string.IsNullOrWhiteSpace(traceParent))
+            traceParent = Activity.Current?.Id;
+        if (string.IsNullOrWhiteSpace(traceParent))
+            traceParent = null;
+
         var booking = await db.Bookings.AsNoTracking()
             .SingleOrDefaultAsync(booking => booking.Id == id, ct)
             .WaitAsync(ct);
@@ -268,7 +285,8 @@ public static class ClinicApiEndpoints
                     ClinicId.New(),
                     "waitlist.slot_opened",
                     JsonSerializer.Serialize(notification, JsonOptions),
-                    DateTime.UtcNow));
+                    DateTime.UtcNow,
+                    traceParent));
             }
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);

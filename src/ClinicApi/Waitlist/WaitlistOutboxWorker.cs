@@ -1,3 +1,5 @@
+using ClinicApi.Platform;
+
 namespace ClinicApi.Waitlist;
 
 public sealed class WaitlistOutboxWorker(
@@ -18,6 +20,7 @@ public sealed class WaitlistOutboxWorker(
                 using var scope = scopes.CreateScope();
                 var outbox = scope.ServiceProvider.GetRequiredService<WaitlistOutbox>();
                 await outbox.DispatchOnceAsync(stoppingToken);
+                ClinicMetrics.SetOutboxLag(await outbox.GetLagSecondsAsync(stoppingToken));
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
