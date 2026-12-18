@@ -1,0 +1,24 @@
+groups:
+  - name: clinic-api
+    interval: 10s
+    rules:
+      - alert: ClinicApiHighServerErrorRate
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{
+            service_name="clinic-booking-api",
+            http_route=~"/v1/.*",
+            http_response_status_code=~"5.."
+          }[2m]))
+          /
+          sum(rate(http_server_request_duration_seconds_count{
+            service_name="clinic-booking-api",
+            http_route=~"/v1/.*"
+          }[2m]))
+          > 0.05
+        for: 20s
+        labels:
+          severity: warning
+          service: clinic-booking-api
+        annotations:
+          summary: "More than 5% of /v1 requests are 5xx over 2 minutes."
+          runbook_url: "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
