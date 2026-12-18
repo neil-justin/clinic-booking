@@ -8,3 +8,9 @@ __pycache__/
 .lab.packaged.yaml
 
 BenchmarkDotNet.Artifacts/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
