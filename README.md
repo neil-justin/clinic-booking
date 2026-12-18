@@ -103,8 +103,9 @@ Postgres through Testcontainers and calls the API in process.
 - `src/ClinicApi/` — the API, one project: `Api/` endpoints, `Domain/` entities,
   `Data/` DbContext and migrations, `Platform/` observability and resilience.
 - `tests/` — unit and integration suites. `benchmarks/` — slot-search baseline.
-- `render.yaml` — production (ADR 0005). `infra/aws/` — secondary AWS lab target
-  (ADR 0006), not the live deployment.
+- `render.yaml` — production (ADR 0005). `terraform/` imports the live GitHub and
+  Render resources; CI plans them on every push to catch drift. `infra/aws/` —
+  secondary AWS lab target (ADR 0006), not the live deployment.
 - `observability/`, `load/` — dashboards/alerts/SLOs and the k6 load test.
 
 ## Deploy
