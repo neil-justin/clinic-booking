@@ -3,7 +3,7 @@
 ## Clinic API availability fast burn
 
 Means more than 5% of `/v1` requests returned `5xx` over 5 minutes (burn rate above 10
-against the 99.5% 30-day SLO).
+against the 99.5% 13-day SLO).
 
 1. Open the **Clinic Booking API** dashboard and check which route and service failed.
 2. In Grafana Explore, query logs for `{service_name="clinic-booking-api"} | StatusCode=~"5.."` and open one trace by its `TraceId`.
@@ -42,6 +42,6 @@ Means the external Singapore probe cannot get a valid TLS `200` from
 
 ## Error budget policy
 
-- When the 30-day error budget is exhausted, stop risky feature deploys and allow reliability fixes or rollbacks only.
+- When the 13-day error budget is exhausted, stop risky feature deploys and allow reliability fixes or rollbacks only.
 - Document any exception in the incident or change record; revisit the target only after a measured baseline.
 - The external synthetic check (`clinic-booking-api-uptime`) catches Render sleep, DNS, TLS and network failures that do not reach the in-app HTTP metric.
