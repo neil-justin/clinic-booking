@@ -205,3 +205,46 @@ jobs:
       # encryption, and a red build for accepted findings teaches people to ignore the build
       - name: Policy checks
         run: uvx checkov --directory infra/aws --framework cloudformation --compact --soft-fail
+
+  terraform:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: terraform-plan
+      cancel-in-progress: true
+    env:
+      TF_IN_AUTOMATION: true
+      TF_INPUT: false
+      PG_CONN_STR: ${{ secrets.TF_PG_CONN_STR }}
+      GITHUB_TOKEN: ${{ secrets.TF_GITHUB_TOKEN }}
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_OWNER_ID: ${{ vars.RENDER_OWNER_ID }}
+      TF_VAR_render_production_service_id: ${{ vars.RENDER_PRODUCTION_SERVICE_ID }}
+      TF_VAR_render_staging_service_id: ${{ vars.RENDER_STAGING_SERVICE_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Check formatting
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+
+      - name: Init state
+        working-directory: terraform
+        run: terraform init -input=false -lockfile=readonly
+
+      - name: Validate
+        working-directory: terraform
+        run: terraform validate
+
+      # Exit code 2 means the live provider differs from the repo or state; that is the drift gate.
+      - name: Plan
+        working-directory: terraform
+        run: terraform plan -input=false -lock-timeout=60s -detailed-exitcode -no-color
