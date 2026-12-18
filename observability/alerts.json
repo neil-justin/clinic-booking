@@ -147,7 +147,7 @@
         "slo": "slot_search_latency"
       },
       "annotations": {
-        "summary": "More than 10% of slot searches are slower than 500ms over 15 minutes.",
+        "summary": "More than 10% of slot searches are slower than 500ms over 15 minutes (burn rate > 2).",
         "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
       },
       "data": [
