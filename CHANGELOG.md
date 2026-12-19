@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.0](https://github.com/neil-justin/clinic-booking/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **assistant:** add booking assistant over Groq tool calls ([70db878](https://github.com/neil-justin/clinic-booking/commit/70db87854e1b951df26bccdb08093f9a2f3e9c61))
+* **assistant:** cap request rate and daily token spend ([33c675b](https://github.com/neil-justin/clinic-booking/commit/33c675bfdb29b0a9af6ac631f5f50e0a1f28650d))
+* **assistant:** fall back to slot search when the model is down ([5a8dbdc](https://github.com/neil-justin/clinic-booking/commit/5a8dbdc3a7c271c2cc216d3f39f4da15532a6bf1))
+* **assistant:** ground policy answers with pgvector retrieval ([39c70cc](https://github.com/neil-justin/clinic-booking/commit/39c70cc4a566d4c685317a9ce3e683bb03ea5973))
+* **assistant:** guard prompt injection and ungrounded replies ([5d359cb](https://github.com/neil-justin/clinic-booking/commit/5d359cb8794797ca1b77c87409d55fdcf1e607ae))
+* **auth:** add patient and staff bearer authentication ([188fb19](https://github.com/neil-justin/clinic-booking/commit/188fb192fcdf6f5bb34cbd7e4b2fd949fe57c4ba))
+* **health:** expose image version from health endpoint ([0371e44](https://github.com/neil-justin/clinic-booking/commit/0371e4428a44a8ac72780f79f3f4505472690e03))
+* **infra:** manage live resources with terraform ([6a5fb15](https://github.com/neil-justin/clinic-booking/commit/6a5fb15956439ba38f9f1e4df6c604f3d251e6ba))
+* **observability:** add local prometheus grafana and jaeger stack ([54ae203](https://github.com/neil-justin/clinic-booking/commit/54ae20342016d0da43be4ae0859fdffaa56fa988))
+* **observability:** measure SLO over 13 days ([04bfaf7](https://github.com/neil-justin/clinic-booking/commit/04bfaf712f7f6e39f2f0cf6108657c2b11c6f21a))
+* **observability:** validate production rules against SLO definition ([8950e23](https://github.com/neil-justin/clinic-booking/commit/8950e2315168d4a6857e8a76567f3e69c9abbfed))
+* **waitlist:** fence outbox claims with leases and tokens ([1bffa1a](https://github.com/neil-justin/clinic-booking/commit/1bffa1af1413fb0ef631d6852615ff13c75052f1))
+* **waitlist:** notify waitlisted patients through a transactional outbox ([043d879](https://github.com/neil-justin/clinic-booking/commit/043d8791f910ada2f5f5872bf1e6a4cd3f18e44b))
+* **waitlist:** park poison outbox messages and surface lag ([a655e6d](https://github.com/neil-justin/clinic-booking/commit/a655e6dc5c496ff353972ffdd4c34b94eb496e78))
+
 ## [0.4.0](https://github.com/neil-justin/clinic-booking/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
