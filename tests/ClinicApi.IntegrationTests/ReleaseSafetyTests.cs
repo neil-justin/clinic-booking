@@ -14,7 +14,7 @@ public class ReleaseSafetyTests : IClassFixture<ClinicApiFactory>
         var client = _factory.CreateClient("Testing", new Dictionary<string, string?>
         {
             ["Api:Sunset"] = "2027-01-01T00:00:00Z",
-        });
+        }).AsStaff();
 
         var response = await client.GetAsync($"/v1/bookings/{Guid.NewGuid()}");
 
@@ -26,7 +26,7 @@ public class ReleaseSafetyTests : IClassFixture<ClinicApiFactory>
     [Fact]
     public async Task V1_OmitsDeprecationWhenNoSunsetConfigured()
     {
-        var client = _factory.CreateClient("Testing");
+        var client = _factory.CreateStaffClient();
 
         var response = await client.GetAsync($"/v1/bookings/{Guid.NewGuid()}");
 

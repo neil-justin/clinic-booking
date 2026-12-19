@@ -77,6 +77,7 @@ public class ObservabilityTests : IClassFixture<ClinicApiFactory>
             Content = JsonContent.Create(new { slotId, patientId }),
         };
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        request.WithPatient(patientId);
         var response = await _factory.CreateClient().SendAsync(request);
         response.EnsureSuccessStatusCode();
 

@@ -38,6 +38,7 @@ public sealed class AssistantApiFactory : IDisposable
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
                     ["Outbox:Enabled"] = "false",
+                    ["Auth:SigningKey"] = TestAuth.SigningKey,
                 };
                 if (settings is not null)
                     foreach (var pair in settings)
@@ -67,9 +68,13 @@ public sealed class AssistantApiFactory : IDisposable
 
     public StubGroqHandler GroqHandler { get; } = new();
 
-    public HttpClient CreateClient() => _factory.CreateClient();
+    public HttpClient CreateClient() => _factory.CreateClient().AsPatient(_patientId);
+
+    public HttpClient CreateAnonymousClient() => _factory.CreateClient();
 
     public IServiceScope CreateScope() => _factory.Services.CreateScope();
+
+    private readonly Guid _patientId = Guid.NewGuid();
 
     public void Dispose()
     {

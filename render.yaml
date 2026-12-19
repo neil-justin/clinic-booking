@@ -27,5 +27,7 @@ services:
         value: http/protobuf
       - key: Groq__ApiKey
         sync: false
+      - key: Auth__SigningKey
+        sync: false
       - key: Groq__Model
         value: openai/gpt-oss-20b

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using ClinicApi.Assistant;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
+using ClinicApi.Security;
 using ClinicApi.Waitlist;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -22,29 +24,45 @@ public static class ClinicApiEndpoints
     public static IEndpointRouteBuilder MapClinicApi(this IEndpointRouteBuilder app)
     {
         var v1 = app.MapGroup("/v1");
+        v1.MapPost("/auth/token", IssueTokenAsync)
+            .Accepts<TokenRequest>("application/json")
+            .Produces<TokenResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
         v1.MapGet("/slots", GetSlotsAsync)
             .Produces<PagedResponse<SlotResponse>>()
             .ProducesProblem(StatusCodes.Status400BadRequest);
+        v1.MapPost("/slots", CreateSlotAsync)
+            .Accepts<SlotRequest>("application/json")
+            .Produces<SlotResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization(ClinicAuth.StaffPolicy);
         v1.MapPost("/bookings", CreateBookingAsync)
             .Accepts<BookingRequest>("application/json")
             .Produces<BookingResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .RequireAuthorization(ClinicAuth.PatientPolicy);
         v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
             .Produces<BookingResponse>()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
         v1.MapDelete("/bookings/{id:guid}", CancelBookingAsync)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
         v1.MapPost("/waitlist", JoinWaitlistAsync)
             .Accepts<WaitlistRequest>("application/json")
             .Produces<WaitlistResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization(ClinicAuth.PatientPolicy);
         v1.MapPost("/outbox/dead-letters/{id:guid}/replay", ReplayDeadLetterAsync)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization(ClinicAuth.StaffPolicy);
         // an LLM round trip cannot fit the 3s database deadline, so this endpoint gets its own
         v1.MapPost("/assistant/messages", AskAssistantAsync)
             .Accepts<AssistantRequest>("application/json")
@@ -52,9 +70,72 @@ public static class ClinicApiEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .RequireAuthorization()
             .RequireRateLimiting("assistant")
             .WithRequestTimeout(TimeSpan.FromSeconds(30));
         return app;
+    }
+
+    private static async Task<IResult> IssueTokenAsync(
+        HttpRequest request, ClinicDbContext db, AuthTokenIssuer issuer, CancellationToken ct)
+    {
+        TokenRequest? parsed;
+        try
+        {
+            parsed = await JsonSerializer.DeserializeAsync<TokenRequest>(request.Body, JsonOptions, ct);
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+        }
+
+        if (string.IsNullOrWhiteSpace(parsed?.Email) || string.IsNullOrWhiteSpace(parsed.Password))
+            return Problem(400, "invalid_body", "Body must contain email and password.");
+
+        var email = parsed.Email.Trim().ToLowerInvariant();
+        var user = await db.Users.AsNoTracking()
+            .SingleOrDefaultAsync(candidate => candidate.Email == email, ct)
+            .WaitAsync(ct);
+        if (user is null || !PasswordHasher.Verify(parsed.Password, user.PasswordHash))
+            return Problem(401, "invalid_credentials", "Email or password is incorrect.");
+
+        var token = issuer.Issue(user);
+        return Results.Json(
+            new TokenResponse(token.Token, token.ExpiresAtUtc, token.Role), JsonOptions);
+    }
+
+    private static async Task<IResult> CreateSlotAsync(
+        HttpRequest request, ClinicDbContext db, CancellationToken ct)
+    {
+        SlotRequest? parsed;
+        try
+        {
+            parsed = await JsonSerializer.DeserializeAsync<SlotRequest>(request.Body, JsonOptions, ct);
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+        }
+
+        if (parsed is null || parsed.DoctorId == Guid.Empty || parsed.StartsAtUtc == default)
+            return Problem(400, "invalid_body", "Body must contain doctorId and startsAtUtc.");
+
+        if (!await db.Doctors.AnyAsync(doctor => doctor.Id == parsed.DoctorId, ct).WaitAsync(ct))
+            return Problem(404, "doctor_not_found", "No doctor with that id.");
+
+        var startsAtUtc = parsed.StartsAtUtc.Kind switch
+        {
+            DateTimeKind.Utc => parsed.StartsAtUtc,
+            DateTimeKind.Local => parsed.StartsAtUtc.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(parsed.StartsAtUtc, DateTimeKind.Utc),
+        };
+        var slot = new Slot(ClinicId.New(), parsed.DoctorId, startsAtUtc, false);
+        db.Slots.Add(slot);
+        await db.SaveChangesAsync(ct).WaitAsync(ct);
+        return Results.Json(
+            new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc),
+            JsonOptions,
+            statusCode: 201);
     }
 
     private static async Task<IResult> GetSlotsAsync(
@@ -98,19 +179,21 @@ public static class ClinicApiEndpoints
         return Results.Json(new PagedResponse<SlotResponse>(items, page, pageSize, total), JsonOptions);
     }
 
-    private static async Task<IResult> GetBookingAsync(Guid id, ClinicDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetBookingAsync(
+        Guid id, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
     {
         var booking = await db.Bookings.AsNoTracking()
             .SingleOrDefaultAsync(booking => booking.Id == id, ct)
             .WaitAsync(ct);
-        return booking is null
-            ? Problem(404, "booking_not_found", "No booking with that id.")
-            : Results.Json(
-                new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc),
-                JsonOptions);
+        if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
+            return Problem(404, "booking_not_found", "No booking with that id.");
+        return Results.Json(
+            new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc),
+            JsonOptions);
     }
 
-    private static async Task<IResult> CreateBookingAsync(HttpRequest request, ClinicDbContext db, CancellationToken ct)
+    private static async Task<IResult> CreateBookingAsync(
+        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
     {
         var key = request.Headers["Idempotency-Key"].ToString();
         if (string.IsNullOrWhiteSpace(key))
@@ -128,6 +211,8 @@ public static class ClinicApiEndpoints
 
         if (parsed is null || parsed.SlotId == Guid.Empty || parsed.PatientId == Guid.Empty)
             return Problem(400, "invalid_body", "Body must contain slotId and patientId.");
+        if (parsed.PatientId != PatientId(user))
+            return Problem(403, "forbidden", "Bookings can only be created for the authenticated patient.");
         var body = parsed;
 
         var hash = RequestHash(body);
@@ -190,7 +275,8 @@ public static class ClinicApiEndpoints
         }
     }
 
-    private static async Task<IResult> JoinWaitlistAsync(HttpRequest request, ClinicDbContext db, CancellationToken ct)
+    private static async Task<IResult> JoinWaitlistAsync(
+        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
     {
         WaitlistRequest? parsed;
         try
@@ -204,6 +290,8 @@ public static class ClinicApiEndpoints
 
         if (parsed is null || parsed.PatientId == Guid.Empty || parsed.DoctorId == Guid.Empty)
             return Problem(400, "invalid_body", "Body must contain patientId and doctorId.");
+        if (parsed.PatientId != PatientId(user))
+            return Problem(403, "forbidden", "Waitlist entries can only be created for the authenticated patient.");
         if (!await db.Patients.AnyAsync(patient => patient.Id == parsed.PatientId, ct).WaitAsync(ct))
             return Problem(404, "patient_not_found", "No patient with that id.");
         if (!await db.Doctors.AnyAsync(doctor => doctor.Id == parsed.DoctorId, ct).WaitAsync(ct))
@@ -225,7 +313,7 @@ public static class ClinicApiEndpoints
             : Problem(404, "dead_letter_not_found", "No dead letter with that id.");
 
     private static async Task<IResult> CancelBookingAsync(
-        Guid id, HttpRequest request, ClinicDbContext db, CancellationToken ct)
+        Guid id, HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
     {
         var traceParent = request.Headers["traceparent"].ToString();
         if (string.IsNullOrWhiteSpace(traceParent))
@@ -236,7 +324,7 @@ public static class ClinicApiEndpoints
         var booking = await db.Bookings.AsNoTracking()
             .SingleOrDefaultAsync(booking => booking.Id == id, ct)
             .WaitAsync(ct);
-        if (booking is null)
+        if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
             return Problem(404, "booking_not_found", "No booking with that id.");
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct).WaitAsync(ct);
@@ -470,6 +558,11 @@ public static class ClinicApiEndpoints
         record.RequestHash == hash
             ? Results.Text(record.Body, "application/json", statusCode: record.StatusCode)
             : Problem(409, "idempotency_conflict", "This key was used for a different request.");
+
+    private static Guid? PatientId(ClaimsPrincipal user) =>
+        Guid.TryParse(user.FindFirst(ClinicAuth.PatientIdClaim)?.Value, out var id) ? id : null;
+
+    private static bool IsStaff(ClaimsPrincipal user) => user.IsInRole(ClinicAuth.StaffRole);
 
     private static IResult Problem(int status, string code, string detail) =>
         Results.Problem(

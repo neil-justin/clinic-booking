@@ -116,11 +116,13 @@ jobs:
 
       - name: Start the API image
         run: |
+          signing_key=$(openssl rand -hex 32)
           docker pull "ghcr.io/${{ github.repository }}:${{ github.sha }}"
           docker run -d --name clinic-api --network host \
             -e ASPNETCORE_URLS=http://127.0.0.1:8080 \
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
             -e Database__MigrateOnStartup=true \
+            -e Auth__SigningKey="$signing_key" \
             "ghcr.io/${{ github.repository }}:${{ github.sha }}"
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then exit 0; fi

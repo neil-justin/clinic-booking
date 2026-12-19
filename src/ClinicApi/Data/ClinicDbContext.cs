@@ -15,6 +15,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<ClinicDocument> ClinicDocuments => Set<ClinicDocument>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<OutboxDeadLetter> OutboxDeadLetters => Set<OutboxDeadLetter>();
+    public DbSet<ClinicUser> Users => Set<ClinicUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,5 +42,11 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
         modelBuilder.Entity<IdempotencyRecord>().HasIndex(record => record.Key).IsUnique();
         modelBuilder.Entity<OutboxMessage>().HasIndex(message => message.ProcessedAtUtc);
         modelBuilder.HasSequence<long>("OutboxFencingTokenSequence");
+
+        modelBuilder.Entity<ClinicUser>()
+            .HasIndex(user => user.Email).IsUnique();
+        modelBuilder.Entity<ClinicUser>()
+            .HasOne<Patient>().WithMany().HasForeignKey(user => user.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -74,6 +74,37 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("ClinicDocuments");
                 });
 
+            modelBuilder.Entity("ClinicApi.Domain.ClinicUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("ClinicApi.Domain.Doctor", b =>
                 {
                     b.Property<Guid>("Id")
@@ -291,6 +322,14 @@ namespace ClinicApi.Data.Migrations
                         .HasForeignKey("SlotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ClinicApi.Domain.ClinicUser", b =>
+                {
+                    b.HasOne("ClinicApi.Domain.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("ClinicApi.Domain.Slot", b =>

@@ -32,6 +32,7 @@ public sealed class ClinicApiFactory : IDisposable
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Outbox:Enabled"] = "false",
+                    ["Auth:SigningKey"] = TestAuth.SigningKey,
                 }));
         });
 
@@ -40,6 +41,10 @@ public sealed class ClinicApiFactory : IDisposable
     }
 
     public HttpClient CreateClient() => _factory.CreateClient();
+
+    public HttpClient CreatePatientClient(Guid patientId) => _factory.CreateClient().AsPatient(patientId);
+
+    public HttpClient CreateStaffClient() => _factory.CreateClient().AsStaff();
 
     public HttpClient CreateClient(string environment, IDictionary<string, string?>? settings = null) =>
         _factory.WithWebHostBuilder(builder =>
@@ -93,7 +98,7 @@ public class BookingApiTests : IClassFixture<ClinicApiFactory>
     public async Task Booking_ReplaysSameResponseForRepeatedKey()
     {
         var seeded = await SeedAsync();
-        var client = _factory.CreateClient();
+        var client = _factory.CreatePatientClient(seeded.PatientId);
         var key = Guid.NewGuid().ToString();
 
         var first = await PostBookingAsync(client, seeded, key);
@@ -115,7 +120,7 @@ public class BookingApiTests : IClassFixture<ClinicApiFactory>
     public async Task Booking_WithDifferentKeyForBookedSlotConflicts()
     {
         var seeded = await SeedAsync();
-        var client = _factory.CreateClient();
+        var client = _factory.CreatePatientClient(seeded.PatientId);
 
         Assert.Equal(HttpStatusCode.Created, (await PostBookingAsync(client, seeded, Guid.NewGuid().ToString())).StatusCode);
 
@@ -129,7 +134,7 @@ public class BookingApiTests : IClassFixture<ClinicApiFactory>
     public async Task Booking_WithoutKeyReturnsProblem()
     {
         var seeded = await SeedAsync();
-        var client = _factory.CreateClient();
+        var client = _factory.CreatePatientClient(seeded.PatientId);
 
         var response = await PostBookingAsync(client, seeded, key: null);
 

@@ -41,14 +41,14 @@ public sealed class AssistantBudget(IConfiguration configuration, TimeProvider t
     }
 }
 
-/// <summary>Fallback caller identity until authenticated users exist in m09.</summary>
+/// <summary>Keys assistant rate limits and budgets by the authenticated user.</summary>
 public static class AssistantCaller
 {
     public static string Key(HttpRequest request)
     {
-        var forwarded = request.Headers["X-Forwarded-For"].ToString();
-        if (!string.IsNullOrWhiteSpace(forwarded))
-            return forwarded.Split(',')[0].Trim();
+        var subject = request.HttpContext.User.FindFirst("sub")?.Value;
+        if (!string.IsNullOrWhiteSpace(subject))
+            return subject;
         return request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     }
 }

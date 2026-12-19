@@ -15,3 +15,9 @@ public sealed record WaitlistResponse(Guid Id, Guid PatientId, Guid DoctorId, Da
 public sealed record AssistantRequest(string? Message);
 
 public sealed record AssistantResponse(string Reply, bool Fallback = false);
+
+public sealed record TokenRequest(string? Email, string? Password);
+
+public sealed record TokenResponse(string Token, DateTime ExpiresAtUtc, string Role);
+
+public sealed record SlotRequest(Guid DoctorId, DateTime StartsAtUtc);

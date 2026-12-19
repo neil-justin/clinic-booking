@@ -24,21 +24,21 @@ public class WaitlistApiTests : IClassFixture<ClinicApiFactory>
 
         // Arrange
         var seeded = await SeedAsync(patientCount: 2);
-        var client = _factory.CreateClient();
         foreach (var patientId in seeded.PatientIds)
         {
-            var joined = await client.PostAsJsonAsync(
+            var joined = await _factory.CreatePatientClient(patientId).PostAsJsonAsync(
                 "/v1/waitlist",
                 new { patientId, doctorId = seeded.DoctorId });
             Assert.Equal(HttpStatusCode.Created, joined.StatusCode);
         }
 
+        var patientClient = _factory.CreatePatientClient(seeded.PatientIds[0]);
         using var bookingRequest = new HttpRequestMessage(HttpMethod.Post, "/v1/bookings")
         {
             Content = JsonContent.Create(new { slotId = seeded.SlotId, patientId = seeded.PatientIds[0] }),
         };
         bookingRequest.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        var booked = await client.SendAsync(bookingRequest);
+        var booked = await patientClient.SendAsync(bookingRequest);
         Assert.Equal(HttpStatusCode.Created, booked.StatusCode);
         var bookingId = (await booked.Content.ReadFromJsonAsync<JsonElement>())
             .GetProperty("id").GetGuid();
@@ -47,7 +47,7 @@ public class WaitlistApiTests : IClassFixture<ClinicApiFactory>
         const string traceParent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
         using var cancelRequest = new HttpRequestMessage(HttpMethod.Delete, $"/v1/bookings/{bookingId}");
         cancelRequest.Headers.Add("traceparent", traceParent);
-        var cancelled = await client.SendAsync(cancelRequest);
+        var cancelled = await patientClient.SendAsync(cancelRequest);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
