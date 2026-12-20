@@ -16,6 +16,7 @@ using Pgvector.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
@@ -81,6 +82,7 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<AuthTokenIssuer>();
 
 app.UseClinicObservability();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     StatusCodeSelector = exception => IsTimeout(exception)

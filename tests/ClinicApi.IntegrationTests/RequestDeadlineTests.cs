@@ -56,6 +56,7 @@ public class RequestDeadlineTests
 
         clock.Stop();
         Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.InRange(clock.ElapsedMilliseconds, 300, 3000);
 
         stop.Cancel();
