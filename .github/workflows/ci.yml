@@ -432,7 +432,10 @@ jobs:
         run: uvx checkov --directory infra/aws --framework cloudformation --compact --soft-fail
 
   terraform:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
