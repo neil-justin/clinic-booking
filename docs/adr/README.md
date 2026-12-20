@@ -11,6 +11,7 @@ record before changing a choice it covers.
 4. [Branch protection and merge gates](0004-branch-protection.md)
 5. [Hosting and cost: Render free with Neon](0005-hosting.md)
 6. [AWS as a second deploy target](0006-aws-platform.md)
+7. [CI security and supply-chain gates](0007-ci-security-gates.md)
 
 ## Adding a record
 

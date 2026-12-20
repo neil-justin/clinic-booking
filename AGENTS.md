@@ -20,7 +20,9 @@ Personal machine notes only; team rules belong in this file.
 
 ## Commands
 
-- Build: `dotnet build`
+- Restore locked: `dotnet restore ClinicBooking.sln --locked-mode`
+- Build: `dotnet build ClinicBooking.sln -warnaserror`
+- Format check: `dotnet format ClinicBooking.sln --verify-no-changes --no-restore`
 - Unit tests: `dotnet test tests/ClinicApi.Tests --nologo`
 - Integration tests: `dotnet test tests/ClinicApi.IntegrationTests --nologo` (needs Docker)
 - Full suite: `dotnet test`

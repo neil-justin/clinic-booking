@@ -98,6 +98,21 @@ dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
 The unit suite needs nothing but the SDK. The integration suite starts its own
 Postgres through Testcontainers and calls the API in process.
 
+## CI and supply-chain gates
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and weekly:
+
+- unit and integration tests with locked NuGet restore (`packages.lock.json`);
+- `dotnet format --verify-no-changes` and build with warnings as errors;
+- CodeQL C# SAST, gitleaks secret scanning, and a NuGet vulnerability gate;
+- coverage merged from both suites, with 80% line and 55% branch thresholds in `.netconfig`;
+- license allowlist check, CycloneDX and SPDX SBOM artifacts, and Trivy image scan;
+- CloudFormation lint/policy checks and Terraform plan drift checks.
+
+Image promotion and deployment wait for the security, supply-chain, coverage, and
+load gates. See ADR 0007. CBOM generation is not enabled yet; CodeQL crypto queries
+and review cover weak-crypto checks.
+
 ## Repository layout
 
 - `src/ClinicApi/` — the API, one project: `Api/` endpoints, `Domain/` entities,

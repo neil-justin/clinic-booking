@@ -14,7 +14,9 @@ so requiring a second reviewer would block every change on a review that cannot 
 
 Protect `main` with:
 
-- required status checks `unit` and `integration`, strict (the branch must be up to date);
+- required status checks `unit`, `integration`, `lint`, `sast`, `secrets`,
+  `dependencies`, `supply-chain`, and `coverage`, strict (the branch must be up to
+  date);
 - force pushes and branch deletion disabled;
 - no required pull-request approvals for now;
 - administrators may bypass the protection, so direct local pushes still work.
