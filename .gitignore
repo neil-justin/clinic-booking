@@ -6,6 +6,7 @@ __pycache__/
 !.env.example
 .neon
 .lab.packaged.yaml
+.opencode/audit.log
 
 BenchmarkDotNet.Artifacts/
 
