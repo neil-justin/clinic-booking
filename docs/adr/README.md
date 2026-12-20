@@ -1,0 +1,62 @@
+# Architecture Decision Records
+
+Accepted decisions that constrain the code, deployment, and review process. Read a
+record before changing a choice it covers.
+
+## Records
+
+1. [Testing strategy](0001-testing-strategy.md)
+2. [Storage: relational Postgres](0002-storage.md)
+3. [Identifiers: UUIDv7](0003-identifiers.md)
+4. [Branch protection and merge gates](0004-branch-protection.md)
+5. [Hosting and cost: Render free with Neon](0005-hosting.md)
+6. [AWS as a second deploy target](0006-aws-platform.md)
+
+## Adding a record
+
+1. Copy the template below to the next number, for example `0007-ai-assistance.md`.
+2. Use a short title in the heading and a status of `proposed`, `accepted`,
+   `deprecated`, or `superseded by ADR-XXX`.
+3. Record the context, decision, alternatives considered, consequences, and when to
+   revisit the decision.
+4. Complete `Use of AI`: state whether AI was used, which tool/model, what it
+   influenced, and how a human verified it. Write "None" when no AI was used.
+5. Update the index above and any ADR whose status changes.
+
+## Template
+
+```markdown
+# N. Title
+
+- Status: proposed | accepted | deprecated | superseded by ADR-XXX
+- Date: YYYY-MM-DD
+
+## Context
+
+Why is this decision needed? Background, constraints, and forces at play.
+
+## Decision
+
+What was chosen, in one or two sentences.
+
+## Alternatives considered
+
+What else was considered and why it lost.
+
+## Consequences
+
+- Positive: ...
+- Negative: ...
+- Unresolved items: ...
+
+## Use of AI
+
+- Tools/models: ...
+- What AI influenced: ...
+- Human verification: ...
+- If none: "None"
+
+## When to revisit
+
+What signal, scale, cost, or requirement would trigger a new decision.
+```
