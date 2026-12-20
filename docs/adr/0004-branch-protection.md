@@ -21,12 +21,12 @@ Protect `main` with:
 - no required pull-request approvals for now;
 - administrators may bypass the protection, so direct local pushes still work.
 
-The settings live in GitHub, not in the repository. This record is how they are restored
-or changed deliberately.
+The settings live in GitHub and are represented in `terraform/github.tf`. This record and
+that resource are how they are restored or changed deliberately.
 
 ## Consequences
 
-- Pull requests cannot merge until both checks pass on an up-to-date branch.
+- Pull requests cannot merge until the required checks pass on an up-to-date branch.
 - A failing check is visible in the pull request and blocking, not just reported.
 - The admin bypass is a deliberate hole: direct pushes by the maintainer skip the gate.
   It closes when a second maintainer or an automation account writes to `main`.
