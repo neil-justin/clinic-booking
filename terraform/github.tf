@@ -43,8 +43,17 @@ resource "github_branch_protection" "main" {
   required_linear_history         = false
 
   required_status_checks {
-    strict   = true
-    contexts = ["unit", "integration"]
+    strict = true
+    contexts = [
+      "unit",
+      "integration",
+      "lint",
+      "sast",
+      "secrets",
+      "dependencies",
+      "supply-chain",
+      "coverage",
+    ]
   }
 }
 
