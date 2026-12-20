@@ -1,0 +1,29 @@
+# AI usage record
+
+Record AI-assisted work per task or pull request (DS-930 1.4.3 / FAQ Q3). Keep it
+short: which tool/model, what phase, purpose, what was adopted, and how a human
+verified it. Do not paste secrets, personal data, or confidential content.
+
+Conversation history and OpenCode tool logs stay local/ignored; see
+`docs/ai-guardrails.md`. This file is a project record, not an organization-managed
+audit log. Backfill earlier work when its details are known.
+
+| Date | Phase/area | Tool/model | Purpose | Adopted scope | Verification / human check |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-21 | Agent harness and review process | OpenCode / DeepSeek V4.1 Flash 1214 | Codify AGENTS rules, review checklist, reviewer subagent, ADR template | Docs and agent config in commits `29374b2`, `f84399b`, `cb72aef`, `0ffc023` | Local format/build checks; owner review pending |
+| 2026-12-21 | CI and supply chain | OpenCode / DeepSeek V4.1 Flash 1214 | Add security, license, SBOM, coverage, and pinned-image gates | Workflow/config/lockfiles/docs in commits `f41dab3`, `c20fb3a`, `a5272a1` | Locked restore, format, build, tests, coverage, license, gitleaks, Trivy, Syft checks; owner review pending |
+| 2026-12-21 | Agent guardrails | OpenCode / DeepSeek V4.1 Flash 1214 | Add project permissions, local audit/guard plugin, guardrail docs | Config/plugin/docs in commits `d84b23e`, `f19c078` | Plugin guard test and config/plugin load check; owner review pending |
+
+## Adding a row
+
+1. Use today's date and the phase/area (planning, requirements, design,
+   implementation, testing, quality confirmation, release, operations).
+2. Name the tool and model used.
+3. Summarize the purpose and the adopted scope (files/commits/PRs).
+4. State the tests/reviews/commands that verified it and who accepted it.
+
+## Entry template
+
+| Date | Phase/area | Tool/model | Purpose | Adopted scope | Verification / human check |
+| --- | --- | --- | --- | --- | --- |
+| YYYY-MM-DD | phase | tool / model | short purpose | files/commits | commands/results; owner |
