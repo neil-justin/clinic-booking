@@ -7,7 +7,8 @@ information in tracked files, prompts, logs, issues, or commits.
 ## Sources of truth
 
 - `README.md`: architecture, setup, commands, and deployment.
-- `docs/adr/`: accepted decisions. Read a record before changing a choice it covers.
+- `docs/adr/`: accepted decisions; index and template in `docs/adr/README.md`.
+- `docs/review-checklist.md`: review criteria and mandatory checks.
 - `docs/runbooks/`: operational procedures.
 - `.github/workflows/ci.yml`: required checks and deployment gates.
 - This file: working rules for contributors and AI agents.
@@ -80,7 +81,8 @@ goes, not how much of it to write.
 - Obvious beats clever: precise names, one pattern used everywhere, no one-liners
   that need decoding.
 
-Important decisions go in `docs/adr/`. Update `README.md` or the runbook when
+Important decisions go in `docs/adr/` using the template in `docs/adr/README.md`,
+including its `Use of AI` section. Update `README.md` or the runbook when
 behavior, configuration, or operations change.
 
 ## Behavioral testing
@@ -165,12 +167,14 @@ rule.
   choices in the pull request.
 - Delegate test-only work to the `behavior-tester` subagent; it can edit `tests/`
   and run `dotnet test`, but cannot change `src/`.
+- Use the read-only `reviewer` subagent for independent review of non-trivial work.
+  It reports findings against `docs/review-checklist.md` and cannot edit files.
 - Do not let the agent that wrote the code be the only verifier. Use a separate
-  session or subagent for non-trivial verification, and leave final acceptance to a
-  human.
+  session or the `reviewer` subagent, and leave final acceptance to a human.
 
 ## Pull requests
 
 Describe the purpose, the scope of AI assistance, the tests run and their results,
 any dependency, configuration, or migration changes, and remaining risks or
-unresolved items. Confirm that no secrets or personal data are included.
+unresolved items. Confirm that no secrets or personal data are included. Run the
+applicable checks in `docs/review-checklist.md` before merge.
