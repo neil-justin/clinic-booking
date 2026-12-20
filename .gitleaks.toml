@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test signing key is a fixed non-production fixture"
+paths = [
+  '''tests/ClinicApi\.IntegrationTests/TestAuth\.cs$''',
+]

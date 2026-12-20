@@ -1,0 +1,3 @@
+[ReportGenerator "MinimumCoverageThresholds"]
+	lineCoverage = 80
+	branchCoverage = 55
