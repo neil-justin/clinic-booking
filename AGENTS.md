@@ -9,6 +9,7 @@ information in tracked files, prompts, logs, issues, or commits.
 - `README.md`: architecture, setup, commands, and deployment.
 - `docs/adr/`: accepted decisions; index and template in `docs/adr/README.md`.
 - `docs/review-checklist.md`: review criteria and mandatory checks.
+- `docs/ai-guardrails.md`: OpenCode permissions, audit log, and sandbox limits.
 - `docs/runbooks/`: operational procedures.
 - `.github/workflows/ci.yml`: required checks and deployment gates.
 - This file: working rules for contributors and AI agents.
@@ -130,6 +131,8 @@ private state is testing the wrong thing.
   external destinations.
 - Fix security findings before merge. If accepting a risk, record the reason and get
   human approval.
+- Guardrails live in `.opencode/opencode.jsonc` and `.opencode/plugins/index.js`.
+  Do not weaken, bypass, or disable them.
 
 ## Prohibited actions
 
