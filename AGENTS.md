@@ -10,6 +10,7 @@ information in tracked files, prompts, logs, issues, or commits.
 - `docs/adr/`: accepted decisions; index and template in `docs/adr/README.md`.
 - `docs/review-checklist.md`: review criteria and mandatory checks.
 - `docs/ai-guardrails.md`: OpenCode permissions, audit log, and sandbox limits.
+- `docs/ai-use.md` and `docs/checklists/`: AI usage record and project checklists.
 - `docs/runbooks/`: operational procedures.
 - `.github/workflows/ci.yml`: required checks and deployment gates.
 - This file: working rules for contributors and AI agents.

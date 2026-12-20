@@ -40,6 +40,19 @@ Means the external Singapore probe cannot get a valid TLS `200` from
 4. If a deploy broke it, roll back; if the free service slept, confirm whether the check
    frequency is keeping it awake as intended.
 
+## Security or AI incident
+
+If a credential leaks, AI tool misuse, suspicious agent command, unapproved
+integration, or unexpected production change is suspected:
+
+1. Stop the AI tool/agent and any affected integration.
+2. Preserve logs and evidence; do not delete sessions or audit records.
+3. Rotate exposed credentials (GitHub, Neon, Render, Groq, Grafana, AWS, OpenCode).
+4. Follow `docs/checklists/incident.md` for notification, investigation, recovery,
+   and recording.
+
+See also `docs/ai-guardrails.md`.
+
 ## Error budget policy
 
 - When the 13-day error budget is exhausted, stop risky feature deploys and allow reliability fixes or rollbacks only.

@@ -124,6 +124,8 @@ and review cover weak-crypto checks.
 - `observability/`, `load/` — Grafana Cloud dashboards/alerts/SLOs, the k6 load
   test, and `observability/selfhosted/` (local Prometheus, Grafana, Jaeger and
   OpenTelemetry Collector).
+- `docs/` — ADRs, review checklist, AI guardrails and usage record, checklists, and
+  runbooks.
 
 ## Deploy
 
