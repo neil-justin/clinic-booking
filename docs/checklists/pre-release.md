@@ -42,6 +42,9 @@ and confirmed by the repository owner. See also `docs/review-checklist.md`.
 
 ## Usability and accessibility
 
+Complete `docs/checklists/usability.md` when UI/client/screen/help changes; mark
+not applicable otherwise.
+
 - [ ] If UI, screen, label, or help text changed: a third party can complete the
       main flow without explanation, or release is paused.
 - [ ] Input validation, pre-execution confirmation, and understandable error/fallback

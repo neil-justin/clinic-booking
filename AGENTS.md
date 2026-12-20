@@ -11,6 +11,7 @@ information in tracked files, prompts, logs, issues, or commits.
 - `docs/review-checklist.md`: review criteria and mandatory checks.
 - `docs/ai-guardrails.md`: OpenCode permissions, audit log, and sandbox limits.
 - `docs/ai-use.md` and `docs/checklists/`: AI usage record and project checklists.
+- `docs/change-plan-template.md`: plan and approval record for non-trivial changes.
 - `docs/runbooks/`: operational procedures.
 - `.github/workflows/ci.yml`: required checks and deployment gates.
 - This file: working rules for contributors and AI agents.
@@ -39,8 +40,9 @@ Run the checks relevant to your change and report the commands and actual result
 ## Workflow
 
 1. Investigate related code, tests, docs, and callers. Do not edit yet.
-2. Present the approach, affected scope, and verification method. For non-trivial work,
-   wait for a human to approve the plan before editing.
+2. Present the approach, affected scope, and verification method using
+   `docs/change-plan-template.md` for non-trivial work. Wait for human approval
+   before editing.
 3. Implement in small steps. Write the failing test first for behavior changes.
 4. Verify with the relevant commands. Report commands run, results, and any failures.
 5. Do not commit or push unless explicitly asked.

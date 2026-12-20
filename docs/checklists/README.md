@@ -7,6 +7,7 @@ when the project changes; record why if a checklist item does not apply.
 | --- | --- |
 | Starting a feature, tool change, or project phase | [pre-project](pre-project.md) |
 | Before merging or releasing a change | [pre-release](pre-release.md) |
+| Changing a UI, client screen, label, help text, or user flow | [usability](usability.md) |
 | Suspected leak, unapproved AI use, or dangerous agent action | [incident](incident.md) |
 | Writing code, configuration, or documents for AI to read | [ai-readable-docs](ai-readable-docs.md) |
 | Ending a session or handing work to another person/agent | [handover-template](../handover-template.md) |

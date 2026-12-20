@@ -33,6 +33,7 @@ owner (personal project).
 - [ ] Dependencies are locked in `packages.lock.json`; container images and Actions
       remain pinned.
 - [ ] `AGENTS.md`, relevant ADRs, and guardrails are current.
+- [ ] Non-trivial work has a plan using `docs/change-plan-template.md`.
 
 ## Records
 
