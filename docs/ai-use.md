@@ -13,6 +13,7 @@ audit log. Backfill earlier work when its details are known.
 | 2026-12-21 | Agent harness and review process | OpenCode / DeepSeek V4.1 Flash 1214 | Codify AGENTS rules, review checklist, reviewer subagent, ADR template | Docs and agent config in commits `29374b2`, `f84399b`, `cb72aef`, `0ffc023` | Local format/build checks; owner review pending |
 | 2026-12-21 | CI and supply chain | OpenCode / DeepSeek V4.1 Flash 1214 | Add security, license, SBOM, coverage, and pinned-image gates | Workflow/config/lockfiles/docs in commits `f41dab3`, `c20fb3a`, `a5272a1` | Locked restore, format, build, tests, coverage, license, gitleaks, Trivy, Syft checks; owner review pending |
 | 2026-12-21 | Agent guardrails | OpenCode / DeepSeek V4.1 Flash 1214 | Add project permissions, local audit/guard plugin, guardrail docs | Config/plugin/docs in commits `d84b23e`, `f19c078` | Plugin guard test and config/plugin load check; owner review pending |
+| 2026-12-21 | CI security gates | OpenCode / DeepSeek V4.1 Flash 1214 | Add ZAP baseline and role-based full API scans, cosign keyless signing, local pre-commit hooks, and OpenAPI auth contract | Workflow, `.zap/rules.tsv`, `.github/scripts/seed-scan-users.py`, `.github/scripts/check-zap-reports.py`, `.githooks/pre-commit`, OpenAPI contract, branch-protection terraform, README and ADR updates | Format, warnings-as-error build, unit and integration tests, actionlint, local ZAP baseline and API scans, and hook block/pass checks; owner review pending |
 
 ## Adding a row
 

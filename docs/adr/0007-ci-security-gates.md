@@ -33,10 +33,26 @@ depend on them:
   measured baseline was 89.5% line and 56.8% branch.
 - Container scanning: Trivy scans the built image for fixable HIGH/CRITICAL
   vulnerabilities before the image is pushed to GHCR.
+- Baseline web scan: OWASP ZAP baseline runs against the public slot endpoint on a
+  running Production-mode image. `.zap/rules.tsv` marks high-impact passive rules as
+  `FAIL`; `-i` makes unlisted rules informational. Reports are retained as the
+  `zap-baseline` artifact.
+- Full API scan: ZAP API scan imports `/openapi/v1.json` from a Development-mode
+  instance and runs active scanning as anonymous, patient and staff against a
+  disposable seeded Postgres database. `.github/scripts/seed-scan-users.py` creates
+  the throwaway accounts; `.github/scripts/check-zap-reports.py` fails on any high-risk
+  finding. Reports and console output are retained as the `zap-api` artifact.
+- Image signing: cosign signs the pushed image digest with GitHub OIDC (keyless)
+  and verifies the signature identity and issuer before the job succeeds. The
+  `image` job has `id-token: write`.
+- Local pre-commit hook: `.githooks/pre-commit` runs `dotnet format
+  --verify-no-changes` and gitleaks on staged changes; enable it with
+  `git config core.hooksPath .githooks`. gitleaks runs from PATH or the pinned
+  Docker image.
 - Reproducibility: commit `packages.lock.json` files and restore with
   `--locked-mode`; pin Actions to commit SHAs and Docker base/CI images to digests.
 - Deployment order: image promotion waits for lint, SAST, secrets, dependency,
-  supply-chain, and coverage gates; staging waits for the load test to pass.
+  supply-chain, coverage, and ZAP gates; staging waits for the load test to pass.
 
 CBOM generation is not enabled yet because no selected generator handles C#/.NET
 dependencies usefully. CodeQL's C# crypto queries and the review checklist cover
@@ -63,16 +79,26 @@ MD5/SHA-1/weak-crypto checks until a suitable generator exists.
 - Gitleaks allowlist is narrow and must not be widened without a stated reason.
 - Trivy will fail on fixable HIGH/CRITICAL image vulnerabilities; update the base
   image or record an exception.
+- ZAP rules must be tuned deliberately; widening `FAIL`, ignoring a high rule, or
+  changing the report checker needs the same review as a gitleaks allowlist change.
+- Full API scans run sequentially with a per-scan timeout; they add several minutes
+  to PR checks and may need policy tuning as the API grows.
+- Cosign keyless signing depends on GitHub OIDC and the public transparency log;
+  a signed digest proves which workflow signed it, not that the image is bug-free.
+- The local pre-commit hook is opt-in per clone (`core.hooksPath`); CI remains the
+  authoritative gate.
 - SBOMs are retained as workflow artifacts on every run, not committed.
 
 ## Use of AI
 
 - Tools/models: OpenCode with DeepSeek V4.1 Flash 1214.
-- What AI influenced: drafting the workflow, helper script, configuration, and this
-  record.
+- What AI influenced: drafting the workflow, helper script, configuration, ZAP
+  rules, pre-commit hook, cosign steps, and this record.
 - Human verification: restore, format, warning-as-error build, tests, coverage,
-  gitleaks, license check, Syft, and Trivy were run locally; repository owner review
-  is still required before merge.
+  gitleaks, license check, Syft, and Trivy were run locally; the pre-commit hook was
+  exercised locally; repository owner review is still required before merge.
+- Added later on 2026-12-21: ZAP baseline, cosign keyless signing, and the pre-commit
+  hook; owner approval recorded in the working session.
 
 ## When to revisit
 

@@ -98,6 +98,15 @@ dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
 The unit suite needs nothing but the SDK. The integration suite starts its own
 Postgres through Testcontainers and calls the API in process.
 
+Enable the local pre-commit hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook runs `dotnet format --verify-no-changes` and gitleaks on staged changes;
+gitleaks uses the local binary or the pinned Docker image when Docker is available.
+
 ## CI and supply-chain gates
 
 `.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and weekly:
@@ -107,11 +116,13 @@ Postgres through Testcontainers and calls the API in process.
 - CodeQL C# SAST, gitleaks secret scanning, and a NuGet vulnerability gate;
 - coverage merged from both suites, with 80% line and 55% branch thresholds in `.netconfig`;
 - license allowlist check, CycloneDX and SPDX SBOM artifacts, and Trivy image scan;
+- OWASP ZAP baseline scan against the running API, plus full OpenAPI scans as anonymous, patient and staff with high-risk findings failing the job;
+- cosign keyless image signing and verification after push;
 - CloudFormation lint/policy checks and Terraform plan drift checks.
 
-Image promotion and deployment wait for the security, supply-chain, coverage, and
-load gates. See ADR 0007. CBOM generation is not enabled yet; CodeQL crypto queries
-and review cover weak-crypto checks.
+Image promotion and deployment wait for the security, supply-chain, coverage, ZAP,
+and load gates. See ADR 0007. CBOM generation is not enabled yet; CodeQL crypto
+queries and review cover weak-crypto checks.
 
 ## Repository layout
 
@@ -142,7 +153,8 @@ Pages for the web client, and GitHub Releases for the APK.
 ## API
 
 The generated OpenAPI document is served at `/openapi/v1.json` in development,
-with a Scalar UI alongside it. The web and Android clients generate their typed
+with a Scalar UI alongside it. It declares the bearer authentication scheme and
+the `Idempotency-Key` header. The web and Android clients generate their typed
 HTTP layers from that document.
 
 Setting `Api:Sunset` to a timestamp adds `Deprecation` and `Sunset` headers to
