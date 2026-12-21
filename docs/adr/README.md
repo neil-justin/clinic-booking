@@ -12,7 +12,8 @@ record before changing a choice it covers.
 5. [Hosting and cost: Render free with Neon](0005-hosting.md)
 6. [AWS as a second deploy target](0006-aws-platform.md)
 7. [CI security and supply-chain gates](0007-ci-security-gates.md)
-8. [Agent guardrails and limits](0008-agent-guardrails.md)
+8. [Agent guardrails and limits](0008-agent-guardrails.md) (superseded by 10)
+10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record
 
