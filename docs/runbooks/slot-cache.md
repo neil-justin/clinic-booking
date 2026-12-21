@@ -15,10 +15,13 @@ remains the source of truth.
 | `Cache:StaleSeconds` | Redis expiry and stale window (default 60) |
 
 `compose.yaml` starts a local `redis:7.4-alpine` service and passes
-`ConnectionStrings__Redis=redis:6379`. On Render create a free Key Value instance in the same
-region as the API. Put its internal URL in the API service's `ConnectionStrings__Redis`
-environment variable and choose **Save and deploy**. If no internal URL is shown, use the
-external URL, which starts with `rediss://`. `render.yaml` declares the variable with `sync: false`.
+`ConnectionStrings__Redis=redis:6379`. For the live path use Layerbase's free Redis plan: it
+provides two databases on one account, so create one for staging and one for production. Put each
+database's `rediss://` TLS URL in that Render service's `ConnectionStrings__Redis` variable:
+`clinic-booking-api-staging` gets the staging URL, `clinic-booking-api` gets the production URL.
+`render.yaml` declares `ConnectionStrings__Redis` with `sync: false`. Layerbase free databases
+sleep after 15 minutes idle and archive after 14 days idle (7 if never connected); waking or
+restoring makes the next read slower or a cache miss.
 
 ## Response headers
 

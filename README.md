@@ -193,8 +193,8 @@ Clients can send `minVersion` to refuse a response older than a write they made.
 cancellations, and slot creation increment the global slot version, so older cached entries are
 ignored; the version is also returned as `X-Slot-Version` on those writes. Cold misses for the
 same key share one in-process database load. Redis is configured with `ConnectionStrings:Redis`;
-without it the endpoint bypasses the cache and reads Postgres directly. See
-`docs/runbooks/slot-cache.md` and ADR 0011.
+without it the endpoint bypasses the cache and reads Postgres directly. The live path uses one
+free Layerbase Redis database per environment. See `docs/runbooks/slot-cache.md` and ADR 0011.
 
 ## API
 
