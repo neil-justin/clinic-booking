@@ -38,6 +38,7 @@ public sealed class AssistantApiFactory : IDisposable
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
                     ["Outbox:Enabled"] = "false",
+                    ["Retention:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 };
                 if (settings is not null)

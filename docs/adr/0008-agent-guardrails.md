@@ -1,6 +1,6 @@
 # 8. Agent guardrails and limits
 
-- Status: accepted
+- Status: superseded by ADR-0010
 - Date: 2026-12-21
 
 ## Context

@@ -98,14 +98,16 @@ dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
 The unit suite needs nothing but the SDK. The integration suite starts its own
 Postgres through Testcontainers and calls the API in process.
 
-Enable the local pre-commit hook once per clone:
+Enable the local hooks once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-The hook runs `dotnet format --verify-no-changes` and gitleaks on staged changes;
-gitleaks uses the local binary or the pinned Docker image when Docker is available.
+The pre-commit hook runs `dotnet format --verify-no-changes` and gitleaks on staged
+changes; gitleaks uses the local binary or the pinned Docker image when Docker is
+available. The post-commit hook updates the Understand-Anything graph in `.ua/`
+with OpenCode when it is installed; it skips otherwise.
 
 ## CI and supply-chain gates
 
@@ -161,6 +163,20 @@ also owns the schema. Create or update the role with `infra/postgres/reader-role
 rotate credentials with `docs/runbooks/secret-rotation.md`, which also records the manual
 cadence, overlap limits, and when a secrets manager earns its place. `.env.example` lists
 the local Compose variables.
+
+## Audit trail and data retention
+
+Patient-data writes (`booking.created`, `booking.cancelled`, `waitlist.joined`) and booking views
+(`booking.viewed`) add a row to `AuditLogs` in the same transaction as the change. Audit rows hold
+actor, action, resource and patient identifiers plus a correlation id; they never hold names,
+emails, or clinical text. A Postgres trigger rejects updates and deletes, so the table is
+append-only.
+
+A background worker purges waitlist entries older than 30 days, bookings whose slot started more
+than 365 days ago, and processed outbox messages older than 7 days. Each purge run commits one
+`retention.purged` audit row with its counts and cutoffs in the same transaction. Windows and the
+interval are configuration values under `Retention`. Waitlist log lines use the patient id, not
+the email. See `docs/runbooks/data-retention.md` and ADR 0009 for the policy and its limits.
 
 ## API
 
