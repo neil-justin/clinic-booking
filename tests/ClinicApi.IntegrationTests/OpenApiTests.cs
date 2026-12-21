@@ -24,11 +24,20 @@ public class OpenApiTests : IClassFixture<ClinicApiFactory>
         Assert.True(paths.TryGetProperty("/v1/bookings", out var bookings));
         Assert.True(paths.TryGetProperty("/v1/bookings/{id}", out _));
 
-        var responses = bookings.GetProperty("post").GetProperty("responses");
+        var bookingPost = bookings.GetProperty("post");
+        var responses = bookingPost.GetProperty("responses");
         Assert.True(responses.TryGetProperty("201", out _));
         Assert.True(responses.TryGetProperty("409", out _));
+        Assert.True(bookingPost.TryGetProperty("security", out _));
+        Assert.Contains(
+            bookingPost.GetProperty("parameters").EnumerateArray(),
+            parameter => parameter.GetProperty("name").GetString() == "Idempotency-Key");
 
-        var schemas = document.GetProperty("components").GetProperty("schemas");
+        var components = document.GetProperty("components");
+        var bearer = components.GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("bearer", bearer.GetProperty("scheme").GetString());
+
+        var schemas = components.GetProperty("schemas");
         Assert.True(schemas.TryGetProperty("BookingRequest", out var request));
         Assert.True(request.GetProperty("properties").TryGetProperty("slotId", out _));
     }

@@ -18,7 +18,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddClinicOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
 builder.Services.AddClinicAuth(builder.Configuration);
 builder.Services.AddClinicResilience(builder.Configuration);
