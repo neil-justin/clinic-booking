@@ -7,22 +7,18 @@ remains the source of truth.
 
 | Key or setting | Meaning |
 | --- | --- |
-| `[<prefix>:]<clinic:slots:search:<date>:<doctor|all>:<page>:<pageSize>>` | one cached response body, ETag, version, and fetch time |
-| `[<prefix>:]<clinic:slots:version>` | global slot version, incremented after booking, cancellation, or slot creation |
+| `clinic:slots:search:<date>:<doctor|all>:<page>:<pageSize>` | one cached response body, ETag, version, and fetch time |
+| `clinic:slots:version` | global slot version, incremented after booking, cancellation, or slot creation |
 | `ConnectionStrings:Redis` | Redis URL (`redis://` or `rediss://`, including password) or `host:port,password=...`; missing or failing Redis means bypass |
 | `Cache:Enabled` | false turns the cache off for reads |
 | `Cache:FreshSeconds` | age under which an entry is served as `HIT` (default 5) |
 | `Cache:StaleSeconds` | Redis expiry and stale window (default 60) |
-| `Cache:KeyPrefix` | optional namespace prefix, for example `staging` or `prod`; empty by default |
 
 `compose.yaml` starts a local `redis:7.4-alpine` service and passes
-`ConnectionStrings__Redis=redis:6379`. Render allows one free Key Value instance per account, so
-use one shared instance for staging and production and give each service its own
-`Cache__KeyPrefix`: `staging` on `clinic-booking-api-staging`, `prod` on `clinic-booking-api`.
-Put the Key Value internal URL in both services' `ConnectionStrings__Redis` variable. If no
-internal URL is shown, use the external URL, which starts with `rediss://`. `render.yaml` declares
-`ConnectionStrings__Redis` with `sync: false`; add `Cache__KeyPrefix` in the dashboard or as a
-plain `render.yaml` value per service.
+`ConnectionStrings__Redis=redis:6379`. On Render create a free Key Value instance in the same
+region as the API. Put its internal URL in the API service's `ConnectionStrings__Redis`
+environment variable and choose **Save and deploy**. If no internal URL is shown, use the
+external URL, which starts with `rediss://`. `render.yaml` declares the variable with `sync: false`.
 
 ## Response headers
 
