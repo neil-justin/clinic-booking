@@ -169,67 +169,67 @@
     {
       "action": "edit",
       "resource": ".github/**",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": ".gitleaks.toml",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": ".netconfig",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "infra/**",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "terraform/**",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "render.yaml",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "Dockerfile",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "compose.yaml",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": ".dockerignore",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "**/Migrations/**",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "**/*.csproj",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "edit",
       "resource": "**/packages.lock.json",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "shell",
       "resource": "*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "shell",
@@ -389,12 +389,12 @@
     {
       "action": "webfetch",
       "resource": "*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "websearch",
       "resource": "*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "external_directory",
@@ -404,7 +404,7 @@
     {
       "action": "subagent",
       "resource": "*",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "subagent",
@@ -434,42 +434,42 @@
     {
       "action": "playwright_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "github_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "chrome-devtools_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "Neon_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "ask"
     },
     {
       "action": "aws-mcp_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "ask"
     },
     {
       "action": "render_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "ask"
     },
     {
       "action": "supabase_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "ask"
     },
     {
       "action": "grafana_*",
       "resource": "*",
-      "effect": "deny"
+      "effect": "ask"
     },
     
     // let the background graph updater run its bundled helpers
