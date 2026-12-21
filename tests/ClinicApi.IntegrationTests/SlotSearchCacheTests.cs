@@ -8,6 +8,7 @@ using ClinicApi.Domain;
 using ClinicApi.Platform;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 
 namespace ClinicApi.IntegrationTests;
 
@@ -156,6 +157,25 @@ public class SlotSearchCacheTests : IClassFixture<ClinicApiFactory>
         }
 
         Assert.True(refreshed);
+    }
+
+    [Fact]
+    public async Task KeyPrefix_KeepsCacheKeysSeparate()
+    {
+        var seeded = await SeedAsync(daysAhead: 104);
+        var client = _factory.CreateClient(
+            "Testing",
+            new Dictionary<string, string?> { ["Cache:KeyPrefix"] = "testprefix:" });
+        var dateText = seeded.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        var response = await client.GetAsync(Url(seeded.Date));
+        response.EnsureSuccessStatusCode();
+
+        using var redis = await ConnectionMultiplexer.ConnectAsync(_factory.RedisConnectionString);
+        var db = redis.GetDatabase();
+        Assert.True(await db.KeyExistsAsync("testprefix:clinic:slots:version"));
+        Assert.True(await db.KeyExistsAsync($"testprefix:clinic:slots:search:{dateText}:all:1:20"));
+        Assert.False(await db.KeyExistsAsync($"clinic:slots:search:{dateText}:all:1:20"));
     }
 
     [Fact]

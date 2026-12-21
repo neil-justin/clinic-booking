@@ -15,8 +15,10 @@ resending an unchanged body.
 ## Decision
 
 Cache slot-search responses in Redis with query-shaped keys
-(`clinic:slots:search:<date>:<doctor|all>:<page>:<pageSize>`). Each entry stores the JSON body,
-a SHA-256 strong ETag, and a global slot version. A Redis counter `clinic:slots:version` is
+(`[<prefix>:]clinic:slots:search:<date>:<doctor|all>:<page>:<pageSize>`). `Cache:KeyPrefix` namespaces
+keys and the version key so staging and production can share one free Render Key Value instance.
+Each entry stores the JSON body, a SHA-256 strong ETag, and a global slot version. A Redis
+counter `[<prefix>:]clinic:slots:version` is
 incremented after a successful booking, cancellation, or slot creation. Entries from older
 versions are ignored, which invalidates all slot-search keys without scanning Redis.
 
@@ -49,7 +51,8 @@ on the current time, so that request also bypasses the cache.
   conditional GETs return `304`, and a client can require a version at or above its own write.
 - Negative: any slot write invalidates every cached search version, not only the affected date;
   the cache is best-effort during a Redis outage; stale responses can be served for at most the
-  stale window; in-process single-flight is per replica.
+  stale window; in-process single-flight is per replica; sharing one Key Value across
+  environments relies on every service setting a distinct `Cache:KeyPrefix`.
 - Unresolved items: targeted date/doctor invalidation, cross-replica single-flight, and Redis
   rate limiting/concurrency limits are future work.
 
