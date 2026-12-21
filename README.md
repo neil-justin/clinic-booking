@@ -150,6 +150,18 @@ alerts point at a runbook in `docs/`.
 Production runs on free tiers: Render for the API, Neon for Postgres, Cloudflare
 Pages for the web client, and GitHub Releases for the APK.
 
+## Secrets and database roles
+
+Production uses two Neon logins: the owner login in `ConnectionStrings__Clinic` for
+migrations and writes, and a `SELECT`-only `clinic_reader` login in
+`ConnectionStrings__ClinicReadOnly` for every read (slot search, token issue, booking
+lookup, and assistant lookups). When the read-only connection is missing the app logs a
+warning and falls back to the writer. Two logins is the minimum split; the writer login
+also owns the schema. Create or update the role with `infra/postgres/reader-role.sql`;
+rotate credentials with `docs/runbooks/secret-rotation.md`, which also records the manual
+cadence, overlap limits, and when a secrets manager earns its place. `.env.example` lists
+the local Compose variables.
+
 ## API
 
 The generated OpenAPI document is served at `/openapi/v1.json` in development,
