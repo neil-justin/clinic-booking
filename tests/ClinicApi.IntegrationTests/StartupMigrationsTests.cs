@@ -33,6 +33,7 @@ public sealed class StartupMigrationsTests : IAsyncLifetime
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["Outbox:Enabled"] = "false",
+                    ["Retention:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 }));
         });

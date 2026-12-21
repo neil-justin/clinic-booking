@@ -18,6 +18,7 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<OutboxDeadLetter> OutboxDeadLetters => Set<OutboxDeadLetter>();
     public DbSet<ClinicUser> Users => Set<ClinicUser>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +51,9 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
         modelBuilder.Entity<ClinicUser>()
             .HasOne<Patient>().WithMany().HasForeignKey(user => user.PatientId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<AuditLog>().HasIndex(entry => entry.OccurredAtUtc);
+        modelBuilder.Entity<AuditLog>().HasIndex(entry => entry.PatientId);
     }
 }
 

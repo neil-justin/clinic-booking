@@ -35,6 +35,7 @@ public sealed class ClinicApiFactory : IDisposable
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["ConnectionStrings:ClinicReadOnly"] = readerConnectionString,
                     ["Outbox:Enabled"] = "false",
+                    ["Retention:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 }));
         });

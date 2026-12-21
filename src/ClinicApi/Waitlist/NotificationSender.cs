@@ -17,9 +17,10 @@ public sealed class LogNotificationSender(ILogger<LogNotificationSender> logger)
 {
     public Task SendAsync(WaitlistNotification notification, CancellationToken ct)
     {
+        // logs keep identifiers, not the patient's name or email; the outbox row carries the delivery fields
         logger.LogInformation(
-            "Waitlist notification for {Email}: {DoctorName} has a slot at {SlotStartsAtUtc:O}",
-            notification.Email,
+            "Waitlist notification for {PatientId}: {DoctorName} has a slot at {SlotStartsAtUtc:O}",
+            notification.PatientId,
             notification.DoctorName,
             notification.SlotStartsAtUtc);
         return Task.CompletedTask;

@@ -180,13 +180,20 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> GetBookingAsync(
-        Guid id, ClaimsPrincipal user, ClinicReadDbContext db, CancellationToken ct)
+        Guid id,
+        HttpRequest request,
+        ClaimsPrincipal user,
+        ClinicReadDbContext db,
+        ClinicDbContext writeDb,
+        CancellationToken ct)
     {
         var booking = await db.Bookings.AsNoTracking()
             .SingleOrDefaultAsync(booking => booking.Id == id, ct)
             .WaitAsync(ct);
         if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
             return Problem(404, "booking_not_found", "No booking with that id.");
+        AuditTrail.Add(writeDb, request, user, "booking.viewed", "Booking", booking.Id, booking.PatientId);
+        await writeDb.SaveChangesAsync(ct).WaitAsync(ct);
         return Results.Json(
             new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc),
             JsonOptions);
@@ -250,6 +257,9 @@ public static class ClinicApiEndpoints
             var json = JsonSerializer.Serialize(response, JsonOptions);
             db.IdempotencyRecords.Add(
                 new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, DateTime.UtcNow));
+            AuditTrail.Add(
+                db, request, user, "booking.created", "Booking", booking.Id, booking.PatientId,
+                new { booking.SlotId });
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);
             await transaction.CommitAsync(ct).WaitAsync(ct);
@@ -299,6 +309,9 @@ public static class ClinicApiEndpoints
 
         var entry = new WaitlistEntry(ClinicId.New(), parsed.PatientId, parsed.DoctorId, DateTime.UtcNow);
         db.Waitlist.Add(entry);
+        AuditTrail.Add(
+            db, request, user, "waitlist.joined", "WaitlistEntry", entry.Id, entry.PatientId,
+            new { entry.DoctorId });
         await db.SaveChangesAsync(ct).WaitAsync(ct);
         return Results.Json(
             new WaitlistResponse(entry.Id, entry.PatientId, entry.DoctorId, entry.CreatedAtUtc),
@@ -376,6 +389,10 @@ public static class ClinicApiEndpoints
                     DateTime.UtcNow,
                     traceParent));
             }
+
+            AuditTrail.Add(
+                db, request, user, "booking.cancelled", "Booking", booking.Id, booking.PatientId,
+                new { booking.SlotId });
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);
             await transaction.CommitAsync(ct).WaitAsync(ct);

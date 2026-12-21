@@ -27,6 +27,8 @@ builder.AddClinicObservability();
 builder.Services.AddSingleton<INotificationSender, LogNotificationSender>();
 builder.Services.AddScoped<WaitlistOutbox>();
 builder.Services.AddHostedService<WaitlistOutboxWorker>();
+builder.Services.AddScoped<RetentionPurge>();
+builder.Services.AddHostedService<RetentionPurgeWorker>();
 
 builder.Services.AddRateLimiter(options =>
 {
