@@ -106,8 +106,7 @@ git config core.hooksPath .githooks
 
 The pre-commit hook runs `dotnet format --verify-no-changes` and gitleaks on staged
 changes; gitleaks uses the local binary or the pinned Docker image when Docker is
-available. The post-commit hook updates the Understand-Anything graph in `.ua/`
-with OpenCode when it is installed; it skips otherwise.
+available.
 
 ## CI and supply-chain gates
 

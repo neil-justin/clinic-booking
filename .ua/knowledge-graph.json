@@ -2,11 +2,12 @@
   "version": "1.0.0",
   "analysis": {
     "version": 1,
-    "runId": "f34dae59-e31a-452c-8400-2c2c5e66528b",
+    "runId": "9b91f02a-aaca-4b67-806f-3d798e8a1427",
     "status": "complete",
     "expectedFiles": [
       ".dockerignore",
       ".env.example",
+      ".githooks/post-commit",
       ".githooks/pre-commit",
       ".github/allowed-licenses.json",
       ".github/dependabot.yml",
@@ -44,6 +45,7 @@
       "docs/adr/0006-aws-platform.md",
       "docs/adr/0007-ci-security-gates.md",
       "docs/adr/0008-agent-guardrails.md",
+      "docs/adr/0010-relax-agent-permissions.md",
       "docs/adr/README.md",
       "docs/ai-guardrails.md",
       "docs/ai-use.md",
@@ -175,6 +177,7 @@
     "completedFiles": [
       ".dockerignore",
       ".env.example",
+      ".githooks/post-commit",
       ".githooks/pre-commit",
       ".github/allowed-licenses.json",
       ".github/dependabot.yml",
@@ -212,6 +215,7 @@
       "docs/adr/0006-aws-platform.md",
       "docs/adr/0007-ci-security-gates.md",
       "docs/adr/0008-agent-guardrails.md",
+      "docs/adr/0010-relax-agent-permissions.md",
       "docs/adr/README.md",
       "docs/ai-guardrails.md",
       "docs/ai-use.md",
@@ -378,8 +382,8 @@
       "GitHub Actions"
     ],
     "description": "Clinic appointment booking and waitlist platform: a .NET 10 API backed by PostgreSQL and Redis, with JWT-separated staff and patient roles, plus AWS infrastructure and deployment tooling. Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
-    "analyzedAt": "2026-12-21T04:20:19.860Z",
-    "gitCommitHash": "801642e262389bccd83bf950a9264dd81f14df86"
+    "analyzedAt": "2026-12-21T13:44:51.462Z",
+    "gitCommitHash": "11da4541a9738a7fc88281d74e6da71c75249c2b"
   },
   "nodes": [
     {
@@ -3076,20 +3080,6 @@
       "complexity": "simple"
     },
     {
-      "id": "document:README.md",
-      "type": "document",
-      "name": "README.md",
-      "filePath": "README.md",
-      "summary": "Project overview: what the API does, architecture, prerequisites, local run and test commands, CI gates, repository layout, deployment, secrets and database roles, API and decisions.",
-      "tags": [
-        "documentation",
-        "entry-point",
-        "overview",
-        "architecture"
-      ],
-      "complexity": "moderate"
-    },
-    {
       "id": "service:compose.yaml",
       "type": "service",
       "name": "compose.yaml",
@@ -3296,63 +3286,6 @@
         "ci-cd"
       ],
       "complexity": "moderate"
-    },
-    {
-      "id": "document:docs/adr/0008-agent-guardrails.md",
-      "type": "document",
-      "name": "0008-agent-guardrails.md",
-      "filePath": "docs/adr/0008-agent-guardrails.md",
-      "summary": "ADR on agent guardrails and limits for AI-assisted work, with alternatives, the use-of-AI record and revisit triggers.",
-      "tags": [
-        "documentation",
-        "adr",
-        "ai-agents",
-        "security",
-        "process"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "document:docs/adr/README.md",
-      "type": "document",
-      "name": "README.md",
-      "filePath": "docs/adr/README.md",
-      "summary": "Index of the architecture decisions with the process for adding a record and the ADR template.",
-      "tags": [
-        "documentation",
-        "adr",
-        "index",
-        "template"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "document:docs/ai-guardrails.md",
-      "type": "document",
-      "name": "ai-guardrails.md",
-      "filePath": "docs/ai-guardrails.md",
-      "summary": "Documents the AI agent guardrails: what is blocked or asked, and the sandbox, audit-log and permission limits.",
-      "tags": [
-        "documentation",
-        "ai-agents",
-        "security",
-        "guardrail"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "document:docs/ai-use.md",
-      "type": "document",
-      "name": "ai-use.md",
-      "filePath": "docs/ai-use.md",
-      "summary": "AI usage record: how to log AI assistance in the project, with the entry template.",
-      "tags": [
-        "documentation",
-        "ai-agents",
-        "process",
-        "record"
-      ],
-      "complexity": "simple"
     },
     {
       "id": "document:docs/change-plan-template.md",
@@ -4037,88 +3970,6 @@
         "documentation",
         "agent-definition",
         "review"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:.opencode/plugins/index.js",
-      "type": "file",
-      "name": "index.js",
-      "filePath": ".opencode/plugins/index.js",
-      "summary": "Guardrail plugin that audits shell and write tool calls and blocks destructive or secret-reading commands before they execute.",
-      "tags": [
-        "plugin",
-        "security",
-        "guardrail",
-        "audit"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:.opencode/plugins/index.js:block",
-      "type": "function",
-      "name": "block",
-      "filePath": ".opencode/plugins/index.js",
-      "lineRange": [
-        23,
-        39
-      ],
-      "summary": "Matches shell commands against the blocked-command rules and protects .env, .neon and .opencode paths from writes.",
-      "tags": [
-        "security",
-        "guardrail",
-        "validation"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:.opencode/plugins/index.js:audit",
-      "type": "function",
-      "name": "audit",
-      "filePath": ".opencode/plugins/index.js",
-      "lineRange": [
-        49,
-        67
-      ],
-      "summary": "Appends a JSON record of each shell or write tool call to .opencode/audit.log, never failing the tool call if logging fails.",
-      "tags": [
-        "audit",
-        "logging",
-        "security"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:.opencode/plugins/index.js:plugin.setup",
-      "type": "function",
-      "name": "plugin.setup",
-      "filePath": ".opencode/plugins/index.js",
-      "lineRange": [
-        72,
-        81
-      ],
-      "summary": "Registers the V2 execute-before hook that audits and blocks tool calls.",
-      "tags": [
-        "plugin",
-        "hook",
-        "setup"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:.opencode/plugins/index.js:plugin.server",
-      "type": "function",
-      "name": "plugin.server",
-      "filePath": ".opencode/plugins/index.js",
-      "lineRange": [
-        83,
-        92
-      ],
-      "summary": "Legacy server hook with the same audit-and-block behavior for the V1 tool API.",
-      "tags": [
-        "plugin",
-        "hook",
-        "legacy"
       ],
       "complexity": "simple"
     },
@@ -7750,18 +7601,205 @@
       "deterministic": true
     },
     {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Project overview for the Clinic Booking Platform covering capabilities, architecture diagram, prerequisites, local run and test commands, CI and supply-chain gates, repository layout, deployment, secrets and database roles, API contract, decisions, AWS lab, contributing, and license.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "onboarding",
+        "architecture"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Includes a Mermaid flowchart of clients, edge cache, Render replicas, Neon Postgres, Redis, Groq, email provider, and Grafana Cloud."
+    },
+    {
+      "id": "document:docs/adr/0008-agent-guardrails.md",
+      "type": "document",
+      "name": "0008-agent-guardrails.md",
+      "filePath": "docs/adr/0008-agent-guardrails.md",
+      "summary": "Superseded ADR defining repository agent guardrails: broad OpenCode permission denies/asks in .opencode/opencode.jsonc, a local audit-logging and write-blocking plugin, and prose rules in AGENTS.md.",
+      "tags": [
+        "documentation",
+        "adr",
+        "security",
+        "ai-guardrails",
+        "superseded"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/adr/0010-relax-agent-permissions.md",
+      "type": "document",
+      "name": "0010-relax-agent-permissions.md",
+      "filePath": "docs/adr/0010-relax-agent-permissions.md",
+      "summary": "Accepted ADR that supersedes ADR 0008 by reducing repository agent permissions to read/edit deny rules for config and secret files while keeping plugin audit logging and protected-write blocks.",
+      "tags": [
+        "documentation",
+        "adr",
+        "security",
+        "ai-guardrails",
+        "accepted"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/adr/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/adr/README.md",
+      "summary": "Index and authoring guide for architecture decision records, listing accepted ADRs, the steps for adding a record, and the standard ADR markdown template with a Use of AI section.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "adr",
+        "index",
+        "template"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/ai-guardrails.md",
+      "type": "document",
+      "name": "ai-guardrails.md",
+      "filePath": "docs/ai-guardrails.md",
+      "summary": "Describes the project's OpenCode guardrails: denied reads/edits for secrets and protected config, the local pre-tool audit plugin, agent scopes, and the explicit limit that these are UX guardrails rather than a security sandbox.",
+      "tags": [
+        "documentation",
+        "security",
+        "guardrails",
+        "audit-log",
+        "opencode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/ai-use.md",
+      "type": "document",
+      "name": "ai-use.md",
+      "filePath": "docs/ai-use.md",
+      "summary": "Project record of AI-assisted work per task and pull request, with a table of dated entries, guidance for adding new rows, and a reusable entry template.",
+      "tags": [
+        "documentation",
+        "ai-usage",
+        "compliance",
+        "audit-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.githooks/post-commit",
+      "type": "file",
+      "name": "post-commit",
+      "filePath": ".githooks/post-commit",
+      "summary": "Git post-commit hook that launches an asynchronous OpenCode run to incrementally update the Understand-Anything knowledge graph after each commit, skipping when no graph exists, during rebase or merge, or while another update holds the lock.",
+      "tags": [
+        "git-hook",
+        "automation",
+        "knowledge-graph",
+        "shell-script"
+      ],
+      "complexity": "simple",
+      "languageNotes": "POSIX sh script using flock on file descriptor 9 and nohup for a detached background update; all guard failures exit 0 so commits are never blocked."
+    },
+    {
       "id": "config:.opencode/opencode.jsonc",
       "type": "config",
       "name": "opencode.jsonc",
       "filePath": ".opencode/opencode.jsonc",
-      "summary": "Project guardrails as OpenCode permissions: denies reads and edits of secrets and credential files, asks before shell commands and edits to protected CI, infra, and project-manifest paths, allows dotnet and git inspection commands, and restricts subagents to behavior-tester and reviewer while denying unapproved MCP tool families; newly added allow rules let the Understand-Anything graph updater run its bundled node and python helpers.",
+      "summary": "OpenCode project configuration that denies read and edit access to secrets, environment files, credentials, Terraform state, and agent config paths such as .opencode itself.",
       "tags": [
         "configuration",
         "security",
-        "guardrail",
-        "permissions"
+        "guardrails",
+        "opencode"
       ],
-      "complexity": "complex"
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.opencode/plugins/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": ".opencode/plugins/index.js",
+      "summary": "OpenCode guardrail plugin that blocks write/edit/patch calls targeting protected secret or configuration paths and appends tool invocations (shell commands and file writes) to .opencode/audit.log.",
+      "tags": [
+        "plugin",
+        "security",
+        "guardrails",
+        "audit-logging",
+        "opencode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:.opencode/plugins/index.js:block",
+      "type": "function",
+      "name": "block",
+      "filePath": ".opencode/plugins/index.js",
+      "lineRange": [
+        11,
+        18
+      ],
+      "summary": "Throws an error when a write, edit, or patch tool call targets a path matching the protected-file patterns.",
+      "tags": [
+        "validation",
+        "security",
+        "guardrails"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:.opencode/plugins/index.js:audit",
+      "type": "function",
+      "name": "audit",
+      "filePath": ".opencode/plugins/index.js",
+      "lineRange": [
+        30,
+        48
+      ],
+      "summary": "Appends a JSON audit record with timestamp, tool, agent, session ID, and summarized arguments to .opencode/audit.log, ignoring logging failures.",
+      "tags": [
+        "audit-logging",
+        "serialization",
+        "guardrails"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:.opencode/plugins/index.js:plugin.setup",
+      "type": "function",
+      "name": "plugin.setup",
+      "filePath": ".opencode/plugins/index.js",
+      "lineRange": [
+        53,
+        62
+      ],
+      "summary": "Registers an execute.before tool hook that audits each tool call and applies the protected-path write block.",
+      "tags": [
+        "hook",
+        "event-handler",
+        "guardrails"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:.opencode/plugins/index.js:plugin.server",
+      "type": "function",
+      "name": "plugin.server",
+      "filePath": ".opencode/plugins/index.js",
+      "lineRange": [
+        64,
+        73
+      ],
+      "summary": "Returns a v1-compatible tool.execute.before handler that audits and blocks protected-path writes using the server directory.",
+      "tags": [
+        "hook",
+        "event-handler",
+        "guardrails"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
@@ -8592,20 +8630,6 @@
       "weight": 0.6
     },
     {
-      "source": "document:README.md",
-      "target": "file:src/ClinicApi/Program.cs",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:README.md",
-      "target": "pipeline:.github/workflows/ci.yml",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "document:docs/adr/0002-storage.md",
       "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
       "type": "documents",
@@ -8753,13 +8777,6 @@
       "weight": 0.6
     },
     {
-      "source": "config:.opencode/plugins/package.json",
-      "target": "file:.opencode/plugins/index.js",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
       "source": "file:infra/postgres/reader-role.sh",
       "target": "table:infra/postgres/reader-role.sql",
       "type": "depends_on",
@@ -8825,34 +8842,6 @@
     {
       "source": "file:.github/scripts/seed-scan-users.py",
       "target": "function:.github/scripts/seed-scan-users.py:main",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:.opencode/plugins/index.js",
-      "target": "function:.opencode/plugins/index.js:block",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:.opencode/plugins/index.js",
-      "target": "function:.opencode/plugins/index.js:audit",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:.opencode/plugins/index.js",
-      "target": "function:.opencode/plugins/index.js:plugin.setup",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:.opencode/plugins/index.js",
-      "target": "function:.opencode/plugins/index.js:plugin.server",
       "type": "contains",
       "direction": "forward",
       "weight": 1
@@ -12064,11 +12053,109 @@
       "weight": 0.8
     },
     {
+      "source": "document:README.md",
+      "target": "file:src/ClinicApi/Program.cs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/0008-agent-guardrails.md",
+      "target": "document:docs/adr/0010-relax-agent-permissions.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/README.md",
+      "target": "document:docs/adr/0008-agent-guardrails.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/README.md",
+      "target": "document:docs/adr/0010-relax-agent-permissions.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ai-use.md",
+      "target": "document:docs/ai-guardrails.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
       "source": "config:.opencode/opencode.jsonc",
       "target": "file:.opencode/plugins/index.js",
-      "type": "configures",
+      "type": "related",
       "direction": "forward",
-      "weight": 0.6
+      "weight": 0.5
+    },
+    {
+      "source": "function:.opencode/plugins/index.js:plugin.setup",
+      "target": "function:.opencode/plugins/index.js:audit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:.opencode/plugins/index.js:plugin.setup",
+      "target": "function:.opencode/plugins/index.js:block",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:.opencode/plugins/index.js:plugin.server",
+      "target": "function:.opencode/plugins/index.js:audit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:.opencode/plugins/index.js:plugin.server",
+      "target": "function:.opencode/plugins/index.js:block",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:.opencode/plugins/index.js",
+      "target": "function:.opencode/plugins/index.js:block",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:.opencode/plugins/index.js",
+      "target": "function:.opencode/plugins/index.js:audit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:.opencode/plugins/index.js",
+      "target": "function:.opencode/plugins/index.js:plugin.setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:.opencode/plugins/index.js",
+      "target": "function:.opencode/plugins/index.js:plugin.server",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
     },
     {
       "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
@@ -13317,18 +13404,11 @@
       "weight": 1
     },
     {
-      "source": "document:docs/adr/0008-agent-guardrails.md",
-      "target": "config:.opencode/opencode.jsonc",
-      "type": "documents",
+      "source": "config:.opencode/plugins/package.json",
+      "target": "file:.opencode/plugins/index.js",
+      "type": "configures",
       "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:docs/ai-guardrails.md",
-      "target": "config:.opencode/opencode.jsonc",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
       "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
@@ -14519,7 +14599,8 @@
         "document:docs/handover-template.md",
         "document:docs/review-checklist.md",
         "document:docs/runbooks/clinic-api.md",
-        "document:docs/runbooks/secret-rotation.md"
+        "document:docs/runbooks/secret-rotation.md",
+        "document:docs/adr/0010-relax-agent-permissions.md"
       ]
     },
     {
@@ -14586,7 +14667,8 @@
         "file:.github/scripts/check-zap-reports.py",
         "file:.github/scripts/seed-scan-users.py",
         "file:.opencode/plugins/index.js",
-        "table:.zap/rules.tsv"
+        "table:.zap/rules.tsv",
+        "file:.githooks/post-commit"
       ]
     }
   ],

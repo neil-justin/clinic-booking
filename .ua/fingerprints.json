@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "analysisPolicy": "raw-bytes-v3",
-  "gitCommitHash": "801642e262389bccd83bf950a9264dd81f14df86",
-  "generatedAt": "2026-12-21T04:20:19.983Z",
+  "gitCommitHash": "11da4541a9738a7fc88281d74e6da71c75249c2b",
+  "generatedAt": "2026-12-21T13:44:51.784Z",
   "files": {
     ".dockerignore": {
       "filePath": ".dockerignore",
@@ -295,26 +295,18 @@
     },
     ".opencode/opencode.jsonc": {
       "filePath": ".opencode/opencode.jsonc",
-      "contentHash": "9c6565f22e7ba9dc33c6d807499dc6f0d96f109c83db9a650cc7873dc8036886",
+      "contentHash": "db9d0acaa9a514a495d496c63ef435fcb287f9cf40722198c4f4a68dce67c6f2",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 502,
+      "totalLines": 39,
       "hasStructuralAnalysis": false
     },
     ".opencode/plugins/index.js": {
       "filePath": ".opencode/plugins/index.js",
-      "contentHash": "75b336a8bf6b14f65f64f1115902752d064925d32c8e8e465e62a17272393e36",
+      "contentHash": "0ff73003cacc683af2bfa969ec2f2e07d39241c94df4cccb736e5cc4b6f59592",
       "functions": [
-        {
-          "name": "commandOf",
-          "params": [
-            "args"
-          ],
-          "exported": false,
-          "lineCount": 3
-        },
         {
           "name": "block",
           "params": [
@@ -322,7 +314,7 @@
             "args"
           ],
           "exported": false,
-          "lineCount": 17
+          "lineCount": 8
         },
         {
           "name": "summarize",
@@ -331,7 +323,7 @@
             "args"
           ],
           "exported": false,
-          "lineCount": 7
+          "lineCount": 9
         },
         {
           "name": "audit",
@@ -378,7 +370,7 @@
       "exports": [
         "default"
       ],
-      "totalLines": 96,
+      "totalLines": 77,
       "hasStructuralAnalysis": true
     },
     ".opencode/plugins/package.json": {
@@ -453,12 +445,12 @@
     },
     "README.md": {
       "filePath": "README.md",
-      "contentHash": "cc4f11a7206d25c813522cb59693ce97284b949592ceded3193ee82e07d142a4",
+      "contentHash": "5541978f0b51606db01f8b59ce0ec4fc76d84d5e53f36ce15ddd0cf40224492c",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 197,
+      "totalLines": 199,
       "hasStructuralAnalysis": false
     },
     "benchmarks/ClinicApi.Benchmarks/ClinicApi.Benchmarks.csproj": {
@@ -631,7 +623,7 @@
     },
     "docs/adr/0008-agent-guardrails.md": {
       "filePath": "docs/adr/0008-agent-guardrails.md",
-      "contentHash": "dcbfbfb32152a39c533669e24283384ec65b8a5caa103ed4783a98e44928a10d",
+      "contentHash": "42cdb189cb9f0387a9fbf85963d24c8b1136fed97b070a30ae588f4ff6c70147",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -641,32 +633,32 @@
     },
     "docs/adr/README.md": {
       "filePath": "docs/adr/README.md",
-      "contentHash": "3196b10f702d045b7733a8437f80f9c0ac3ecc4ac045f7197da4428aad267c86",
+      "contentHash": "ba86033a68e8e175991dcd9c962ca7cb60645e58bedac2ecc3f4d56f037a5a5b",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 65,
+      "totalLines": 66,
       "hasStructuralAnalysis": false
     },
     "docs/ai-guardrails.md": {
       "filePath": "docs/ai-guardrails.md",
-      "contentHash": "42d6eb9483c7875bbf8a535bcdbed81708986351bae57481344b81ebc03f4088",
+      "contentHash": "21858a90217e69399247e9510e4b263e6e0840a4696af68bc4bf907cf76948ae",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 51,
+      "totalLines": 42,
       "hasStructuralAnalysis": false
     },
     "docs/ai-use.md": {
       "filePath": "docs/ai-use.md",
-      "contentHash": "e6233441bed4132e5cde128ae0ff01e6fae17580fbf63453fd1ea94fcf6d1cbc",
+      "contentHash": "8787ea5cbe63aee49d60428b589bcef36c37d3ed22d1f7093ddd3355b8d66388",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 32,
+      "totalLines": 33,
       "hasStructuralAnalysis": false
     },
     "docs/change-plan-template.md": {
@@ -8020,6 +8012,26 @@
       "imports": [],
       "exports": [],
       "totalLines": 823,
+      "hasStructuralAnalysis": false
+    },
+    ".githooks/post-commit": {
+      "filePath": ".githooks/post-commit",
+      "contentHash": "6c65dd78c6a41e5fc04a8b6a7d6b602c790ca5bc936bce6a7b5a426660e64dec",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0010-relax-agent-permissions.md": {
+      "filePath": "docs/adr/0010-relax-agent-permissions.md",
+      "contentHash": "414d04b7982fe20ed1acf4af7adf2d4d3763eb7a37400a83a38f3ac5095bcc4b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 56,
       "hasStructuralAnalysis": false
     }
   }
