@@ -44,6 +44,7 @@ public sealed class SlotSearchCache
     private readonly ConcurrentDictionary<string, Lazy<Task<SlotSearchEntry>>> _inflight = new();
     private readonly int _freshSeconds;
     private readonly int _staleSeconds;
+    private readonly string _keyPrefix;
 
     public SlotSearchCache(
         IConnectionMultiplexer? redis,
@@ -59,6 +60,7 @@ public sealed class SlotSearchCache
         _logger = logger;
         _freshSeconds = Math.Max(0, configuration.GetValue("Cache:FreshSeconds", 5));
         _staleSeconds = Math.Max(_freshSeconds + 1, configuration.GetValue("Cache:StaleSeconds", 60));
+        _keyPrefix = configuration["Cache:KeyPrefix"]?.Trim().TrimEnd(':') ?? "";
     }
 
     public string CacheControl =>
@@ -106,7 +108,7 @@ public sealed class SlotSearchCache
 
         try
         {
-            return (long)await _redis.GetDatabase().StringIncrementAsync(VersionKey);
+            return (long)await _redis.GetDatabase().StringIncrementAsync(PrefixKey(VersionKey));
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
@@ -167,42 +169,62 @@ public sealed class SlotSearchCache
     private async Task<SlotSearchEntry> LoadFromDatabaseAsync(
         SlotSearchQuery query, long version, CancellationToken ct)
     {
-        using var scope = _scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
-        var start = query.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var end = start.AddDays(1);
-        var slots = db.Slots.AsNoTracking()
-            .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
-        if (query.DoctorId is { } doctorId)
-            slots = slots.Where(slot => slot.DoctorId == doctorId);
-        if (query.CutoffUtc is { } cutoff)
-            slots = slots.NotBefore(cutoff);
+        var scope = _scopes.CreateAsyncScope();
+        Exception? failure = null;
+        try
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
+            var start = query.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var end = start.AddDays(1);
+            var slots = db.Slots.AsNoTracking()
+                .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
+            if (query.DoctorId is { } doctorId)
+                slots = slots.Where(slot => slot.DoctorId == doctorId);
+            if (query.CutoffUtc is { } cutoff)
+                slots = slots.NotBefore(cutoff);
 
-        ClinicMetrics.SlotSearchDbLoads.Add(
-            1,
-            new KeyValuePair<string, object?>(
-                "slot_date", query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+            ClinicMetrics.SlotSearchDbLoads.Add(
+                1,
+                new KeyValuePair<string, object?>(
+                    "slot_date", query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
 
-        var total = await slots.CountAsync(ct).WaitAsync(ct);
-        var items = await slots
-            .OrderBy(slot => slot.StartsAtUtc)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
-            .ToListAsync(ct)
-            .WaitAsync(ct);
-        var body = JsonSerializer.Serialize(
-            new PagedResponse<SlotResponse>(items, query.Page, query.PageSize, total), JsonOptions);
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(body));
-        var etag = $"\"{Convert.ToHexString(hash).ToLowerInvariant()}\"";
-        return new SlotSearchEntry(version, body, etag, _timeProvider.GetUtcNow().UtcDateTime);
+            var total = await slots.CountAsync(ct).WaitAsync(ct);
+            var items = await slots
+                .OrderBy(slot => slot.StartsAtUtc)
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
+                .ToListAsync(ct)
+                .WaitAsync(ct);
+            var body = JsonSerializer.Serialize(
+                new PagedResponse<SlotResponse>(items, query.Page, query.PageSize, total), JsonOptions);
+            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(body));
+            var etag = $"\"{Convert.ToHexString(hash).ToLowerInvariant()}\"";
+            return new SlotSearchEntry(version, body, etag, _timeProvider.GetUtcNow().UtcDateTime);
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
+        finally
+        {
+            try
+            {
+                await scope.DisposeAsync();
+            }
+            catch (InvalidOperationException) when (failure is not null)
+            {
+                // the failed connect is still being torn down; keep the original timeout/error
+            }
+        }
     }
 
     private async Task<long?> TryGetVersionAsync()
     {
         try
         {
-            return (long)await _redis!.GetDatabase().StringIncrementAsync(VersionKey, 0);
+            return (long)await _redis!.GetDatabase().StringIncrementAsync(PrefixKey(VersionKey), 0);
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
@@ -242,9 +264,13 @@ public sealed class SlotSearchCache
         }
     }
 
-    private static string Key(SlotSearchQuery query) =>
-        $"clinic:slots:search:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
-        $"{query.DoctorId?.ToString("N") ?? "all"}:" +
-        $"{query.Page.ToString(CultureInfo.InvariantCulture)}:" +
-        $"{query.PageSize.ToString(CultureInfo.InvariantCulture)}";
+    private string Key(SlotSearchQuery query) =>
+        PrefixKey(
+            $"clinic:slots:search:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
+            $"{query.DoctorId?.ToString("N") ?? "all"}:" +
+            $"{query.Page.ToString(CultureInfo.InvariantCulture)}:" +
+            $"{query.PageSize.ToString(CultureInfo.InvariantCulture)}");
+
+    private string PrefixKey(string key) =>
+        _keyPrefix.Length == 0 ? key : $"{_keyPrefix}:{key}";
 }
