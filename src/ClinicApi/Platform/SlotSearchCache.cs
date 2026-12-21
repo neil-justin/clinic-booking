@@ -167,35 +167,55 @@ public sealed class SlotSearchCache
     private async Task<SlotSearchEntry> LoadFromDatabaseAsync(
         SlotSearchQuery query, long version, CancellationToken ct)
     {
-        using var scope = _scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
-        var start = query.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var end = start.AddDays(1);
-        var slots = db.Slots.AsNoTracking()
-            .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
-        if (query.DoctorId is { } doctorId)
-            slots = slots.Where(slot => slot.DoctorId == doctorId);
-        if (query.CutoffUtc is { } cutoff)
-            slots = slots.NotBefore(cutoff);
+        var scope = _scopes.CreateAsyncScope();
+        Exception? failure = null;
+        try
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
+            var start = query.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var end = start.AddDays(1);
+            var slots = db.Slots.AsNoTracking()
+                .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
+            if (query.DoctorId is { } doctorId)
+                slots = slots.Where(slot => slot.DoctorId == doctorId);
+            if (query.CutoffUtc is { } cutoff)
+                slots = slots.NotBefore(cutoff);
 
-        ClinicMetrics.SlotSearchDbLoads.Add(
-            1,
-            new KeyValuePair<string, object?>(
-                "slot_date", query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+            ClinicMetrics.SlotSearchDbLoads.Add(
+                1,
+                new KeyValuePair<string, object?>(
+                    "slot_date", query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
 
-        var total = await slots.CountAsync(ct).WaitAsync(ct);
-        var items = await slots
-            .OrderBy(slot => slot.StartsAtUtc)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
-            .ToListAsync(ct)
-            .WaitAsync(ct);
-        var body = JsonSerializer.Serialize(
-            new PagedResponse<SlotResponse>(items, query.Page, query.PageSize, total), JsonOptions);
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(body));
-        var etag = $"\"{Convert.ToHexString(hash).ToLowerInvariant()}\"";
-        return new SlotSearchEntry(version, body, etag, _timeProvider.GetUtcNow().UtcDateTime);
+            var total = await slots.CountAsync(ct).WaitAsync(ct);
+            var items = await slots
+                .OrderBy(slot => slot.StartsAtUtc)
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
+                .ToListAsync(ct)
+                .WaitAsync(ct);
+            var body = JsonSerializer.Serialize(
+                new PagedResponse<SlotResponse>(items, query.Page, query.PageSize, total), JsonOptions);
+            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(body));
+            var etag = $"\"{Convert.ToHexString(hash).ToLowerInvariant()}\"";
+            return new SlotSearchEntry(version, body, etag, _timeProvider.GetUtcNow().UtcDateTime);
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
+        finally
+        {
+            try
+            {
+                await scope.DisposeAsync();
+            }
+            catch (InvalidOperationException) when (failure is not null)
+            {
+                // the failed connect is still being torn down; keep the original timeout/error
+            }
+        }
     }
 
     private async Task<long?> TryGetVersionAsync()
