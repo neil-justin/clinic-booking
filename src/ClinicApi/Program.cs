@@ -14,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Pgvector.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
@@ -29,6 +30,30 @@ builder.Services.AddScoped<WaitlistOutbox>();
 builder.Services.AddHostedService<WaitlistOutboxWorker>();
 builder.Services.AddScoped<RetentionPurge>();
 builder.Services.AddHostedService<RetentionPurgeWorker>();
+builder.Services.AddSingleton<SlotSearchCache>(services =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var redisConnection = configuration.GetConnectionString("Redis");
+    IConnectionMultiplexer? redis = null;
+    if (string.IsNullOrWhiteSpace(redisConnection))
+    {
+        services.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("ClinicApi")
+            .LogWarning("ConnectionStrings:Redis is not configured; slot search cache is bypassed.");
+    }
+    else
+    {
+        // keep starting when Redis is down so reads can fall back to Postgres
+        redis = ConnectionMultiplexer.Connect(RedisConnection.Parse(redisConnection));
+    }
+
+    return new SlotSearchCache(
+        redis,
+        services.GetRequiredService<IServiceScopeFactory>(),
+        configuration,
+        services.GetRequiredService<TimeProvider>(),
+        services.GetRequiredService<ILogger<SlotSearchCache>>());
+});
 
 builder.Services.AddRateLimiter(options =>
 {

@@ -620,6 +620,11 @@
           "System.Threading.RateLimiting": "8.0.0"
         }
       },
+      "RESPite": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "yn9EZ/10lrBOOjLwhwKFSlm1CxHjNhwGSnTk/UyarvY0JL4x863xobl6Cy4ySJejCV9ExA10IWM5e8dPv0choQ=="
+      },
       "Scalar.AspNetCore": {
         "type": "Transitive",
         "resolved": "3.5.0",
@@ -717,6 +722,16 @@
           "Serilog": "4.4.2"
         }
       },
+      "StackExchange.Redis": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "wq/8v23ec2My8tL9DePEHSXt8/H6yPMAszOwAIx+xPUd9tQ5AOJ4X2+SAy0IdBugIOghNWv1fFrI8DTd6cD78g==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "RESPite": "3.6.0",
+          "System.IO.Hashing": "10.0.16"
+        }
+      },
       "System.Diagnostics.DiagnosticSource": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -730,6 +745,11 @@
           "Microsoft.IdentityModel.JsonWebTokens": "8.19.2",
           "Microsoft.IdentityModel.Tokens": "8.19.2"
         }
+      },
+      "System.IO.Hashing": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "bu1jJucgnXHL1SYdQhNoIc996eWpeq8VibqDpXvd2k31/jpSpBCJHk+ABh78tI0OuUcPtMv0ZX9apZS0h70P8w=="
       },
       "System.IO.Pipelines": {
         "type": "Transitive",
@@ -815,6 +835,7 @@
           "Scalar.AspNetCore": "[3.5.0, )",
           "Serilog.AspNetCore": "[11.0.1, )",
           "Serilog.Sinks.OpenTelemetry": "[4.3.1, )",
+          "StackExchange.Redis": "[3.6.0, )",
           "System.Text.Json": "[11.0.1, )"
         }
       }

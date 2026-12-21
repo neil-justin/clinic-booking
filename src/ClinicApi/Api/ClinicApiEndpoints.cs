@@ -105,7 +105,7 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> CreateSlotAsync(
-        HttpRequest request, ClinicDbContext db, CancellationToken ct)
+        HttpRequest request, ClinicDbContext db, SlotSearchCache cache, CancellationToken ct)
     {
         SlotRequest? parsed;
         try
@@ -132,6 +132,8 @@ public static class ClinicApiEndpoints
         var slot = new Slot(ClinicId.New(), parsed.DoctorId, startsAtUtc, false);
         db.Slots.Add(slot);
         await db.SaveChangesAsync(ct).WaitAsync(ct);
+        request.HttpContext.Response.Headers["X-Slot-Version"] =
+            (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
         return Results.Json(
             new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc),
             JsonOptions,
@@ -140,7 +142,7 @@ public static class ClinicApiEndpoints
 
     private static async Task<IResult> GetSlotsAsync(
         HttpRequest request,
-        ClinicReadDbContext db,
+        SlotSearchCache cache,
         FeatureFlags flags,
         CancellationToken ct)
     {
@@ -152,31 +154,28 @@ public static class ClinicApiEndpoints
             !TryParsePage(request.Query["pageSize"].ToString(), 20, out var pageSize) ||
             pageSize > 100)
             return Problem(400, "invalid_pagination", "page must be at least 1; pageSize must be between 1 and 100.");
+        if (!TryParseMinVersion(request.Query["minVersion"].ToString(), out var minVersion))
+            return Problem(400, "invalid_min_version", "minVersion must be a non-negative integer.");
 
-        var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var end = start.AddDays(1);
-        var query = db.Slots.AsNoTracking()
-            .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
-        if (doctorId is not null)
-            query = query.Where(slot => slot.DoctorId == doctorId);
-
+        DateTime? cutoffUtc = null;
         // the cohort is the doctor, so the rule can roll out one doctor at a time
         if (flags.IsOn("SameDayCutoff", doctorId?.ToString() ?? "all"))
         {
             var hours = flags.GetInt("SameDayCutoff", "Hours", 2);
-            query = query.NotBefore(DateTime.UtcNow.AddHours(hours));
+            cutoffUtc = DateTime.UtcNow.AddHours(hours);
         }
 
-        var total = await query.CountAsync(ct).WaitAsync(ct);
-        var items = await query
-            .OrderBy(slot => slot.StartsAtUtc)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(slot => new SlotResponse(slot.Id, slot.DoctorId, slot.StartsAtUtc))
-            .ToListAsync(ct)
-            .WaitAsync(ct);
+        var result = await cache.SearchAsync(
+            new SlotSearchQuery(date, doctorId, page, pageSize, cutoffUtc), minVersion, ct);
+        var response = request.HttpContext.Response;
+        response.Headers.ETag = result.ETag;
+        response.Headers["X-Slot-Version"] = result.Version.ToString(CultureInfo.InvariantCulture);
+        response.Headers["X-Cache"] = result.CacheStatus;
+        response.Headers.CacheControl = cache.CacheControl;
+        if (IsNotModified(request.Headers.IfNoneMatch.ToString(), result.ETag))
+            return Results.StatusCode(StatusCodes.Status304NotModified);
 
-        return Results.Json(new PagedResponse<SlotResponse>(items, page, pageSize, total), JsonOptions);
+        return Results.Text(result.Body, "application/json", Encoding.UTF8);
     }
 
     private static async Task<IResult> GetBookingAsync(
@@ -200,7 +199,7 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> CreateBookingAsync(
-        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
+        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, SlotSearchCache cache, CancellationToken ct)
     {
         var key = request.Headers["Idempotency-Key"].ToString();
         if (string.IsNullOrWhiteSpace(key))
@@ -264,6 +263,8 @@ public static class ClinicApiEndpoints
             await db.SaveChangesAsync(ct).WaitAsync(ct);
             await transaction.CommitAsync(ct).WaitAsync(ct);
             ClinicMetrics.BookingsCreated.Add(1);
+            request.HttpContext.Response.Headers["X-Slot-Version"] =
+                (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
 
             return Results.Json(response, JsonOptions, statusCode: 201);
         }
@@ -326,7 +327,7 @@ public static class ClinicApiEndpoints
             : Problem(404, "dead_letter_not_found", "No dead letter with that id.");
 
     private static async Task<IResult> CancelBookingAsync(
-        Guid id, HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
+        Guid id, HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, SlotSearchCache cache, CancellationToken ct)
     {
         var traceParent = request.Headers["traceparent"].ToString();
         if (string.IsNullOrWhiteSpace(traceParent))
@@ -396,6 +397,8 @@ public static class ClinicApiEndpoints
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);
             await transaction.CommitAsync(ct).WaitAsync(ct);
+            request.HttpContext.Response.Headers["X-Slot-Version"] =
+                (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
             return Results.NoContent();
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
@@ -618,5 +621,22 @@ public static class ClinicApiEndpoints
         }
 
         return int.TryParse(value, out page) && page >= 1;
+    }
+
+    private static bool TryParseMinVersion(string value, out long minVersion)
+    {
+        minVersion = 0;
+        return string.IsNullOrWhiteSpace(value) ||
+               (long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out minVersion) &&
+                minVersion >= 0);
+    }
+
+    private static bool IsNotModified(string ifNoneMatch, string etag)
+    {
+        if (string.IsNullOrWhiteSpace(ifNoneMatch))
+            return false;
+        return ifNoneMatch.Split(',')
+            .Select(tag => tag.Trim())
+            .Any(tag => tag == "*" || tag == etag);
     }
 }

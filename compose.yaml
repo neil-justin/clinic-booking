@@ -17,6 +17,16 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.13.0
     command: ["-host", "0.0.0.0"]
@@ -33,8 +43,11 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Clinic: Host=db;Port=5432;Database=clinic;Username=clinic;Password=${CLINIC_DB_PASSWORD:-clinic}
       ConnectionStrings__ClinicReadOnly: Host=db;Port=5432;Database=clinic;Username=clinic_reader;Password=${CLINIC_READER_PASSWORD:-clinic_reader}
+      ConnectionStrings__Redis: redis:6379
       Groq__ApiKey: ${GROQ_API_KEY:-}
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?set AUTH_SIGNING_KEY to at least 32 characters}
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
