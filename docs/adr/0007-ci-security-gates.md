@@ -81,8 +81,8 @@ MD5/SHA-1/weak-crypto checks until a suitable generator exists.
   image or record an exception.
 - ZAP rules must be tuned deliberately; widening `FAIL`, ignoring a high rule, or
   changing the report checker needs the same review as a gitleaks allowlist change.
-- Full API scans run sequentially with a per-scan timeout; they add several minutes
-  to PR checks and may need policy tuning as the API grows.
+- The three role API scans run in parallel with a per-scan timeout; they add a few
+  minutes to PR checks and may need policy tuning as the API grows.
 - Cosign keyless signing depends on GitHub OIDC and the public transparency log;
   a signed digest proves which workflow signed it, not that the image is bug-free.
 - The local pre-commit hook is opt-in per clone (`core.hooksPath`); CI remains the

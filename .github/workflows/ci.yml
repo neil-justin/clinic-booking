@@ -358,7 +358,6 @@ jobs:
           mkdir -p zap-api
           chmod a+w zap-api
           zap_image="ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
-          status=0
           run_scan() {
             name="$1"
             token="$2"
@@ -370,13 +369,18 @@ jobs:
               zap-api-scan.py -t "$TARGET" -f openapi -I -T 5 \
               -J "$name.json" -w "$name.md" -r "$name.html" > "zap-api/$name.out" 2>&1; then
               echo "zap $name scan failed" >&2
-              status=1
+              docker rm -f "zap-$name" >/dev/null 2>&1 || true
+              return 1
             fi
             docker rm -f "zap-$name" >/dev/null 2>&1 || true
           }
-          run_scan anonymous ""
-          run_scan patient "$PATIENT_TOKEN"
-          run_scan staff "$STAFF_TOKEN"
+          run_scan anonymous "" & pid_anonymous=$!
+          run_scan patient "$PATIENT_TOKEN" & pid_patient=$!
+          run_scan staff "$STAFF_TOKEN" & pid_staff=$!
+          status=0
+          wait "$pid_anonymous" || status=1
+          wait "$pid_patient" || status=1
+          wait "$pid_staff" || status=1
           cat zap-api/*.out
           python3 .github/scripts/check-zap-reports.py zap-api/*.json || status=1
           exit "$status"
