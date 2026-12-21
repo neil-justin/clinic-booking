@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 
 const blockedCommands = [
-  { why: "git push", re: /\bgit\s+push(?:\s|$)/i },
   { why: "destructive git reset/clean", re: /\bgit\s+(?:reset\s+--hard|clean\s+-[a-z]*f)/i },
   { why: "recursive delete", re: /(?:^|[;&|]\s*)rm\s+(?:-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|-rf?)\b/i },
   { why: "external download", re: /(?:^|[;&|]\s*)(?:curl|wget)\s+/i },
