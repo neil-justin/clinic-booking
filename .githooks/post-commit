@@ -1,0 +1,14 @@
+#!/bin/sh
+# Incrementally update the Understand-Anything knowledge graph after each commit.
+# Skips when there is no graph, during rebase/merge, or while an update is already running.
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+gitdir=$(git rev-parse --git-dir) || exit 0
+[ -f .ua/knowledge-graph.json ] || exit 0
+[ -d "$gitdir/rebase-merge" ] && exit 0
+[ -d "$gitdir/rebase-apply" ] && exit 0
+[ -f "$gitdir/MERGE_HEAD" ] && exit 0
+command -v opencode >/dev/null 2>&1 || exit 0
+exec 9>.ua/.update.lock
+flock -n 9 || exit 0
+nohup opencode run "Run the understand skill to incrementally update this project's knowledge graph. The .understandignore was already reviewed and confirmed, so do not ask for confirmation. Do not commit or push anything." >.ua/.update.log 2>&1 &

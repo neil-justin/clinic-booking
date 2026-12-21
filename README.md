@@ -98,14 +98,16 @@ dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
 The unit suite needs nothing but the SDK. The integration suite starts its own
 Postgres through Testcontainers and calls the API in process.
 
-Enable the local pre-commit hook once per clone:
+Enable the local hooks once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-The hook runs `dotnet format --verify-no-changes` and gitleaks on staged changes;
-gitleaks uses the local binary or the pinned Docker image when Docker is available.
+The pre-commit hook runs `dotnet format --verify-no-changes` and gitleaks on staged
+changes; gitleaks uses the local binary or the pinned Docker image when Docker is
+available. The post-commit hook updates the Understand-Anything graph in `.ua/`
+with OpenCode when it is installed; it skips otherwise.
 
 ## CI and supply-chain gates
 
