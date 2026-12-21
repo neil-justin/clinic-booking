@@ -11,4 +11,4 @@ gitdir=$(git rev-parse --git-dir) || exit 0
 command -v opencode >/dev/null 2>&1 || exit 0
 exec 9>.ua/.update.lock
 flock -n 9 || exit 0
-nohup opencode run "Run the understand skill to incrementally update this project's knowledge graph. The .understandignore was already reviewed and confirmed, so do not ask for confirmation. Do not commit or push anything." >.ua/.update.log 2>&1 &
+nohup opencode run --model 'opencode-go/deepseek-v4.1-flash#low' "Run the understand skill to incrementally update this project's knowledge graph. The .understandignore was already reviewed and confirmed, so do not ask for confirmation. Do not commit or push anything." >.ua/.update.log 2>&1 &
