@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClinicApi.Data;
 
-public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbContext(options)
+/// <summary>Shared EF model for the writer and the read-only slot-search connection.</summary>
+public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> options)
+    : DbContext(options) where TContext : DbContext
 {
     public DbSet<Patient> Patients => Set<Patient>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
@@ -50,3 +52,6 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options)
+    : ClinicContextBase<ClinicDbContext>(options);

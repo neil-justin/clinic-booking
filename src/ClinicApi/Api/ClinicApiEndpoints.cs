@@ -77,7 +77,7 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> IssueTokenAsync(
-        HttpRequest request, ClinicDbContext db, AuthTokenIssuer issuer, CancellationToken ct)
+        HttpRequest request, ClinicReadDbContext db, AuthTokenIssuer issuer, CancellationToken ct)
     {
         TokenRequest? parsed;
         try
@@ -140,7 +140,7 @@ public static class ClinicApiEndpoints
 
     private static async Task<IResult> GetSlotsAsync(
         HttpRequest request,
-        ClinicDbContext db,
+        ClinicReadDbContext db,
         FeatureFlags flags,
         CancellationToken ct)
     {
@@ -180,7 +180,7 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> GetBookingAsync(
-        Guid id, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
+        Guid id, ClaimsPrincipal user, ClinicReadDbContext db, CancellationToken ct)
     {
         var booking = await db.Bookings.AsNoTracking()
             .SingleOrDefaultAsync(booking => booking.Id == id, ct)
@@ -390,7 +390,7 @@ public static class ClinicApiEndpoints
 
     private static async Task<IResult> AskAssistantAsync(
         HttpRequest request,
-        ClinicDbContext db,
+        ClinicReadDbContext db,
         FeatureFlags flags,
         GroqAssistant assistant,
         AssistantBudget budget,
@@ -449,7 +449,7 @@ public static class ClinicApiEndpoints
     // when the model is down, a message naming an ISO date can still be answered by plain slot search
     private static async Task<IResult> FallbackOrUnavailableAsync(
         string message,
-        ClinicDbContext db,
+        ClinicReadDbContext db,
         FeatureFlags flags,
         CancellationToken ct,
         Func<IResult> unavailable)
@@ -471,7 +471,7 @@ public static class ClinicApiEndpoints
 
     // cosine-nearest clinic policy documents; the local embedder is lexical, so unrelated questions miss the threshold
     private static async Task<string> SearchClinicInfoToolAsync(
-        string arguments, ClinicDbContext db, CancellationToken ct)
+        string arguments, ClinicReadDbContext db, CancellationToken ct)
     {
         string? query = null;
         try
@@ -511,7 +511,7 @@ public static class ClinicApiEndpoints
 
     // the only data the model can reach: the same availability rule as GET /slots, capped at one page
     private static async Task<string> SearchSlotsToolAsync(
-        string arguments, ClinicDbContext db, FeatureFlags flags, CancellationToken ct)
+        string arguments, ClinicReadDbContext db, FeatureFlags flags, CancellationToken ct)
     {
         string? dateText = null;
         string? doctorText = null;

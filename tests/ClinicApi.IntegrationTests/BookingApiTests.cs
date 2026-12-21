@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace ClinicApi.IntegrationTests;
@@ -23,6 +24,7 @@ public sealed class ClinicApiFactory : IDisposable
     public ClinicApiFactory()
     {
         _postgres.StartAsync().GetAwaiter().GetResult();
+        var readerConnectionString = CreateReaderRole();
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -31,6 +33,7 @@ public sealed class ClinicApiFactory : IDisposable
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+                    ["ConnectionStrings:ClinicReadOnly"] = readerConnectionString,
                     ["Outbox:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 }));
@@ -38,6 +41,38 @@ public sealed class ClinicApiFactory : IDisposable
 
         // touching Services starts the host, which applies the migrations the app runs at startup
         _ = _factory.Services;
+        GrantReaderOnExistingTables();
+    }
+
+    // the read-only login exists before the migrations so default privileges cover their tables
+    private string CreateReaderRole()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString());
+        using var connection = new NpgsqlConnection(builder.ConnectionString);
+        connection.Open();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            CREATE ROLE clinic_reader LOGIN PASSWORD 'clinic_reader';
+            GRANT CONNECT ON DATABASE {new NpgsqlCommandBuilder().QuoteIdentifier(builder.Database!)} TO clinic_reader;
+            GRANT USAGE ON SCHEMA public TO clinic_reader;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO clinic_reader;
+            """;
+        command.ExecuteNonQuery();
+
+        builder.Username = "clinic_reader";
+        builder.Password = "clinic_reader";
+        return builder.ConnectionString;
+    }
+
+    private void GrantReaderOnExistingTables()
+    {
+        using var connection = new NpgsqlConnection(_postgres.GetConnectionString());
+        connection.Open();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "GRANT SELECT ON ALL TABLES IN SCHEMA public TO clinic_reader;";
+        command.ExecuteNonQuery();
     }
 
     public HttpClient CreateClient() => _factory.CreateClient();
@@ -92,6 +127,18 @@ public class BookingApiTests : IClassFixture<ClinicApiFactory>
 
         Assert.Equal(1, second.GetProperty("items").GetArrayLength());
         Assert.Equal(seeded.SlotIds[2], second.GetProperty("items")[0].GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task SlotSearchLogin_CannotWrite()
+    {
+        using var scope = _factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
+
+        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+            db.Slots.ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true)));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, exception.SqlState);
     }
 
     [Fact]

@@ -280,6 +280,13 @@ jobs:
       - name: Build the API image
         run: docker build -t clinic-api:zap .
 
+      - name: Create read-only database role
+        run: |
+          docker run --rm --network host -v "$PWD/infra/postgres:/sql:ro" \
+            pgvector/pgvector:pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 \
+            psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 \
+            -v reader_password=clinic_reader -v database_name=clinic -f /sql/reader-role.sql
+
       - name: Start the API image
         run: |
           signing_key=$(openssl rand -hex 32)
@@ -287,6 +294,7 @@ jobs:
             -e ASPNETCORE_URLS=http://127.0.0.1:8080 \
             -e ASPNETCORE_ENVIRONMENT=Production \
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
+            -e ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
             -e Database__MigrateOnStartup=true \
             -e Auth__SigningKey="$signing_key" \
             clinic-api:zap
@@ -329,6 +337,7 @@ jobs:
             -e ASPNETCORE_URLS=http://127.0.0.1:8081 \
             -e ASPNETCORE_ENVIRONMENT=Development \
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
+            -e ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
             -e Database__MigrateOnStartup=false \
             -e Auth__SigningKey="$signing_key" \
             clinic-api:zap
@@ -497,6 +506,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Create read-only database role
+        run: |
+          docker run --rm --network host -v "$PWD/infra/postgres:/sql:ro" \
+            pgvector/pgvector:pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 \
+            psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 \
+            -v reader_password=clinic_reader -v database_name=clinic -f /sql/reader-role.sql
+
       - name: Start the API image
         run: |
           signing_key=$(openssl rand -hex 32)
@@ -504,6 +520,7 @@ jobs:
           docker run -d --name clinic-api --network host \
             -e ASPNETCORE_URLS=http://127.0.0.1:8080 \
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
+            -e ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
             -e Database__MigrateOnStartup=true \
             -e Auth__SigningKey="$signing_key" \
             "ghcr.io/${{ github.repository }}:${{ github.sha }}"

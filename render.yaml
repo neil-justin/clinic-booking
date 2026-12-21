@@ -12,6 +12,8 @@ services:
     envVars:
       - key: ConnectionStrings__Clinic
         sync: false
+      - key: ConnectionStrings__ClinicReadOnly
+        sync: false
       - key: Database__MigrateOnStartup
         value: "true"
       - key: ASPNETCORE_URLS

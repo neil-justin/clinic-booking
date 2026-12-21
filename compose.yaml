@@ -4,7 +4,11 @@ services:
     environment:
       POSTGRES_DB: clinic
       POSTGRES_USER: clinic
-      POSTGRES_PASSWORD: clinic
+      POSTGRES_PASSWORD: ${CLINIC_DB_PASSWORD:-clinic}
+      CLINIC_READER_PASSWORD: ${CLINIC_READER_PASSWORD:-clinic_reader}
+    volumes:
+      - ./infra/postgres/reader-role.sh:/docker-entrypoint-initdb.d/10-reader-role.sh:ro
+      - ./infra/postgres/reader-role.sql:/opt/clinic/reader-role.sql:ro
     ports:
       - "5433:5432"
     healthcheck:
@@ -27,7 +31,8 @@ services:
       - "18080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Clinic: Host=db;Port=5432;Database=clinic;Username=clinic;Password=clinic
+      ConnectionStrings__Clinic: Host=db;Port=5432;Database=clinic;Username=clinic;Password=${CLINIC_DB_PASSWORD:-clinic}
+      ConnectionStrings__ClinicReadOnly: Host=db;Port=5432;Database=clinic;Username=clinic_reader;Password=${CLINIC_READER_PASSWORD:-clinic_reader}
       Groq__ApiKey: ${GROQ_API_KEY:-}
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?set AUTH_SIGNING_KEY to at least 32 characters}
     depends_on:

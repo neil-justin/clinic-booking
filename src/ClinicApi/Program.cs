@@ -66,17 +66,12 @@ builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = Tim
 
 // read through DI so hosts and tests that supply the connection string after Program starts still land
 builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
-{
-    var configuration = services.GetRequiredService<IConfiguration>();
-    var connectionString = new NpgsqlConnectionStringBuilder(ClinicConnectionString.Normalize(
-        configuration.GetConnectionString("Clinic")
-            ?? throw new InvalidOperationException("ConnectionStrings:Clinic is not configured.")))
-    {
-        Timeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
-        CommandTimeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
-    };
-    options.UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.UseVector());
-});
+    ConfigureClinicDatabase(services, options, "Clinic"));
+
+// slot search uses a login that the database itself forbids to write; a missing read-only
+// string falls back to the writer with a warning instead of taking the service down
+builder.Services.AddDbContext<ClinicReadDbContext>((services, options) =>
+    ConfigureClinicDatabase(services, options, "ClinicReadOnly"));
 
 var app = builder.Build();
 _ = app.Services.GetRequiredService<AuthTokenIssuer>();
@@ -152,6 +147,28 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
 app.MapClinicApi();
 
 app.Run();
+
+static void ConfigureClinicDatabase(
+    IServiceProvider services, DbContextOptionsBuilder options, string name)
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var configured = configuration.GetConnectionString(name);
+    if (string.IsNullOrWhiteSpace(configured))
+    {
+        services.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("ClinicApi")
+            .LogWarning("ConnectionStrings:{Name} is not configured; using the writer login.", name);
+        configured = configuration.GetConnectionString("Clinic");
+    }
+
+    var connectionString = new NpgsqlConnectionStringBuilder(ClinicConnectionString.Normalize(
+        configured ?? throw new InvalidOperationException("ConnectionStrings:Clinic is not configured.")))
+    {
+        Timeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
+        CommandTimeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
+    };
+    options.UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.UseVector());
+}
 
 static bool IsTimeout(Exception exception)
 {
