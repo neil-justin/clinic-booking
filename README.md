@@ -177,6 +177,13 @@ than 365 days ago, and processed outbox messages older than 7 days. Each purge r
 interval are configuration values under `Retention`. Waitlist log lines use the patient id, not
 the email. See `docs/runbooks/data-retention.md` and ADR 0009 for the policy and its limits.
 
+## Query performance
+
+Slot search uses two partial indexes on `Slots`, limited to unbooked rows, for date-only and
+per-doctor searches. The old single-column doctor index is replaced by the composite
+`(DoctorId, StartsAtUtc)` index. Plans, `pg_stat_statements`, `pgbench` numbers, and a lock-wait
+check are in `docs/runbooks/query-performance.md`; see ADR 0010 for the trade-offs.
+
 ## API
 
 The generated OpenAPI document is served at `/openapi/v1.json` in development,
