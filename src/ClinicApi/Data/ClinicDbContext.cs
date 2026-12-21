@@ -29,6 +29,14 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
 
         modelBuilder.Entity<Slot>()
             .HasOne<Doctor>().WithMany().HasForeignKey(slot => slot.DoctorId);
+        modelBuilder.Entity<Slot>()
+            .HasIndex(slot => slot.StartsAtUtc)
+            .HasDatabaseName("IX_Slots_Available_StartsAtUtc")
+            .HasFilter("NOT \"IsBooked\"");
+        modelBuilder.Entity<Slot>()
+            .HasIndex(slot => new { slot.DoctorId, slot.StartsAtUtc })
+            .HasDatabaseName("IX_Slots_Available_DoctorId_StartsAtUtc")
+            .HasFilter("NOT \"IsBooked\"");
 
         modelBuilder.Entity<Booking>()
             .HasOne<Slot>().WithMany().HasForeignKey(booking => booking.SlotId)

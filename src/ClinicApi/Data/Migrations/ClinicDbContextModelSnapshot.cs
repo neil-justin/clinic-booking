@@ -325,7 +325,13 @@ namespace ClinicApi.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("StartsAtUtc")
+                        .HasDatabaseName("IX_Slots_Available_StartsAtUtc")
+                        .HasFilter("NOT \"IsBooked\"");
+
+                    b.HasIndex("DoctorId", "StartsAtUtc")
+                        .HasDatabaseName("IX_Slots_Available_DoctorId_StartsAtUtc")
+                        .HasFilter("NOT \"IsBooked\"");
 
                     b.ToTable("Slots");
                 });
