@@ -12,6 +12,9 @@ public static class ClinicMetrics
     public static readonly Counter<long> BookingsCreated =
         Meter.CreateCounter<long>("clinic.bookings.created", description: "Bookings created successfully.");
 
+    public static readonly Counter<long> SlotSearchDbLoads =
+        Meter.CreateCounter<long>("clinic.slotsearch.db_loads", description: "Slot search loads that reached the database.");
+
     public static readonly ObservableGauge<double> OutboxLag =
         Meter.CreateObservableGauge(
             "clinic.outbox.lag",

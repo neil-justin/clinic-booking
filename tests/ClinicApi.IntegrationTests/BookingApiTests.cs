@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using Testcontainers.Redis;
 
 namespace ClinicApi.IntegrationTests;
 
@@ -19,11 +20,13 @@ public sealed class ClinicApiFactory : IDisposable
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg19")
         .Build();
+    private readonly RedisContainer _redis = new RedisBuilder("redis:7.4-alpine").Build();
     private readonly WebApplicationFactory<Program> _factory;
 
     public ClinicApiFactory()
     {
         _postgres.StartAsync().GetAwaiter().GetResult();
+        _redis.StartAsync().GetAwaiter().GetResult();
         var readerConnectionString = CreateReaderRole();
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -34,6 +37,7 @@ public sealed class ClinicApiFactory : IDisposable
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["ConnectionStrings:ClinicReadOnly"] = readerConnectionString,
+                    ["ConnectionStrings:Redis"] = _redis.GetConnectionString(),
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
@@ -97,6 +101,7 @@ public sealed class ClinicApiFactory : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
+        _redis.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _postgres.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }

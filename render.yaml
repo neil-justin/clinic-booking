@@ -14,6 +14,8 @@ services:
         sync: false
       - key: ConnectionStrings__ClinicReadOnly
         sync: false
+      - key: ConnectionStrings__Redis
+        sync: false
       - key: Database__MigrateOnStartup
         value: "true"
       - key: ASPNETCORE_URLS
