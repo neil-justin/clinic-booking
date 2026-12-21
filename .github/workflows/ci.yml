@@ -356,6 +356,7 @@ jobs:
           STAFF_TOKEN: ${{ env.SCAN_STAFF_TOKEN }}
         run: |
           mkdir -p zap-api
+          chmod a+w zap-api
           zap_image="ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
           status=0
           run_scan() {
