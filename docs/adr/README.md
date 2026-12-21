@@ -15,6 +15,7 @@ record before changing a choice it covers.
 8. [Agent guardrails and limits](0008-agent-guardrails.md) (superseded by 10)
 9. [Append-only audit log and retention purge](0009-audit-trail-and-retention.md)
 10. [Partial indexes for slot search](0010-slot-search-indexes.md)
+11. [Versioned Redis cache for slot search](0011-slot-search-cache.md)
 10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record

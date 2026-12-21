@@ -120,4 +120,4 @@ same row; keep writes short and use `lock_timeout` or `statement_timeout` on job
   path with concurrent index builds later.
 - Statistics are sampled. After a bulk load run `ANALYZE`; after major data changes watch
   `pg_stat_statements` again.
-- This is still one Postgres instance. Cache and edge work are `m11l2`; partitioning is `m11l4`.
+- This is still one Postgres instance. Cache behaviour is in `slot-cache.md`; partitioning is `m11l4`.

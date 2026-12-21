@@ -85,7 +85,7 @@ docker compose up --build
 curl localhost:18080/health    # {"status":"ok"}
 ```
 
-Compose starts Postgres and the API on port 18080; migrations run at startup. In
+Compose starts Postgres, Redis, and the API on port 18080; migrations run at startup. In
 development the API serves docs at `/scalar/v1` from `/openapi/v1.json`.
 
 ## Test
@@ -183,6 +183,18 @@ Slot search uses two partial indexes on `Slots`, limited to unbooked rows, for d
 per-doctor searches. The old single-column doctor index is replaced by the composite
 `(DoctorId, StartsAtUtc)` index. Plans, `pg_stat_statements`, `pgbench` numbers, and a lock-wait
 check are in `docs/runbooks/query-performance.md`; see ADR 0010 for the trade-offs.
+
+## Slot search cache
+
+`GET /v1/slots` responses are cached in Redis per date, doctor, page, and page size. The cache
+serves fresh entries, serves stale entries while one background task refreshes them, returns a
+strong `ETag` (and `304` on `If-None-Match`), and includes `X-Slot-Version` and `Cache-Control`.
+Clients can send `minVersion` to refuse a response older than a write they made. Bookings,
+cancellations, and slot creation increment the global slot version, so older cached entries are
+ignored; the version is also returned as `X-Slot-Version` on those writes. Cold misses for the
+same key share one in-process database load. Redis is configured with `ConnectionStrings:Redis`;
+without it the endpoint bypasses the cache and reads Postgres directly. See
+`docs/runbooks/slot-cache.md` and ADR 0011.
 
 ## API
 
