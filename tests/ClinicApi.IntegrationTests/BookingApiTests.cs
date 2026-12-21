@@ -80,8 +80,6 @@ public sealed class ClinicApiFactory : IDisposable
         command.ExecuteNonQuery();
     }
 
-    public string RedisConnectionString => _redis.GetConnectionString();
-
     public HttpClient CreateClient() => _factory.CreateClient();
 
     public HttpClient CreatePatientClient(Guid patientId) => _factory.CreateClient().AsPatient(patientId);

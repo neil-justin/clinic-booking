@@ -44,7 +44,6 @@ public sealed class SlotSearchCache
     private readonly ConcurrentDictionary<string, Lazy<Task<SlotSearchEntry>>> _inflight = new();
     private readonly int _freshSeconds;
     private readonly int _staleSeconds;
-    private readonly string _keyPrefix;
 
     public SlotSearchCache(
         IConnectionMultiplexer? redis,
@@ -60,7 +59,6 @@ public sealed class SlotSearchCache
         _logger = logger;
         _freshSeconds = Math.Max(0, configuration.GetValue("Cache:FreshSeconds", 5));
         _staleSeconds = Math.Max(_freshSeconds + 1, configuration.GetValue("Cache:StaleSeconds", 60));
-        _keyPrefix = configuration["Cache:KeyPrefix"]?.Trim().TrimEnd(':') ?? "";
     }
 
     public string CacheControl =>
@@ -108,7 +106,7 @@ public sealed class SlotSearchCache
 
         try
         {
-            return (long)await _redis.GetDatabase().StringIncrementAsync(PrefixKey(VersionKey));
+            return (long)await _redis.GetDatabase().StringIncrementAsync(VersionKey);
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
@@ -224,7 +222,7 @@ public sealed class SlotSearchCache
     {
         try
         {
-            return (long)await _redis!.GetDatabase().StringIncrementAsync(PrefixKey(VersionKey), 0);
+            return (long)await _redis!.GetDatabase().StringIncrementAsync(VersionKey, 0);
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
@@ -264,13 +262,9 @@ public sealed class SlotSearchCache
         }
     }
 
-    private string Key(SlotSearchQuery query) =>
-        PrefixKey(
-            $"clinic:slots:search:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
-            $"{query.DoctorId?.ToString("N") ?? "all"}:" +
-            $"{query.Page.ToString(CultureInfo.InvariantCulture)}:" +
-            $"{query.PageSize.ToString(CultureInfo.InvariantCulture)}");
-
-    private string PrefixKey(string key) =>
-        _keyPrefix.Length == 0 ? key : $"{_keyPrefix}:{key}";
+    private static string Key(SlotSearchQuery query) =>
+        $"clinic:slots:search:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
+        $"{query.DoctorId?.ToString("N") ?? "all"}:" +
+        $"{query.Page.ToString(CultureInfo.InvariantCulture)}:" +
+        $"{query.PageSize.ToString(CultureInfo.InvariantCulture)}";
 }
