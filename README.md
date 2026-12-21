@@ -164,6 +164,20 @@ rotate credentials with `docs/runbooks/secret-rotation.md`, which also records t
 cadence, overlap limits, and when a secrets manager earns its place. `.env.example` lists
 the local Compose variables.
 
+## Audit trail and data retention
+
+Patient-data writes (`booking.created`, `booking.cancelled`, `waitlist.joined`) and booking views
+(`booking.viewed`) add a row to `AuditLogs` in the same transaction as the change. Audit rows hold
+actor, action, resource and patient identifiers plus a correlation id; they never hold names,
+emails, or clinical text. A Postgres trigger rejects updates and deletes, so the table is
+append-only.
+
+A background worker purges waitlist entries older than 30 days, bookings whose slot started more
+than 365 days ago, and processed outbox messages older than 7 days. Each purge run commits one
+`retention.purged` audit row with its counts and cutoffs in the same transaction. Windows and the
+interval are configuration values under `Retention`. Waitlist log lines use the patient id, not
+the email. See `docs/runbooks/data-retention.md` and ADR 0009 for the policy and its limits.
+
 ## API
 
 The generated OpenAPI document is served at `/openapi/v1.json` in development,
