@@ -53,6 +53,7 @@ resource "github_branch_protection" "main" {
       "dependencies",
       "supply-chain",
       "coverage",
+      "zap",
     ]
   }
 }
