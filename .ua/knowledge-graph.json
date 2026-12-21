@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "analysis": {
     "version": 1,
-    "runId": "ef7413ed-ff93-45c6-9921-99fb3528af09",
+    "runId": "f34dae59-e31a-452c-8400-2c2c5e66528b",
     "status": "complete",
     "expectedFiles": [
       ".dockerignore",
@@ -345,21 +345,23 @@
   "project": {
     "name": "Clinic Booking Platform",
     "languages": [
+      "config",
       "csharp",
-      "css",
+      "csproj",
       "csv",
       "dockerfile",
       "hcl",
-      "html",
       "javascript",
       "json",
       "jsonc",
       "markdown",
       "python",
       "shell",
+      "sln",
       "sql",
       "terraform",
       "toml",
+      "unknown",
       "yaml"
     ],
     "frameworks": [
@@ -376,8 +378,8 @@
       "GitHub Actions"
     ],
     "description": "Clinic appointment booking and waitlist platform: a .NET 10 API backed by PostgreSQL and Redis, with JWT-separated staff and patient roles, plus AWS infrastructure and deployment tooling. Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
-    "analyzedAt": "2026-12-21T03:43:43.282Z",
-    "gitCommitHash": "0b28f64827e79978a50e6566420643f3a7ee73ef"
+    "analyzedAt": "2026-12-21T04:20:19.860Z",
+    "gitCommitHash": "801642e262389bccd83bf950a9264dd81f14df86"
   },
   "nodes": [
     {
@@ -4037,20 +4039,6 @@
         "review"
       ],
       "complexity": "simple"
-    },
-    {
-      "id": "config:.opencode/opencode.jsonc",
-      "type": "config",
-      "name": "opencode.jsonc",
-      "filePath": ".opencode/opencode.jsonc",
-      "summary": "Project guardrails as OpenCode permissions: deny reads and edits of secrets, ask before touching protected paths and shell commands, allow the dotnet and git inspection commands, and restrict subagents and MCP servers.",
-      "tags": [
-        "configuration",
-        "security",
-        "guardrail",
-        "permissions"
-      ],
-      "complexity": "moderate"
     },
     {
       "id": "file:.opencode/plugins/index.js",
@@ -7760,6 +7748,20 @@
       ],
       "complexity": "simple",
       "deterministic": true
+    },
+    {
+      "id": "config:.opencode/opencode.jsonc",
+      "type": "config",
+      "name": "opencode.jsonc",
+      "filePath": ".opencode/opencode.jsonc",
+      "summary": "Project guardrails as OpenCode permissions: denies reads and edits of secrets and credential files, asks before shell commands and edits to protected CI, infra, and project-manifest paths, allows dotnet and git inspection commands, and restricts subagents to behavior-tester and reviewer while denying unapproved MCP tool families; newly added allow rules let the Understand-Anything graph updater run its bundled node and python helpers.",
+      "tags": [
+        "configuration",
+        "security",
+        "guardrail",
+        "permissions"
+      ],
+      "complexity": "complex"
     }
   ],
   "edges": [
@@ -8625,20 +8627,6 @@
       "weight": 0.5
     },
     {
-      "source": "document:docs/adr/0008-agent-guardrails.md",
-      "target": "config:.opencode/opencode.jsonc",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:docs/ai-guardrails.md",
-      "target": "config:.opencode/opencode.jsonc",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "document:docs/checklists/README.md",
       "target": "document:docs/checklists/pre-release.md",
       "type": "related",
@@ -8761,13 +8749,6 @@
       "source": "resource:terraform/github.tf",
       "target": "resource:terraform/versions.tf",
       "type": "depends_on",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:.opencode/opencode.jsonc",
-      "target": "file:.opencode/plugins/index.js",
-      "type": "configures",
       "direction": "forward",
       "weight": 0.6
     },
@@ -8917,2806 +8898,6 @@
       "type": "contains",
       "direction": "forward",
       "weight": 1
-    },
-    {
-      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
-      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Api/Contracts.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/Booking.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "target": "file:src/ClinicApi/Platform/Resilience.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/Booking.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/Service.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Domain/SlotSearch.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Platform/Observability.cs",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Platform/Observability.cs",
-      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:src/ClinicApi/Program.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Booking.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:src/ClinicApi/Program.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
-      "target": "file:src/ClinicApi/Program.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
-      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
-      "target": "file:src/ClinicApi/Program.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantTests.cs",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantTests.cs",
-      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
-      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "target": "file:src/ClinicApi/Platform/Resilience.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
-      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Api/Contracts.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/Booking.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/Service.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/Observability.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/OpenApiContract.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Platform/Resilience.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
-      "target": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
-      "target": "file:src/ClinicApi/Api/Contracts.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
-      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/Booking.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/Doctor.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/Patient.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/Service.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/Slot.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/Observability.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/OpenApiContract.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "target": "file:src/ClinicApi/Platform/Resilience.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
-      "target": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:tests/ClinicApi.Tests/ClinicApi.Tests.csproj",
-      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/AssistantTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "target": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-project:tests/ClinicApi.Tests/ClinicApi.Tests.csproj",
-      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/AssistantTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
-      "target": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Program.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Security/ClinicAuth.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AssistantTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
-      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
-      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
     },
     {
       "source": "file:src/ClinicApi/Domain/Slot.cs",
@@ -14881,6 +12062,2274 @@
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
+    },
+    {
+      "source": "config:.opencode/opencode.jsonc",
+      "target": "file:.opencode/plugins/index.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Api/Contracts.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/Booking.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/Service.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/Observability.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/OpenApiContract.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Platform/Resilience.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
+      "target": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Api",
+      "target": "file:src/ClinicApi/Api/Contracts.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
+      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Assistant",
+      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data",
+      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Data.Migrations",
+      "target": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/Booking.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/Service.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Domain",
+      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/Observability.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/OpenApiContract.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Platform",
+      "target": "file:src/ClinicApi/Platform/Resilience.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Security",
+      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:src/ClinicApi/ClinicApi.csproj",
+      "target": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:src/ClinicApi/ClinicApi.csproj:ClinicApi.Waitlist",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj",
+      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj",
+      "target": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj:ClinicApi.IntegrationTests",
+      "target": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:tests/ClinicApi.Tests/ClinicApi.Tests.csproj",
+      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/AssistantTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/AuthTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi",
+      "target": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-project:tests/ClinicApi.Tests/ClinicApi.Tests.csproj",
+      "target": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/AssistantTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/AuthTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "module:csharp-namespace:tests/ClinicApi.Tests/ClinicApi.Tests.csproj:ClinicApi.Tests",
+      "target": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/adr/0008-agent-guardrails.md",
+      "target": "config:.opencode/opencode.jsonc",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ai-guardrails.md",
+      "target": "config:.opencode/opencode.jsonc",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:benchmarks/ClinicApi.Benchmarks/Program.cs",
+      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Api/Contracts.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/Booking.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Api/ClinicApiEndpoints.cs",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "target": "file:src/ClinicApi/Platform/Resilience.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/Booking.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/IdempotencyRecord.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/Service.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "target": "file:src/ClinicApi/Domain/WaitlistEntry.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicDocument.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261210065416_InitialClinicSchema.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261210080217_AddIdempotencyRecords.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261215011152_ExpandDoctorFullName.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261217075756_AddClinicDocuments.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261218075621_AddOutboxMessages.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261218090539_AddOutboxDispatcherLease.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261218201046_AddOutboxDeadLetters.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/20261218231043_AddClinicUsers.Designer.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Domain/SlotSearch.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Platform/Observability.cs",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Platform/Observability.cs",
+      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Data/ClinicKnowledgeSeeder.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Program.cs",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ClinicApi/Waitlist/WaitlistOutboxWorker.cs",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:src/ClinicApi/Program.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Booking.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicReadDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:src/ClinicApi/Program.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:src/ClinicApi/Platform/CorrelationIdMiddleware.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
+      "target": "file:src/ClinicApi/Program.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
+      "target": "file:src/ClinicApi/Security/SecurityHeaders.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
+      "target": "file:src/ClinicApi/Program.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/TestAuth.cs",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicDbContext.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Doctor.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/OutboxMessage.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Patient.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Waitlist/NotificationSender.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:src/ClinicApi/Waitlist/WaitlistOutbox.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.IntegrationTests/WaitlistApiTests.cs",
+      "target": "file:tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AssistantBudgetTests.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuard.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AssistantGuardrailTests.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AssistantTests.cs",
+      "target": "file:src/ClinicApi/Assistant/AssistantGuardrails.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AssistantTests.cs",
+      "target": "file:src/ClinicApi/Assistant/GroqAssistant.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicUser.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/AuthTests.cs",
+      "target": "file:src/ClinicApi/Security/ClinicAuth.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/ClinicConnectionStringTests.cs",
+      "target": "file:src/ClinicApi/Data/ClinicConnectionString.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/ClinicIdTests.cs",
+      "target": "file:src/ClinicApi/Domain/ClinicId.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/ClinicMetricsTests.cs",
+      "target": "file:src/ClinicApi/Platform/ClinicMetrics.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/FeatureFlagsTests.cs",
+      "target": "file:src/ClinicApi/Platform/FeatureFlags.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/ResilienceTests.cs",
+      "target": "file:src/ClinicApi/Platform/Resilience.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
+      "target": "file:src/ClinicApi/Domain/Slot.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/SlotSearchTests.cs",
+      "target": "file:src/ClinicApi/Domain/SlotSearch.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/ClinicApi.Tests/TextEmbedderTests.cs",
+      "target": "file:src/ClinicApi/Assistant/TextEmbedder.cs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
     }
   ],
   "layers": [
@@ -15032,7 +14481,13 @@
         "service:Dockerfile",
         "service:compose.yaml",
         "service:observability/selfhosted/compose.yaml",
-        "table:infra/postgres/reader-role.sql"
+        "table:infra/postgres/reader-role.sql",
+        "service:Dockerfile:build",
+        "service:Dockerfile:aspnet",
+        "resource:terraform/github.tf:github_repository.clinic",
+        "resource:terraform/github.tf:github_branch_protection.main",
+        "resource:terraform/github.tf:github_repository_environment.environment",
+        "resource:terraform/render.tf:render_web_service.api"
       ]
     },
     {

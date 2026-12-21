@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "analysisPolicy": "raw-bytes-v3",
-  "gitCommitHash": "0b28f64827e79978a50e6566420643f3a7ee73ef",
-  "generatedAt": "2026-12-21T03:43:40.520Z",
+  "gitCommitHash": "801642e262389bccd83bf950a9264dd81f14df86",
+  "generatedAt": "2026-12-21T04:20:19.983Z",
   "files": {
     ".dockerignore": {
       "filePath": ".dockerignore",
@@ -295,12 +295,12 @@
     },
     ".opencode/opencode.jsonc": {
       "filePath": ".opencode/opencode.jsonc",
-      "contentHash": "5cafeddfa3fbdc5dfa685124a43c0a03248f9e351219cfdf47932e006532ba09",
+      "contentHash": "9c6565f22e7ba9dc33c6d807499dc6f0d96f109c83db9a650cc7873dc8036886",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 105,
+      "totalLines": 502,
       "hasStructuralAnalysis": false
     },
     ".opencode/plugins/index.js": {
