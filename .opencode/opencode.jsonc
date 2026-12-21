@@ -289,7 +289,7 @@
     {
       "action": "shell",
       "resource": "git push*",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "shell",
