@@ -11,6 +11,7 @@ client and the operational tooling are still being added.
 - Search open slots by date. Results come from the database, then a Redis cache
   and the CDN edge.
 - Create a booking. The request is idempotent, so a retry cannot double-book.
+- Reschedule a booking with an `If-Match` ETag; stale updates get `412`.
 - Offer cancelled slots to a waitlist from a background dispatcher, once per
   patient.
 - Keep staff and patient roles apart. A patient sees only their own bookings.
@@ -195,6 +196,16 @@ ignored; the version is also returned as `X-Slot-Version` on those writes. Cold 
 same key share one in-process database load. Redis is configured with `ConnectionStrings:Redis`;
 without it the endpoint bypasses the cache and reads Postgres directly. The live path uses one
 free Layerbase Redis database per environment. See `docs/runbooks/slot-cache.md` and ADR 0011.
+
+## Booking concurrency
+
+Slot claiming uses a conditional update inside a transaction plus the unique index on
+`Bookings.SlotId`; concurrent bookings for one slot yield one `201` and one `409`. Booking
+creation and reschedule run at serializable isolation and retry Postgres `40001`/`40P01` up to
+three times. Bookings carry a row `Version`; `GET` and writes return it as a strong `ETag`, and
+`PATCH /v1/bookings/{id}` requires `If-Match`. A stale ETag gets `412 version_mismatch`, a
+missing one `428 precondition_required`, and a taken target slot `409 slot_unavailable`. See
+`docs/runbooks/booking-concurrency.md` and ADR 0012.
 
 ## API
 
