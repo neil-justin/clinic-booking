@@ -86,6 +86,12 @@ namespace ClinicApi.Data.Migrations
                     b.Property<Guid>("SlotId")
                         .HasColumnType("uuid");
 
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
                     b.HasKey("Id");
 
                     b.HasIndex("PatientId");

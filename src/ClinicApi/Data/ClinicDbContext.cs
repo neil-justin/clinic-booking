@@ -44,6 +44,8 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
         modelBuilder.Entity<Booking>()
             .HasOne<Patient>().WithMany().HasForeignKey(booking => booking.PatientId);
         modelBuilder.Entity<Booking>().HasIndex(booking => booking.SlotId).IsUnique();
+        modelBuilder.Entity<Booking>()
+            .Property(booking => booking.Version).HasDefaultValue(1L).IsConcurrencyToken();
 
         modelBuilder.Entity<WaitlistEntry>()
             .HasOne<Patient>().WithMany().HasForeignKey(entry => entry.PatientId);
