@@ -49,6 +49,19 @@ public static class OpenApiContract
                     });
                 }
 
+                if (string.Equals(context.Description.HttpMethod, "PATCH", StringComparison.OrdinalIgnoreCase) &&
+                    relativePath.Contains("v1/bookings/{id", StringComparison.OrdinalIgnoreCase))
+                {
+                    operation.Parameters ??= new List<IOpenApiParameter>();
+                    operation.Parameters.Add(new OpenApiParameter
+                    {
+                        Name = "If-Match",
+                        In = ParameterLocation.Header,
+                        Required = true,
+                        Schema = new OpenApiSchema { Type = JsonSchemaType.String },
+                    });
+                }
+
                 return Task.CompletedTask;
             });
         });

@@ -1,3 +1,4 @@
+using System.Data;
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Claims;
@@ -48,6 +49,15 @@ public static class ClinicApiEndpoints
         v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
             .Produces<BookingResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
+        v1.MapPatch("/bookings/{id:guid}", RescheduleBookingAsync)
+            .Accepts<BookingRescheduleRequest>("application/json")
+            .Produces<BookingResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed)
+            .ProducesProblem(StatusCodes.Status428PreconditionRequired)
             .RequireAuthorization();
         v1.MapDelete("/bookings/{id:guid}", CancelBookingAsync)
             .Produces(StatusCodes.Status204NoContent)
@@ -193,9 +203,100 @@ public static class ClinicApiEndpoints
             return Problem(404, "booking_not_found", "No booking with that id.");
         AuditTrail.Add(writeDb, request, user, "booking.viewed", "Booking", booking.Id, booking.PatientId);
         await writeDb.SaveChangesAsync(ct).WaitAsync(ct);
+        request.HttpContext.Response.Headers.ETag = FormatETag(booking.Version);
         return Results.Json(
             new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc),
             JsonOptions);
+    }
+
+    private static async Task<IResult> RescheduleBookingAsync(
+        Guid id,
+        HttpRequest request,
+        ClaimsPrincipal user,
+        ClinicDbContext db,
+        SlotSearchCache cache,
+        CancellationToken ct)
+    {
+        BookingRescheduleRequest? parsed;
+        try
+        {
+            parsed = await JsonSerializer.DeserializeAsync<BookingRescheduleRequest>(request.Body, JsonOptions, ct);
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+        }
+
+        if (parsed is null || parsed.SlotId == Guid.Empty)
+            return Problem(400, "invalid_body", "Body must contain slotId.");
+        var newSlotId = parsed.SlotId;
+        var ifMatch = request.Headers.IfMatch.ToString();
+        if (string.IsNullOrWhiteSpace(ifMatch))
+            return Problem(428, "precondition_required", "Send If-Match with the booking ETag.");
+        if (!TryParseIfMatch(ifMatch, out var expectedVersion))
+            return Problem(400, "invalid_if_match", "If-Match must be the booking ETag.");
+
+        var booking = await db.Bookings.AsNoTracking()
+            .SingleOrDefaultAsync(booking => booking.Id == id, ct)
+            .WaitAsync(ct);
+        if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
+            return Problem(404, "booking_not_found", "No booking with that id.");
+        if (booking.SlotId == newSlotId)
+            return Problem(400, "same_slot", "The booking is already on that slot.");
+        if (!await db.Slots.AnyAsync(slot => slot.Id == newSlotId, ct).WaitAsync(ct))
+            return Problem(404, "slot_not_found", "No slot with that id.");
+
+        return await TransactionRetry.RunAsync(async () =>
+        {
+            await using var transaction = await db.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, ct).WaitAsync(ct);
+            try
+            {
+                var claimed = await db.Slots
+                    .Where(slot => slot.Id == newSlotId && !slot.IsBooked)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
+                    .WaitAsync(ct);
+                if (claimed == 0)
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(409, "slot_unavailable", "That slot is already booked.");
+                }
+
+                var updated = await db.Bookings
+                    .Where(existing => existing.Id == id && existing.Version == expectedVersion)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(existing => existing.SlotId, newSlotId)
+                        .SetProperty(existing => existing.Version, existing => existing.Version + 1), ct)
+                    .WaitAsync(ct);
+                if (updated == 0)
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(412, "version_mismatch", "The booking changed. Fetch it and retry.");
+                }
+
+                await db.Slots
+                    .Where(slot => slot.Id == booking.SlotId)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, false), ct)
+                    .WaitAsync(ct);
+                AuditTrail.Add(
+                    db, request, user, "booking.rescheduled", "Booking", id, booking.PatientId,
+                    new { oldSlotId = booking.SlotId, newSlotId });
+                await db.SaveChangesAsync(ct).WaitAsync(ct);
+                await transaction.CommitAsync(ct).WaitAsync(ct);
+
+                request.HttpContext.Response.Headers.ETag = FormatETag(expectedVersion + 1);
+                request.HttpContext.Response.Headers["X-Slot-Version"] =
+                    (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
+                return Results.Json(
+                    new BookingResponse(id, newSlotId, booking.PatientId, booking.CreatedAtUtc),
+                    JsonOptions);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
+            {
+                await transaction.RollbackAsync(ct).WaitAsync(ct);
+                return Problem(409, "slot_unavailable", "That slot is already booked.");
+            }
+        }, () => db.ChangeTracker.Clear(), ct);
     }
 
     private static async Task<IResult> CreateBookingAsync(
@@ -236,54 +337,59 @@ public static class ClinicApiEndpoints
         if (!patientExists)
             return Problem(404, "patient_not_found", "No patient with that id.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct).WaitAsync(ct);
-        try
+        return await TransactionRetry.RunAsync(async () =>
         {
-            var claimed = await db.Slots
-                .Where(slot => slot.Id == body.SlotId && !slot.IsBooked)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
-                .WaitAsync(ct);
-            if (claimed == 0)
+            await using var transaction = await db.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, ct).WaitAsync(ct);
+            try
+            {
+                var claimed = await db.Slots
+                    .Where(slot => slot.Id == body.SlotId && !slot.IsBooked)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
+                    .WaitAsync(ct);
+                if (claimed == 0)
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(409, "slot_unavailable", "That slot is already booked.");
+                }
+
+                var booking = new Booking(ClinicId.New(), body.SlotId, body.PatientId, DateTime.UtcNow);
+                db.Bookings.Add(booking);
+
+                var response = new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc);
+                var json = JsonSerializer.Serialize(response, JsonOptions);
+                db.IdempotencyRecords.Add(
+                    new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, DateTime.UtcNow));
+                AuditTrail.Add(
+                    db, request, user, "booking.created", "Booking", booking.Id, booking.PatientId,
+                    new { booking.SlotId });
+
+                await db.SaveChangesAsync(ct).WaitAsync(ct);
+                await transaction.CommitAsync(ct).WaitAsync(ct);
+                ClinicMetrics.BookingsCreated.Add(1);
+                request.HttpContext.Response.Headers.ETag = FormatETag(booking.Version);
+                request.HttpContext.Response.Headers["X-Slot-Version"] =
+                    (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
+
+                return Results.Json(response, JsonOptions, statusCode: 201);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
             {
                 await transaction.RollbackAsync(ct).WaitAsync(ct);
+
+                if (violation.ConstraintName == "IX_IdempotencyRecords_Key")
+                {
+                    var seen = await db.IdempotencyRecords.AsNoTracking()
+                        .SingleOrDefaultAsync(record => record.Key == key, ct)
+                        .WaitAsync(ct);
+                    return seen is not null
+                        ? Replay(seen, hash)
+                        : Problem(409, "idempotency_conflict", "Retry the request.");
+                }
+
                 return Problem(409, "slot_unavailable", "That slot is already booked.");
             }
-
-            var booking = new Booking(ClinicId.New(), body.SlotId, body.PatientId, DateTime.UtcNow);
-            db.Bookings.Add(booking);
-
-            var response = new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc);
-            var json = JsonSerializer.Serialize(response, JsonOptions);
-            db.IdempotencyRecords.Add(
-                new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, DateTime.UtcNow));
-            AuditTrail.Add(
-                db, request, user, "booking.created", "Booking", booking.Id, booking.PatientId,
-                new { booking.SlotId });
-
-            await db.SaveChangesAsync(ct).WaitAsync(ct);
-            await transaction.CommitAsync(ct).WaitAsync(ct);
-            ClinicMetrics.BookingsCreated.Add(1);
-            request.HttpContext.Response.Headers["X-Slot-Version"] =
-                (await cache.InvalidateAsync()).ToString(CultureInfo.InvariantCulture);
-
-            return Results.Json(response, JsonOptions, statusCode: 201);
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" } violation)
-        {
-            await transaction.RollbackAsync(ct).WaitAsync(ct);
-
-            if (violation.ConstraintName == "IX_IdempotencyRecords_Key")
-            {
-                var seen = await db.IdempotencyRecords.AsNoTracking()
-                    .SingleOrDefaultAsync(record => record.Key == key, ct)
-                    .WaitAsync(ct);
-                return seen is not null
-                    ? Replay(seen, hash)
-                    : Problem(409, "idempotency_conflict", "Retry the request.");
-            }
-
-            return Problem(409, "slot_unavailable", "That slot is already booked.");
-        }
+        }, () => db.ChangeTracker.Clear(), ct);
     }
 
     private static async Task<IResult> JoinWaitlistAsync(
@@ -638,5 +744,18 @@ public static class ClinicApiEndpoints
         return ifNoneMatch.Split(',')
             .Select(tag => tag.Trim())
             .Any(tag => tag == "*" || tag == etag);
+    }
+
+    private static string FormatETag(long version) => $"\"{version.ToString(CultureInfo.InvariantCulture)}\"";
+
+    private static bool TryParseIfMatch(string value, out long version)
+    {
+        version = 0;
+        var tag = value.Split(',')[0].Trim();
+        if (tag.StartsWith("W/", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (tag.StartsWith('"') && tag.EndsWith('"'))
+            tag = tag[1..^1];
+        return long.TryParse(tag, NumberStyles.None, CultureInfo.InvariantCulture, out version) && version > 0;
     }
 }

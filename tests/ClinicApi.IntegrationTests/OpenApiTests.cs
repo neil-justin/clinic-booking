@@ -22,7 +22,12 @@ public class OpenApiTests : IClassFixture<ClinicApiFactory>
         var paths = document.GetProperty("paths");
         Assert.True(paths.TryGetProperty("/v1/slots", out _));
         Assert.True(paths.TryGetProperty("/v1/bookings", out var bookings));
-        Assert.True(paths.TryGetProperty("/v1/bookings/{id}", out _));
+        Assert.True(paths.TryGetProperty("/v1/bookings/{id}", out var bookingById));
+        var bookingPatch = bookingById.GetProperty("patch");
+        Assert.True(bookingPatch.GetProperty("responses").TryGetProperty("412", out _));
+        Assert.Contains(
+            bookingPatch.GetProperty("parameters").EnumerateArray(),
+            parameter => parameter.GetProperty("name").GetString() == "If-Match");
 
         var bookingPost = bookings.GetProperty("post");
         var responses = bookingPost.GetProperty("responses");
