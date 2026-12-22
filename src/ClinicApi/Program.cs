@@ -30,6 +30,8 @@ builder.Services.AddScoped<WaitlistOutbox>();
 builder.Services.AddHostedService<WaitlistOutboxWorker>();
 builder.Services.AddScoped<RetentionPurge>();
 builder.Services.AddHostedService<RetentionPurgeWorker>();
+builder.Services.AddScoped<BookingArchive>();
+builder.Services.AddHostedService<BookingArchiveWorker>();
 builder.Services.AddSingleton<SlotSearchCache>(services =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
@@ -159,7 +161,10 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     {
         await database.ExecuteSqlRawAsync("SELECT pg_advisory_lock(hashtext('clinic_schema'))");
         await database.MigrateAsync();
-        await ClinicKnowledgeSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ClinicDbContext>());
+        var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+        await ClinicKnowledgeSeeder.SeedAsync(db);
+        await BookingPartitions.EnsureRangeAsync(
+            db, DateTime.UtcNow, BookingPartitions.DefaultMonthsAhead);
     }
     finally
     {

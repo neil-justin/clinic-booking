@@ -8,6 +8,19 @@ public sealed record BookingResponse(Guid Id, Guid SlotId, Guid PatientId, DateT
 
 public sealed record BookingRescheduleRequest(Guid SlotId);
 
+public sealed record BookingArchiveJobResponse(
+    Guid Id,
+    DateTime MonthStartUtc,
+    string Status,
+    long TotalRows,
+    long MovedRows,
+    DateTime RequestedAtUtc,
+    DateTime? StartedAtUtc,
+    DateTime? CompletedAtUtc,
+    string? Error);
+
+public sealed record BookingArchiveStartResponse(IReadOnlyList<BookingArchiveJobResponse> Jobs);
+
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int PageSize, int Total);
 
 public sealed record WaitlistRequest(Guid PatientId, Guid DoctorId);

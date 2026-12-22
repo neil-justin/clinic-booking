@@ -63,6 +63,13 @@ public static class ClinicApiEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();
+        v1.MapPost("/bookings/archive", StartBookingArchiveAsync)
+            .Produces<BookingArchiveStartResponse>(StatusCodes.Status202Accepted)
+            .RequireAuthorization(ClinicAuth.StaffPolicy);
+        v1.MapGet("/bookings/archive/jobs/{id:guid}", GetBookingArchiveJobAsync)
+            .Produces<BookingArchiveJobResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization(ClinicAuth.StaffPolicy);
         v1.MapPost("/waitlist", JoinWaitlistAsync)
             .Accepts<WaitlistRequest>("application/json")
             .Produces<WaitlistResponse>(StatusCodes.Status201Created)
@@ -243,7 +250,10 @@ public static class ClinicApiEndpoints
             return Problem(404, "booking_not_found", "No booking with that id.");
         if (booking.SlotId == newSlotId)
             return Problem(400, "same_slot", "The booking is already on that slot.");
-        if (!await db.Slots.AnyAsync(slot => slot.Id == newSlotId, ct).WaitAsync(ct))
+        var targetSlot = await db.Slots.AsNoTracking()
+            .SingleOrDefaultAsync(slot => slot.Id == newSlotId, ct)
+            .WaitAsync(ct);
+        if (targetSlot is null)
             return Problem(404, "slot_not_found", "No slot with that id.");
 
         return await TransactionRetry.RunAsync(async () =>
@@ -266,6 +276,7 @@ public static class ClinicApiEndpoints
                     .Where(existing => existing.Id == id && existing.Version == expectedVersion)
                     .ExecuteUpdateAsync(setters => setters
                         .SetProperty(existing => existing.SlotId, newSlotId)
+                        .SetProperty(existing => existing.SlotStartsAtUtc, targetSlot.StartsAtUtc)
                         .SetProperty(existing => existing.Version, existing => existing.Version + 1), ct)
                     .WaitAsync(ct);
                 if (updated == 0)
@@ -329,8 +340,10 @@ public static class ClinicApiEndpoints
         if (existing is not null)
             return Replay(existing, hash);
 
-        var slotExists = await db.Slots.AnyAsync(slot => slot.Id == body.SlotId, ct).WaitAsync(ct);
-        if (!slotExists)
+        var slot = await db.Slots.AsNoTracking()
+            .SingleOrDefaultAsync(slot => slot.Id == body.SlotId, ct)
+            .WaitAsync(ct);
+        if (slot is null)
             return Problem(404, "slot_not_found", "No slot with that id.");
 
         var patientExists = await db.Patients.AnyAsync(patient => patient.Id == body.PatientId, ct).WaitAsync(ct);
@@ -353,7 +366,8 @@ public static class ClinicApiEndpoints
                     return Problem(409, "slot_unavailable", "That slot is already booked.");
                 }
 
-                var booking = new Booking(ClinicId.New(), body.SlotId, body.PatientId, DateTime.UtcNow);
+                var booking = new Booking(
+                    ClinicId.New(), body.SlotId, body.PatientId, DateTime.UtcNow, slot.StartsAtUtc);
                 db.Bookings.Add(booking);
 
                 var response = new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc);
@@ -451,7 +465,7 @@ public static class ClinicApiEndpoints
         try
         {
             var deleted = await db.Bookings
-                .Where(existing => existing.Id == id)
+                .Where(existing => existing.Id == id && existing.SlotStartsAtUtc == booking.SlotStartsAtUtc)
                 .ExecuteDeleteAsync(ct)
                 .WaitAsync(ct);
             if (deleted == 0)
@@ -513,6 +527,43 @@ public static class ClinicApiEndpoints
             return Problem(409, "booking_conflict", "The booking could not be cancelled. Retry the request.");
         }
     }
+
+    private static async Task<IResult> StartBookingArchiveAsync(
+        BookingArchive archive,
+        TimeProvider timeProvider,
+        CancellationToken ct)
+    {
+        var jobs = await archive
+            .EnqueueDueAsync(timeProvider.GetUtcNow().UtcDateTime, ct)
+            .WaitAsync(ct);
+        return Results.Json(
+            new BookingArchiveStartResponse(jobs.Select(ToArchiveJobResponse).ToList()),
+            JsonOptions,
+            statusCode: StatusCodes.Status202Accepted);
+    }
+
+    private static async Task<IResult> GetBookingArchiveJobAsync(
+        Guid id, ClinicDbContext db, CancellationToken ct)
+    {
+        var job = await db.BookingArchiveJobs.AsNoTracking()
+            .SingleOrDefaultAsync(job => job.Id == id, ct)
+            .WaitAsync(ct);
+        return job is null
+            ? Problem(404, "archive_job_not_found", "No archive job with that id.")
+            : Results.Json(ToArchiveJobResponse(job), JsonOptions);
+    }
+
+    private static BookingArchiveJobResponse ToArchiveJobResponse(BookingArchiveJob job) =>
+        new(
+            job.Id,
+            job.MonthStartUtc,
+            job.Status,
+            job.TotalRows,
+            job.MovedRows,
+            job.RequestedAtUtc,
+            job.StartedAtUtc,
+            job.CompletedAtUtc,
+            job.Error);
 
     private static async Task<IResult> AskAssistantAsync(
         HttpRequest request,

@@ -12,6 +12,8 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Slot> Slots => Set<Slot>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<ArchivedBooking> BookingsArchive => Set<ArchivedBooking>();
+    public DbSet<BookingArchiveJob> BookingArchiveJobs => Set<BookingArchiveJob>();
     public DbSet<WaitlistEntry> Waitlist => Set<WaitlistEntry>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<ClinicDocument> ClinicDocuments => Set<ClinicDocument>();
@@ -38,14 +40,27 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
             .HasDatabaseName("IX_Slots_Available_DoctorId_StartsAtUtc")
             .HasFilter("NOT \"IsBooked\"");
 
+        modelBuilder.Entity<Booking>().HasKey(booking => new { booking.Id, booking.SlotStartsAtUtc });
         modelBuilder.Entity<Booking>()
             .HasOne<Slot>().WithMany().HasForeignKey(booking => booking.SlotId)
             .OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Booking>()
             .HasOne<Patient>().WithMany().HasForeignKey(booking => booking.PatientId);
-        modelBuilder.Entity<Booking>().HasIndex(booking => booking.SlotId).IsUnique();
+        modelBuilder.Entity<Booking>()
+            .HasIndex(booking => new { booking.SlotId, booking.SlotStartsAtUtc })
+            .HasDatabaseName("IX_Bookings_SlotId")
+            .IsUnique();
         modelBuilder.Entity<Booking>()
             .Property(booking => booking.Version).HasDefaultValue(1L).IsConcurrencyToken();
+
+        modelBuilder.Entity<ArchivedBooking>().ToTable("BookingsArchive");
+        modelBuilder.Entity<ArchivedBooking>().HasKey(booking => booking.Id);
+        modelBuilder.Entity<BookingArchiveJob>().ToTable("BookingArchiveJobs");
+        modelBuilder.Entity<BookingArchiveJob>().HasKey(job => job.Id);
+        modelBuilder.Entity<BookingArchiveJob>()
+            .HasIndex(job => job.MonthStartUtc)
+            .HasDatabaseName("UX_BookingArchiveJobs_MonthStartUtc")
+            .IsUnique();
 
         modelBuilder.Entity<WaitlistEntry>()
             .HasOne<Patient>().WithMany().HasForeignKey(entry => entry.PatientId);
