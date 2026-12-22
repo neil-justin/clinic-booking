@@ -42,6 +42,7 @@ public class RequestDeadlineTests
                     ["ConnectionStrings:Clinic"] = $"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x",
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",
+                    ["Archive:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                     ["Resilience:RequestTimeoutMs"] = "1000",
                     ["Resilience:DatabaseTimeoutSeconds"] = "1",

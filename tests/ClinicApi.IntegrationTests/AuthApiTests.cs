@@ -222,7 +222,11 @@ public class AuthApiTests : IClassFixture<ClinicApiFactory>
         using var scope = _factory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
         var bookingId = ClinicId.New();
-        db.Bookings.Add(new Booking(bookingId, seeded.SlotId, seeded.PatientId, DateTime.UtcNow));
+        var startsAtUtc = await db.Slots
+            .Where(slot => slot.Id == seeded.SlotId)
+            .Select(slot => slot.StartsAtUtc)
+            .SingleAsync();
+        db.Bookings.Add(new Booking(bookingId, seeded.SlotId, seeded.PatientId, DateTime.UtcNow, startsAtUtc));
         await db.SaveChangesAsync();
         await db.Slots
             .Where(slot => slot.Id == seeded.SlotId)

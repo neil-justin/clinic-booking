@@ -40,6 +40,7 @@ public sealed class ClinicApiFactory : IDisposable
                     ["ConnectionStrings:Redis"] = _redis.GetConnectionString(),
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",
+                    ["Archive:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 }));
         });

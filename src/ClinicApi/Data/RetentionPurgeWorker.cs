@@ -19,9 +19,9 @@ public sealed class RetentionPurgeWorker(
                 var purge = scope.ServiceProvider.GetRequiredService<RetentionPurge>();
                 var result = await purge.PurgeAsync(stoppingToken);
                 logger.LogInformation(
-                    "Retention purge removed {WaitlistEntries} waitlist entries, {Bookings} bookings, {ProcessedOutboxMessages} processed outbox messages.",
+                    "Retention purge removed {WaitlistEntries} waitlist entries, queued {BookingArchiveJobs} booking archive jobs, {ProcessedOutboxMessages} processed outbox messages.",
                     result.WaitlistEntries,
-                    result.Bookings,
+                    result.BookingArchiveJobs,
                     result.ProcessedOutboxMessages);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

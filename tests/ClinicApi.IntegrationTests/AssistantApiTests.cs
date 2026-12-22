@@ -39,6 +39,7 @@ public sealed class AssistantApiFactory : IDisposable
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",
+                    ["Archive:Enabled"] = "false",
                     ["Auth:SigningKey"] = TestAuth.SigningKey,
                 };
                 if (settings is not null)

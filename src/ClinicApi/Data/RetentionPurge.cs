@@ -6,16 +6,17 @@ namespace ClinicApi.Data;
 
 public sealed record RetentionPurgeResult(
     int WaitlistEntries,
-    int Bookings,
+    int BookingArchiveJobs,
     int ProcessedOutboxMessages,
     DateTime PurgedAtUtc);
 
 /// <summary>
-/// Deletes data past its retention window and records the run in the append-only audit log in
-/// the same transaction, so a purge cannot commit without its audit row.
+/// Deletes data past its retention window, enqueues closed booking partitions for archive,
+/// and records the run in the append-only audit log in the same transaction.
 /// </summary>
 public sealed class RetentionPurge(
     ClinicDbContext db,
+    BookingArchive archive,
     IConfiguration configuration,
     TimeProvider timeProvider)
 {
@@ -35,10 +36,7 @@ public sealed class RetentionPurge(
         var waitlistEntries = await db.Waitlist
             .Where(entry => entry.CreatedAtUtc < waitlistCutoff)
             .ExecuteDeleteAsync(ct);
-        var bookings = await db.Bookings
-            .Where(booking => db.Slots.Any(
-                slot => slot.Id == booking.SlotId && slot.StartsAtUtc < bookingCutoff))
-            .ExecuteDeleteAsync(ct);
+        var bookingArchiveJobs = await archive.EnqueueDueAsync(now, ct);
         var processedOutboxMessages = await db.OutboxMessages
             .Where(message => message.ProcessedAtUtc != null && message.ProcessedAtUtc < outboxCutoff)
             .ExecuteDeleteAsync(ct);
@@ -56,7 +54,8 @@ public sealed class RetentionPurge(
             JsonSerializer.Serialize(new
             {
                 waitlistEntries,
-                bookings,
+                bookingArchiveJobs = bookingArchiveJobs.Count,
+                bookingArchiveJobIds = bookingArchiveJobs.Select(job => job.Id),
                 processedOutboxMessages,
                 waitlistCutoff,
                 bookingCutoff,
@@ -65,6 +64,6 @@ public sealed class RetentionPurge(
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return new RetentionPurgeResult(waitlistEntries, bookings, processedOutboxMessages, now);
+        return new RetentionPurgeResult(waitlistEntries, bookingArchiveJobs.Count, processedOutboxMessages, now);
     }
 }
