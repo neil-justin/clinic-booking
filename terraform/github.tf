@@ -9,6 +9,7 @@ import {
 
 resource "github_repository" "clinic" {
   name                        = "clinic-booking"
+  description                 = "Appointment booking and waitlist for a single clinic: .NET API, Angular web client, Flutter Android client."
   visibility                  = "public"
   has_issues                  = true
   has_projects                = true
@@ -22,7 +23,17 @@ resource "github_repository" "clinic" {
   allow_update_branch         = false
   delete_branch_on_merge      = true
   web_commit_signoff_required = false
-  topics                      = []
+  topics = [
+    "angular",
+    "appointment-booking",
+    "aspnet-core",
+    "clinic-appointment",
+    "dotnet",
+    "flutter",
+    "postgresql",
+    "redis",
+    "waitlist",
+  ]
 }
 
 import {
