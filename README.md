@@ -34,6 +34,21 @@ client and the operational tooling are still being added.
 ## Architecture
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#e6edf3"
+    primaryTextColor: "#1f2328"
+    primaryBorderColor: "#57606a"
+    secondaryColor: "#e6edf3"
+    lineColor: "#57606a"
+    textColor: "#1f2328"
+    edgeLabelBackground: "#f6f8fa"
+    clusterBkg: "#d0d7de"
+    clusterBorder: "#8c959f"
+    titleColor: "#1f2328"
+---
 flowchart LR
   subgraph Clients
     Web["Angular web<br/>Cloudflare Pages"]
