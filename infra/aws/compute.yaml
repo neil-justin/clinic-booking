@@ -23,6 +23,14 @@ Parameters:
   DbConnectionSecretArn:
     Type: String
     Description: ARN of the Secrets Manager secret holding the Npgsql connection string.
+  TrustedProxyCidrA:
+    Type: String
+    Default: 10.20.1.0/24
+    Description: Public subnet A holding an ALB node; the only peers trusted for forwarded headers.
+  TrustedProxyCidrB:
+    Type: String
+    Default: 10.20.2.0/24
+    Description: Public subnet B holding an ALB node; the only peers trusted for forwarded headers.
   DesiredCount:
     Type: Number
     Default: 1
@@ -106,6 +114,11 @@ Resources:
             # aws04 supplies the database, so the app migrates on start under its advisory lock
             - Name: Database__MigrateOnStartup
               Value: "true"
+            # only the ALB subnets may set the client address and scheme through forwarded headers
+            - Name: ForwardedHeaders__KnownNetworks__0
+              Value: !Ref TrustedProxyCidrA
+            - Name: ForwardedHeaders__KnownNetworks__1
+              Value: !Ref TrustedProxyCidrB
           # injected at start from Secrets Manager, never baked into the image or the template
           Secrets:
             - Name: ConnectionStrings__Clinic

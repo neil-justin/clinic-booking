@@ -102,7 +102,8 @@ flowchart LR
 
 ```bash
 docker compose up --build
-curl localhost:18080/health    # {"status":"ok"}
+curl localhost:18080/health/live    # {"status":"ok","version":"dev"}
+curl localhost:18080/health/ready   # dependencies and readiness
 ```
 
 Compose starts Postgres, Redis, and the API on port 18080; migrations run at startup. In

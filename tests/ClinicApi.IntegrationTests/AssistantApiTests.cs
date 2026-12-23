@@ -23,32 +23,45 @@ public sealed class AssistantApiFactory : IDisposable
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg19")
         .Build();
     private readonly WebApplicationFactory<Program> _factory;
+    private readonly bool _configured;
+    private readonly Dictionary<string, string?> _values;
 
     public AssistantApiFactory(bool configured = true, IReadOnlyDictionary<string, string?>? settings = null)
     {
         _postgres.StartAsync().GetAwaiter().GetResult();
+        _configured = configured;
+        _values = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+            ["Clinic:TimeZone"] = "UTC",
+            ["Groq:ApiKey"] = configured ? "test-key" : "",
+            ["Outbox:Enabled"] = "false",
+            ["Retention:Enabled"] = "false",
+            ["Archive:Enabled"] = "false",
+            ["Auth:SigningKey"] = TestAuth.SigningKey,
+        };
+        if (settings is not null)
+            foreach (var pair in settings)
+                _values[pair.Key] = pair.Value;
 
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        _factory = BuildHost();
+        // touching Services starts the host, which applies the migrations the app runs at startup
+        _ = _factory.Services;
+    }
+
+    public WebApplicationFactory<Program> CreateHost()
+    {
+        var host = BuildHost();
+        _ = host.Services;
+        return host;
+    }
+
+    private WebApplicationFactory<Program> BuildHost() =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
-            builder.ConfigureAppConfiguration((_, config) =>
-            {
-                var values = new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
-                    ["Clinic:TimeZone"] = "UTC",
-                    ["Groq:ApiKey"] = configured ? "test-key" : "",
-                    ["Outbox:Enabled"] = "false",
-                    ["Retention:Enabled"] = "false",
-                    ["Archive:Enabled"] = "false",
-                    ["Auth:SigningKey"] = TestAuth.SigningKey,
-                };
-                if (settings is not null)
-                    foreach (var pair in settings)
-                        values[pair.Key] = pair.Value;
-                config.AddInMemoryCollection(values);
-            });
-            if (configured)
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_values));
+            if (_configured)
             {
                 builder.ConfigureServices(services =>
                 {
@@ -64,10 +77,6 @@ public sealed class AssistantApiFactory : IDisposable
                 });
             }
         });
-
-        // touching Services starts the host, which applies the migrations the app runs at startup
-        _ = _factory.Services;
-    }
 
     public StubGroqHandler GroqHandler { get; } = new();
 
@@ -279,6 +288,53 @@ public class AssistantApiTests
         Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
         Assert.Equal("assistant_budget_exhausted", await ProblemCode(second));
         Assert.True(second.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task AskAssistant_DailyBudgetIsSharedAcrossInstances()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(settings: new Dictionary<string, string?>
+        {
+            ["Assistant:DailyTokenLimit"] = "50",
+        });
+        using var otherHost = factory.CreateHost();
+        factory.GroqHandler.Responses.Enqueue(PlainJson("Hello.", totalTokens: 100));
+        var first = factory.CreateClient();
+        var firstResponse = await first.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+
+        // Act
+        var second = otherHost.CreateClient();
+        second.DefaultRequestHeaders.Authorization = first.DefaultRequestHeaders.Authorization;
+        var secondResponse = await second.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, secondResponse.StatusCode);
+        Assert.Equal("assistant_budget_exhausted", await ProblemCode(secondResponse));
+        Assert.True(secondResponse.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task AskAssistant_DailyBudgetIsPerCaller()
+    {
+        // Arrange
+        using var factory = new AssistantApiFactory(settings: new Dictionary<string, string?>
+        {
+            ["Assistant:DailyTokenLimit"] = "50",
+        });
+        factory.GroqHandler.Responses.Enqueue(PlainJson("Hello.", totalTokens: 100));
+        factory.GroqHandler.Responses.Enqueue(PlainJson("Hello.", totalTokens: 100));
+        var first = factory.CreateClient();
+        var second = factory.CreateClient();
+
+        // Act
+        var firstResponse = await first.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+        var secondResponse = await second.PostAsJsonAsync("/v1/assistant/messages", new { message = "Hi" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
     }
 
     [Fact]

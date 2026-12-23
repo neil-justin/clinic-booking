@@ -32,10 +32,11 @@ minutes.
 ## Clinic API external uptime failure
 
 Means the external Singapore probe cannot get a valid TLS `200` from
-`https://clinic-booking-api.onrender.com/health` (success rate below 90% over 10 minutes).
+`https://clinic-booking-api.onrender.com/health/ready` (success rate below 90% over 10 minutes).
 
 1. Open Render and check whether the service is sleeping, suspended or failed to deploy.
-2. Curl `/health` from your machine and check DNS/TLS for the `onrender.com` host.
+2. Curl `/health/ready` from your machine; inspect `dependencies`, `breaker`, and `pools` before
+   checking `/health/live` to separate a dead process from an unavailable dependency.
 3. Check Render logs for the latest deploy and confirm the service is listening on `PORT`.
 4. If a deploy broke it, roll back; if the free service slept, confirm whether the check
    frequency is keeping it awake as intended.

@@ -210,7 +210,11 @@ public class AssistantTests
             "Hi",
             _ => Task.FromResult("[]"),
             CancellationToken.None,
-            usage.Add);
+            (tokens, _) =>
+            {
+                usage.Add(tokens);
+                return Task.CompletedTask;
+            });
 
         // Assert
         Assert.Equal("Hi.", reply);

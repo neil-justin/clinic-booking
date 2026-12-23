@@ -141,7 +141,7 @@ Resources:
       Protocol: HTTP
       Port: !Ref ContainerPort
       VpcId: !Ref Vpc
-      HealthCheckPath: /health
+      HealthCheckPath: /health/ready
       HealthCheckProtocol: HTTP
       HealthCheckIntervalSeconds: 15
       HealthyThresholdCount: 2
@@ -162,7 +162,7 @@ Resources:
 Outputs:
   Url:
     Description: Open this in a browser. 503 until aws03 registers a healthy target.
-    Value: !Sub http://${LoadBalancer.DNSName}/health
+    Value: !Sub http://${LoadBalancer.DNSName}/health/ready
   AlbArn:
     Value: !Ref LoadBalancer
   TargetGroupArn:

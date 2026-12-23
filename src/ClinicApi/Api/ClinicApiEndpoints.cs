@@ -617,7 +617,7 @@ public static class ClinicApiEndpoints
         }
 
         var caller = AssistantCaller.Key(request);
-        if (budget.IsExhausted(caller))
+        if (await budget.IsExhaustedAsync(caller, ct))
         {
             request.HttpContext.Response.Headers.RetryAfter =
                 ((int)Math.Ceiling(budget.TimeUntilReset().TotalSeconds)).ToString(CultureInfo.InvariantCulture);
@@ -633,7 +633,7 @@ public static class ClinicApiEndpoints
                     ? SearchSlotsToolAsync(arguments, db, flags, clinicTime, ct)
                     : SearchClinicInfoToolAsync(arguments, db, ct),
                 ct,
-                tokens => budget.Record(caller, tokens));
+                (tokens, usageCt) => budget.RecordAsync(caller, tokens, usageCt));
         }
         catch (Exception ex) when (ex is HttpRequestException or TimeoutException or Polly.Timeout.TimeoutRejectedException or Polly.CircuitBreaker.BrokenCircuitException)
         {

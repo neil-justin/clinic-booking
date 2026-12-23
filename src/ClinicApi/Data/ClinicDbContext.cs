@@ -21,6 +21,7 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
     public DbSet<OutboxDeadLetter> OutboxDeadLetters => Set<OutboxDeadLetter>();
     public DbSet<ClinicUser> Users => Set<ClinicUser>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AssistantDailyUsage> AssistantDailyUsage => Set<AssistantDailyUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -79,6 +80,8 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
 
         modelBuilder.Entity<AuditLog>().HasIndex(entry => entry.OccurredAtUtc);
         modelBuilder.Entity<AuditLog>().HasIndex(entry => entry.PatientId);
+
+        modelBuilder.Entity<AssistantDailyUsage>().HasKey(usage => new { usage.Caller, usage.DayUtc });
     }
 }
 

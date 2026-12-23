@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "analysisPolicy": "raw-bytes-v3",
-  "gitCommitHash": "11da4541a9738a7fc88281d74e6da71c75249c2b",
-  "generatedAt": "2026-12-21T13:44:51.784Z",
+  "gitCommitHash": "c4025f39916c9eb70c9af2233e54b9d471fadaf2",
+  "generatedAt": "2026-12-23T17:37:53.636Z",
   "files": {
     ".dockerignore": {
       "filePath": ".dockerignore",
@@ -16,12 +16,12 @@
     },
     ".env.example": {
       "filePath": ".env.example",
-      "contentHash": "b4eddf422aa477a120387a3c36b731986206851005c55a746e11ba94e43cdc33",
+      "contentHash": "0ceded2e36553b13ad53b0548b39f4c9689333d292f7a059dee5d6816b729544",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 6,
+      "totalLines": 7,
       "hasStructuralAnalysis": false
     },
     ".githooks/pre-commit": {
@@ -62,6 +62,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    ".github/pull_request_template.md": {
+      "filePath": ".github/pull_request_template.md",
+      "contentHash": "7616c95a4e3a2c382de191a7703530a87b7a9a5e57cb4c25423150094eeacea9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
       "hasStructuralAnalysis": false
     },
     ".github/scripts/check-vulnerabilities.py": {
@@ -215,7 +225,7 @@
     },
     ".github/workflows/ci.yml": {
       "filePath": ".github/workflows/ci.yml",
-      "contentHash": "6ae07cfa5cb3f12646000675f9b2618981da31c2115e8e7ec86a7b34eae68ea6",
+      "contentHash": "b1502d677dfbc71674dc50a210fc1a0e4791295bb89b48cb42489a2f149edc36",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -435,7 +445,7 @@
     },
     "Dockerfile": {
       "filePath": "Dockerfile",
-      "contentHash": "963817bfcb9771c56863cf204645f77250dd7bc2ac5aa0a0f109a3af50a760aa",
+      "contentHash": "3c61e151ecc6fafafe54c59e9af303d294b0aa0008003add6c760b9892dfe185",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -445,12 +455,12 @@
     },
     "README.md": {
       "filePath": "README.md",
-      "contentHash": "5541978f0b51606db01f8b59ce0ec4fc76d84d5e53f36ce15ddd0cf40224492c",
+      "contentHash": "e2f9543cc026da50cad7c235019127b9f3faa5496a1f46a547bfcd1998a54379",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 199,
+      "totalLines": 148,
       "hasStructuralAnalysis": false
     },
     "benchmarks/ClinicApi.Benchmarks/ClinicApi.Benchmarks.csproj": {
@@ -465,7 +475,7 @@
     },
     "benchmarks/ClinicApi.Benchmarks/Program.cs": {
       "filePath": "benchmarks/ClinicApi.Benchmarks/Program.cs",
-      "contentHash": "f1f8ebb7aacb6a8e640a4e850fb063d0d221923e4dc1917dc5ff129850ecae4a",
+      "contentHash": "16acff6e97c48729380ca75860f05ebb305aebd8c1826d74ca137f4b67e2fa46",
       "functions": [
         {
           "name": "ForDate_OneDoctorOneDay",
@@ -492,10 +502,11 @@
           "properties": [
             "TargetDate",
             "TargetDoctor",
+            "Utc",
             "_slots"
           ],
           "exported": true,
-          "lineCount": 27
+          "lineCount": 28
         }
       ],
       "imports": [
@@ -528,27 +539,27 @@
         "ForDate_OneDoctorOneDay",
         "SlotSearchBenchmarks"
       ],
-      "totalLines": 35,
+      "totalLines": 36,
       "hasStructuralAnalysis": true
     },
     "benchmarks/ClinicApi.Benchmarks/packages.lock.json": {
       "filePath": "benchmarks/ClinicApi.Benchmarks/packages.lock.json",
-      "contentHash": "9dde0e145ec8ef143298397a8c2f6c30d5fbc28ebe65ef5fd6ec1c33ed75fc4d",
+      "contentHash": "d02cab53ed393dd170ec29b4a0de3bb8d1d52583b133b366984431b44b8eedbb",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 853,
+      "totalLines": 874,
       "hasStructuralAnalysis": false
     },
     "compose.yaml": {
       "filePath": "compose.yaml",
-      "contentHash": "2a4c16061b895bddf09a5b34999ea37e5d37390d6f7a1449be8a7568c8433556",
+      "contentHash": "dbfc46ce23efc7bb2a5c4984ee3b785ef577367a75d64dc404094a429c5249d4",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 41,
+      "totalLines": 55,
       "hasStructuralAnalysis": false
     },
     "docs/adr/0001-testing-strategy.md": {
@@ -631,14 +642,94 @@
       "totalLines": 67,
       "hasStructuralAnalysis": false
     },
-    "docs/adr/README.md": {
-      "filePath": "docs/adr/README.md",
-      "contentHash": "ba86033a68e8e175991dcd9c962ca7cb60645e58bedac2ecc3f4d56f037a5a5b",
+    "docs/adr/0009-audit-trail-and-retention.md": {
+      "filePath": "docs/adr/0009-audit-trail-and-retention.md",
+      "contentHash": "29673ac247690cec3efb25ff13698f448150ea0c427b9098056cb41d2d7bf397",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 66,
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0010-relax-agent-permissions.md": {
+      "filePath": "docs/adr/0010-relax-agent-permissions.md",
+      "contentHash": "414d04b7982fe20ed1acf4af7adf2d4d3763eb7a37400a83a38f3ac5095bcc4b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 56,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0010-slot-search-indexes.md": {
+      "filePath": "docs/adr/0010-slot-search-indexes.md",
+      "contentHash": "007bacaf36bcedad9c31a62d6c1145f98237e6d3a5c1fb89885ba392c0960147",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0011-slot-search-cache.md": {
+      "filePath": "docs/adr/0011-slot-search-cache.md",
+      "contentHash": "496df3aecebdb99231012cbb5e82d270fcb2635bfea4696c263b504efd6db1b0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 70,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0012-booking-concurrency.md": {
+      "filePath": "docs/adr/0012-booking-concurrency.md",
+      "contentHash": "9e0e3136cdd402a4ca71bffb32dc7c3385bd83aabee07e2a9374f0b8c42fb55d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0013-booking-partitioning-archive.md": {
+      "filePath": "docs/adr/0013-booking-partitioning-archive.md",
+      "contentHash": "c3f411f019493232c46da650a2f85fd60898cee54d9e5dbbf9de551dc03c3d8e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 74,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0014-clinic-time-and-dst.md": {
+      "filePath": "docs/adr/0014-clinic-time-and-dst.md",
+      "contentHash": "60a760927d77d201e70aca66775fcf0eb4cfb657ec0ff94bbd272031361c1706",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 64,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0015-health-liveness-readiness.md": {
+      "filePath": "docs/adr/0015-health-liveness-readiness.md",
+      "contentHash": "57431216755997419fcd73f765541cee74e61329efcbafb420e49316b58e1ad0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/README.md": {
+      "filePath": "docs/adr/README.md",
+      "contentHash": "b618567929e855a2abf3f4e1fe0dfe79c4b8278979b75a600cdf9d9ef553a7a2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 73,
       "hasStructuralAnalysis": false
     },
     "docs/ai-guardrails.md": {
@@ -653,12 +744,12 @@
     },
     "docs/ai-use.md": {
       "filePath": "docs/ai-use.md",
-      "contentHash": "8787ea5cbe63aee49d60428b589bcef36c37d3ed22d1f7093ddd3355b8d66388",
+      "contentHash": "6bb0f073a4f0a418270cea3d33598ee650140d40bb3b6e8bd7e97e44f380d441",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 33,
+      "totalLines": 40,
       "hasStructuralAnalysis": false
     },
     "docs/change-plan-template.md": {
@@ -751,24 +842,84 @@
       "totalLines": 97,
       "hasStructuralAnalysis": false
     },
-    "docs/runbooks/clinic-api.md": {
-      "filePath": "docs/runbooks/clinic-api.md",
-      "contentHash": "da55a19b0125067c916f5fa7544bc0242931aa277acbe64113254ae99e959847",
+    "docs/runbooks/booking-concurrency.md": {
+      "filePath": "docs/runbooks/booking-concurrency.md",
+      "contentHash": "7f292a0ab9a1d913a7ef33760e09ffd9bba5935d5cea1a6564695c90c0a8d2ac",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 61,
+      "totalLines": 50,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/clinic-api.md": {
+      "filePath": "docs/runbooks/clinic-api.md",
+      "contentHash": "8a009d6f4fa7a8258cf7933baeaf7dff808c13fec01bb0a739d34b80b6ff858d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 62,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/clinic-time.md": {
+      "filePath": "docs/runbooks/clinic-time.md",
+      "contentHash": "a3b2b1d50158e794a673e1e5c126dff0036dbc4b0ea4fa17e82da71cacecff5e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/data-retention.md": {
+      "filePath": "docs/runbooks/data-retention.md",
+      "contentHash": "3dbf20738d2de2851a4ee280a50bd069a23171fc905d697a4226ae6a1e0d8094",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 124,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/health.md": {
+      "filePath": "docs/runbooks/health.md",
+      "contentHash": "0355688a6238accf7645c128634e5826b1cea47986edc102878181ff6ae9b966",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/query-performance.md": {
+      "filePath": "docs/runbooks/query-performance.md",
+      "contentHash": "b6429f5f1324e1e99d5c1434155d8b30820dfd6349a944f311333ade1cb1faa7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 124,
       "hasStructuralAnalysis": false
     },
     "docs/runbooks/secret-rotation.md": {
       "filePath": "docs/runbooks/secret-rotation.md",
-      "contentHash": "aa219099c82869d5f0ea6b597e3dc25f91ca242c8327e30961d01bdd7bb9466b",
+      "contentHash": "6824858fc977dfe4ce8d0614c5241c59f7167c5076aea7150973e0302e74559e",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
       "totalLines": 128,
+      "hasStructuralAnalysis": false
+    },
+    "docs/runbooks/slot-cache.md": {
+      "filePath": "docs/runbooks/slot-cache.md",
+      "contentHash": "742a40d9c706ac64488b54fe7444f6082ef0d34c11699a8e125ac9af12e7af04",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
       "hasStructuralAnalysis": false
     },
     "global.json": {
@@ -833,7 +984,7 @@
     },
     "infra/aws/network.yaml": {
       "filePath": "infra/aws/network.yaml",
-      "contentHash": "58d3a61b26e599111af009eaaf0a01d0c175ef1699094664891e167f35974c2f",
+      "contentHash": "f226e7ae638e410c2c68cc2c4c7cce65d51591b625cb6cb39d4955d8ddb47f2c",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -936,7 +1087,7 @@
     },
     "observability/alerts.json": {
       "filePath": "observability/alerts.json",
-      "contentHash": "2b30496445b24ec53e0f3dcdda06ab457f72527053fab16886945e746146f9d9",
+      "contentHash": "427b0eefd6502c8e378d052efe95d313a749cec680e120987a790c2affafde4c",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -1221,7 +1372,7 @@
     },
     "observability/synthetic-check.json": {
       "filePath": "observability/synthetic-check.json",
-      "contentHash": "3bfcd2085cc045040ce26e67916a413a4144ad5a1b9267c2b7f1ffe72b33e58a",
+      "contentHash": "97a2d5bcd148efade3d74079088a711580d4b3d8c47047814423ac50004088c9",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -1241,17 +1392,17 @@
     },
     "render.yaml": {
       "filePath": "render.yaml",
-      "contentHash": "62dfd0ec625c3caedb27627a77f19a9087b424bedab10eeca0afed1b929dbd6f",
+      "contentHash": "ba8ac110faf76103dbc28f72b25087dfe353aff4b05565a244f6093fed3c8b59",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 36,
+      "totalLines": 40,
       "hasStructuralAnalysis": false
     },
     "src/ClinicApi/Api/ClinicApiEndpoints.cs": {
       "filePath": "src/ClinicApi/Api/ClinicApiEndpoints.cs",
-      "contentHash": "f2ea5405b3528911b567c8e595f760393698f65272b6077ce214292a054c3a64",
+      "contentHash": "a6232bfeb79c3dfa012a8069b5556de323454a0b78f67bdea1feefdb00d78480",
       "functions": [
         {
           "name": "MapClinicApi",
@@ -1260,7 +1411,7 @@
           ],
           "returnType": "IEndpointRouteBuilder",
           "exported": true,
-          "lineCount": 54
+          "lineCount": 70
         },
         {
           "name": "IssueTokenAsync",
@@ -1279,35 +1430,55 @@
           "params": [
             "request",
             "db",
+            "cache",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 33
+          "lineCount": 35
         },
         {
           "name": "GetSlotsAsync",
           "params": [
             "request",
-            "db",
+            "cache",
             "flags",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 40
+          "lineCount": 38
         },
         {
           "name": "GetBookingAsync",
           "params": [
             "id",
+            "request",
             "user",
             "db",
+            "writeDb",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 12
+          "lineCount": 22
+        },
+        {
+          "name": "RescheduleBookingAsync",
+          "params": [
+            "id",
+            "request",
+            "user",
+            "db",
+            "cache",
+            "clinicTime",
+            "ct"
+          ],
+          "returnType": "Task<IResult>",
+          "exported": false,
+          "lineCount": 94
         },
         {
           "name": "CreateBookingAsync",
@@ -1315,11 +1486,13 @@
             "request",
             "user",
             "db",
+            "cache",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 82
+          "lineCount": 101
         },
         {
           "name": "JoinWaitlistAsync",
@@ -1327,11 +1500,12 @@
             "request",
             "user",
             "db",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 30
+          "lineCount": 38
         },
         {
           "name": "ReplayDeadLetterAsync",
@@ -1351,11 +1525,44 @@
             "request",
             "user",
             "db",
+            "cache",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 75
+          "lineCount": 87
+        },
+        {
+          "name": "StartBookingArchiveAsync",
+          "params": [
+            "archive",
+            "clinicTime",
+            "ct"
+          ],
+          "returnType": "Task<IResult>",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "GetBookingArchiveJobAsync",
+          "params": [
+            "id",
+            "db",
+            "ct"
+          ],
+          "returnType": "Task<IResult>",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "ToArchiveJobResponse",
+          "params": [
+            "job"
+          ],
+          "returnType": "BookingArchiveJobResponse",
+          "exported": false,
+          "lineCount": 11
         },
         {
           "name": "AskAssistantAsync",
@@ -1365,11 +1572,12 @@
             "flags",
             "assistant",
             "budget",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 57
+          "lineCount": 58
         },
         {
           "name": "FallbackOrUnavailableAsync",
@@ -1377,12 +1585,13 @@
             "message",
             "db",
             "flags",
+            "clinicTime",
             "ct",
             "unavailable"
           ],
           "returnType": "Task<IResult>",
           "exported": false,
-          "lineCount": 21
+          "lineCount": 22
         },
         {
           "name": "SearchClinicInfoToolAsync",
@@ -1401,11 +1610,12 @@
             "arguments",
             "db",
             "flags",
+            "clinicTime",
             "ct"
           ],
           "returnType": "Task<string>",
           "exported": false,
-          "lineCount": 43
+          "lineCount": 46
         },
         {
           "name": "Replay",
@@ -1485,6 +1695,45 @@
           "returnType": "bool",
           "exported": false,
           "lineCount": 10
+        },
+        {
+          "name": "TryParseMinVersion",
+          "params": [
+            "value",
+            "minVersion"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "IsNotModified",
+          "params": [
+            "ifNoneMatch",
+            "etag"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "FormatETag",
+          "params": [
+            "version"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "TryParseIfMatch",
+          "params": [
+            "value",
+            "version"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 10
         }
       ],
       "classes": [
@@ -1496,10 +1745,14 @@
             "CreateSlotAsync",
             "GetSlotsAsync",
             "GetBookingAsync",
+            "RescheduleBookingAsync",
             "CreateBookingAsync",
             "JoinWaitlistAsync",
             "ReplayDeadLetterAsync",
             "CancelBookingAsync",
+            "StartBookingArchiveAsync",
+            "GetBookingArchiveJobAsync",
+            "ToArchiveJobResponse",
             "AskAssistantAsync",
             "FallbackOrUnavailableAsync",
             "SearchClinicInfoToolAsync",
@@ -1511,16 +1764,26 @@
             "RequestHash",
             "TryParseDate",
             "TryParseOptionalGuid",
-            "TryParsePage"
+            "TryParsePage",
+            "TryParseMinVersion",
+            "IsNotModified",
+            "FormatETag",
+            "TryParseIfMatch"
           ],
           "properties": [
             "JsonOptions"
           ],
           "exported": true,
-          "lineCount": 586
+          "lineCount": 818
         }
       ],
       "imports": [
+        {
+          "source": "System.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
         {
           "source": "System.Diagnostics",
           "specifiers": [
@@ -1622,12 +1885,12 @@
         "MapClinicApi",
         "ClinicApiEndpoints"
       ],
-      "totalLines": 606,
+      "totalLines": 839,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Api/Contracts.cs": {
       "filePath": "src/ClinicApi/Api/Contracts.cs",
-      "contentHash": "8bb6eafafb9938e959a71ba0578205481fba36803d0adf6a836cac0d72a48615",
+      "contentHash": "eacede5dcf50657c38529f55e1ff0d594c178fee44a9e5b49bc316a229ec3da3",
       "functions": [],
       "classes": [
         {
@@ -1646,6 +1909,27 @@
         },
         {
           "name": "BookingResponse",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "BookingRescheduleRequest",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "BookingArchiveJobResponse",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "BookingArchiveStartResponse",
           "methods": [],
           "properties": [],
           "exported": true,
@@ -1713,6 +1997,9 @@
         "BookingRequest",
         "SlotResponse",
         "BookingResponse",
+        "BookingRescheduleRequest",
+        "BookingArchiveJobResponse",
+        "BookingArchiveStartResponse",
         "PagedResponse",
         "WaitlistRequest",
         "WaitlistResponse",
@@ -1722,7 +2009,7 @@
         "TokenResponse",
         "SlotRequest"
       ],
-      "totalLines": 24,
+      "totalLines": 39,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Assistant/AssistantGuard.cs": {
@@ -1875,7 +2162,7 @@
     },
     "src/ClinicApi/Assistant/GroqAssistant.cs": {
       "filePath": "src/ClinicApi/Assistant/GroqAssistant.cs",
-      "contentHash": "698b5810d14c40a4f0dae08a0e37f01e9f9a2df0e4c05e1fc6dfe4cebd21627f",
+      "contentHash": "54c17169761fb8886321cc7490faf2350f6790f5e58079d58a7c14564b2ed946",
       "functions": [
         {
           "name": "AskAsync",
@@ -1920,7 +2207,7 @@
           ],
           "returnType": "IServiceCollection",
           "exported": true,
-          "lineCount": 34
+          "lineCount": 33
         }
       ],
       "classes": [
@@ -1966,7 +2253,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 37
+          "lineCount": 36
         }
       ],
       "imports": [
@@ -2037,7 +2324,7 @@
         "AddGroqAssistant",
         "GroqAssistantRegistration"
       ],
-      "totalLines": 248,
+      "totalLines": 247,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Assistant/TextEmbedder.cs": {
@@ -2112,13 +2399,240 @@
     },
     "src/ClinicApi/ClinicApi.csproj": {
       "filePath": "src/ClinicApi/ClinicApi.csproj",
-      "contentHash": "3146aee8fb9e80894fb82356b7bea7efdd660bad5054ba135195fe5c4a26aa88",
+      "contentHash": "29030c12031b21ea2a4378b7373d7db3fbec48abb102ff8ad39b350cf0ef590f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 35,
+      "totalLines": 36,
       "hasStructuralAnalysis": false
+    },
+    "src/ClinicApi/Data/BookingArchive.cs": {
+      "filePath": "src/ClinicApi/Data/BookingArchive.cs",
+      "contentHash": "ad6915cb3690c8aac30426b19a17a14f261f84b4f67364658508989effb5c1c6",
+      "functions": [
+        {
+          "name": "EnqueueDueAsync",
+          "params": [
+            "utcNow",
+            "ct"
+          ],
+          "returnType": "Task<IReadOnlyList<BookingArchiveJob>>",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "ProcessNextBatchAsync",
+          "params": [
+            "ct",
+            "batchSize"
+          ],
+          "returnType": "Task<BookingArchiveJob?>",
+          "exported": true,
+          "lineCount": 76
+        },
+        {
+          "name": "MoveBatchAsync",
+          "params": [
+            "partition",
+            "batchSize",
+            "archivedAtUtc",
+            "ct"
+          ],
+          "returnType": "Task<long>",
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "CountPartitionAsync",
+          "params": [
+            "partition",
+            "ct"
+          ],
+          "returnType": "Task<long>",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "ListPartitionMonthsAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<List<DateTime>>",
+          "exported": false,
+          "lineCount": 25
+        }
+      ],
+      "classes": [
+        {
+          "name": "BookingArchive",
+          "methods": [
+            "EnqueueDueAsync",
+            "ProcessNextBatchAsync",
+            "MoveBatchAsync",
+            "CountPartitionAsync",
+            "ListPartitionMonthsAsync"
+          ],
+          "properties": [
+            "PartitionName"
+          ],
+          "exported": true,
+          "lineCount": 177
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Text.RegularExpressions",
+          "specifiers": [
+            "RegularExpressions"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        }
+      ],
+      "exports": [
+        "EnqueueDueAsync",
+        "ProcessNextBatchAsync",
+        "BookingArchive"
+      ],
+      "totalLines": 188,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/BookingArchiveWorker.cs": {
+      "filePath": "src/ClinicApi/Data/BookingArchiveWorker.cs",
+      "contentHash": "f217079e1133671c11605ba4652bd7aa9c9c7a5c1baf47415bc627e8d545d259",
+      "functions": [
+        {
+          "name": "ExecuteAsync",
+          "params": [
+            "stoppingToken"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 45
+        }
+      ],
+      "classes": [
+        {
+          "name": "BookingArchiveWorker",
+          "methods": [
+            "ExecuteAsync"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 51
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        }
+      ],
+      "exports": [
+        "BookingArchiveWorker"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/BookingPartitions.cs": {
+      "filePath": "src/ClinicApi/Data/BookingPartitions.cs",
+      "contentHash": "0934504bf40b1829b3a95d3f192e500cb585d7d9fc8d97e654b136d994ea8977",
+      "functions": [
+        {
+          "name": "MonthStart",
+          "params": [
+            "value"
+          ],
+          "returnType": "DateTime",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "Name",
+          "params": [
+            "monthStartUtc"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "EnsureMonthAsync",
+          "params": [
+            "db",
+            "valueUtc",
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "EnsureRangeAsync",
+          "params": [
+            "db",
+            "valueUtc",
+            "monthsAhead",
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "BookingPartitions",
+          "methods": [
+            "MonthStart",
+            "Name",
+            "EnsureMonthAsync",
+            "EnsureRangeAsync"
+          ],
+          "properties": [
+            "DefaultMonthsAhead"
+          ],
+          "exported": true,
+          "lineCount": 33
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Globalization",
+          "specifiers": [
+            "Globalization"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        }
+      ],
+      "exports": [
+        "DefaultMonthsAhead",
+        "MonthStart",
+        "Name",
+        "EnsureMonthAsync",
+        "EnsureRangeAsync",
+        "BookingPartitions"
+      ],
+      "totalLines": 40,
+      "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Data/ClinicConnectionString.cs": {
       "filePath": "src/ClinicApi/Data/ClinicConnectionString.cs",
@@ -2162,7 +2676,7 @@
     },
     "src/ClinicApi/Data/ClinicDbContext.cs": {
       "filePath": "src/ClinicApi/Data/ClinicDbContext.cs",
-      "contentHash": "382222026a2817cb34deb20c9d5cc9251bad207b02aaba267ed3ed0d52a56240",
+      "contentHash": "4738f73e2e026d6607e01a7d4f3411d0f5027c477f5a5b69ed84ba8db07b36ec",
       "functions": [
         {
           "name": "OnModelCreating",
@@ -2171,7 +2685,7 @@
           ],
           "returnType": "void",
           "exported": false,
-          "lineCount": 32
+          "lineCount": 58
         }
       ],
       "classes": [
@@ -2186,15 +2700,18 @@
             "Services",
             "Slots",
             "Bookings",
+            "BookingsArchive",
+            "BookingArchiveJobs",
             "Waitlist",
             "IdempotencyRecords",
             "ClinicDocuments",
             "OutboxMessages",
             "OutboxDeadLetters",
-            "Users"
+            "Users",
+            "AuditLogs"
           ],
           "exported": true,
-          "lineCount": 48
+          "lineCount": 77
         },
         {
           "name": "ClinicDbContext",
@@ -2224,16 +2741,19 @@
         "Services",
         "Slots",
         "Bookings",
+        "BookingsArchive",
+        "BookingArchiveJobs",
         "Waitlist",
         "IdempotencyRecords",
         "ClinicDocuments",
         "OutboxMessages",
         "OutboxDeadLetters",
         "Users",
+        "AuditLogs",
         "ClinicContextBase",
         "ClinicDbContext"
       ],
-      "totalLines": 58,
+      "totalLines": 87,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Data/ClinicKnowledgeSeeder.cs": {
@@ -3373,9 +3893,527 @@
       "totalLines": 55,
       "hasStructuralAnalysis": true
     },
+    "src/ClinicApi/Data/Migrations/20261221120032_AddAuditLogs.Designer.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221120032_AddAuditLogs.Designer.cs",
+      "contentHash": "8532635ebdc04586abfbb7ffa4a1c55fb810ce5c2589cd6794cdf35968be5474",
+      "functions": [
+        {
+          "name": "BuildTargetModel",
+          "params": [
+            "modelBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 388
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddAuditLogs",
+          "methods": [
+            "BuildTargetModel"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 394
+        }
+      ],
+      "imports": [
+        {
+          "source": "System",
+          "specifiers": [
+            "System"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Infrastructure",
+          "specifiers": [
+            "Infrastructure"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Storage.ValueConversion",
+          "specifiers": [
+            "ValueConversion"
+          ]
+        },
+        {
+          "source": "Npgsql.EntityFrameworkCore.PostgreSQL.Metadata",
+          "specifiers": [
+            "Metadata"
+          ]
+        },
+        {
+          "source": "Pgvector",
+          "specifiers": [
+            "Pgvector"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 410,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261221120032_AddAuditLogs.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221120032_AddAuditLogs.cs",
+      "contentHash": "26f8d1b440a7706eae703c10e011c5af33892e1d1b3e3381226b90ff51c8f209",
+      "functions": [
+        {
+          "name": "Up",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 45
+        },
+        {
+          "name": "Down",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddAuditLogs",
+          "methods": [
+            "Up",
+            "Down"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 62
+        }
+      ],
+      "imports": [
+        {
+          "source": "System",
+          "specifiers": [
+            "System"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        }
+      ],
+      "exports": [
+        "AddAuditLogs"
+      ],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261221143331_AddSlotSearchIndexes.Designer.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221143331_AddSlotSearchIndexes.Designer.cs",
+      "contentHash": "1103bf988350b1acfe8c9b26d76d03c8d2d786dac2a182ffff3db74815d6e559",
+      "functions": [
+        {
+          "name": "BuildTargetModel",
+          "params": [
+            "modelBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 394
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddSlotSearchIndexes",
+          "methods": [
+            "BuildTargetModel"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 400
+        }
+      ],
+      "imports": [
+        {
+          "source": "System",
+          "specifiers": [
+            "System"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Infrastructure",
+          "specifiers": [
+            "Infrastructure"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Storage.ValueConversion",
+          "specifiers": [
+            "ValueConversion"
+          ]
+        },
+        {
+          "source": "Npgsql.EntityFrameworkCore.PostgreSQL.Metadata",
+          "specifiers": [
+            "Metadata"
+          ]
+        },
+        {
+          "source": "Pgvector",
+          "specifiers": [
+            "Pgvector"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 416,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261221143331_AddSlotSearchIndexes.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221143331_AddSlotSearchIndexes.cs",
+      "contentHash": "9e043463de51fae931855e9e5b11e3f2adfd105fe1e9c1adf11950b9334d1265",
+      "functions": [
+        {
+          "name": "Up",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "Down",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddSlotSearchIndexes",
+          "methods": [
+            "Up",
+            "Down"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 39
+        }
+      ],
+      "imports": [
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        }
+      ],
+      "exports": [
+        "AddSlotSearchIndexes"
+      ],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261221215458_AddBookingVersion.Designer.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221215458_AddBookingVersion.Designer.cs",
+      "contentHash": "fc6a82fa5bde2496763e5534f58c65cbaacf5d98e6df74e1d25a02a9310a56ce",
+      "functions": [
+        {
+          "name": "BuildTargetModel",
+          "params": [
+            "modelBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 400
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddBookingVersion",
+          "methods": [
+            "BuildTargetModel"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 406
+        }
+      ],
+      "imports": [
+        {
+          "source": "System",
+          "specifiers": [
+            "System"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Infrastructure",
+          "specifiers": [
+            "Infrastructure"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Storage.ValueConversion",
+          "specifiers": [
+            "ValueConversion"
+          ]
+        },
+        {
+          "source": "Npgsql.EntityFrameworkCore.PostgreSQL.Metadata",
+          "specifiers": [
+            "Metadata"
+          ]
+        },
+        {
+          "source": "Pgvector",
+          "specifiers": [
+            "Pgvector"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 422,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261221215458_AddBookingVersion.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261221215458_AddBookingVersion.cs",
+      "contentHash": "87663995119c7ca74f414ffcaceb3627e255789e6223931ab0fd0aa00a5527ae",
+      "functions": [
+        {
+          "name": "Up",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "Down",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddBookingVersion",
+          "methods": [
+            "Up",
+            "Down"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        }
+      ],
+      "exports": [
+        "AddBookingVersion"
+      ],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261222012531_PartitionBookings.Designer.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261222012531_PartitionBookings.Designer.cs",
+      "contentHash": "25b4c8b81c3e4d1f4d3390c41d6006e0e53399b178c5830865234ba9a39635f6",
+      "functions": [
+        {
+          "name": "BuildTargetModel",
+          "params": [
+            "modelBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 472
+        }
+      ],
+      "classes": [
+        {
+          "name": "PartitionBookings",
+          "methods": [
+            "BuildTargetModel"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 478
+        }
+      ],
+      "imports": [
+        {
+          "source": "System",
+          "specifiers": [
+            "System"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Infrastructure",
+          "specifiers": [
+            "Infrastructure"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Storage.ValueConversion",
+          "specifiers": [
+            "ValueConversion"
+          ]
+        },
+        {
+          "source": "Npgsql.EntityFrameworkCore.PostgreSQL.Metadata",
+          "specifiers": [
+            "Metadata"
+          ]
+        },
+        {
+          "source": "Pgvector",
+          "specifiers": [
+            "Pgvector"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 494,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/Migrations/20261222012531_PartitionBookings.cs": {
+      "filePath": "src/ClinicApi/Data/Migrations/20261222012531_PartitionBookings.cs",
+      "contentHash": "3d8d170db000ef92b62b0cdacdbb0a8d854146055e7e5e916ebf8bbf4f4c85a2",
+      "functions": [
+        {
+          "name": "Up",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 92
+        },
+        {
+          "name": "Down",
+          "params": [
+            "migrationBuilder"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 34
+        }
+      ],
+      "classes": [
+        {
+          "name": "PartitionBookings",
+          "methods": [
+            "Up",
+            "Down"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 132
+        }
+      ],
+      "imports": [
+        {
+          "source": "Microsoft.EntityFrameworkCore.Migrations",
+          "specifiers": [
+            "Migrations"
+          ]
+        }
+      ],
+      "exports": [
+        "PartitionBookings"
+      ],
+      "totalLines": 141,
+      "hasStructuralAnalysis": true
+    },
     "src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs": {
       "filePath": "src/ClinicApi/Data/Migrations/ClinicDbContextModelSnapshot.cs",
-      "contentHash": "dcb14f484b5efc54327550b7cdb1f555331d3c1847e3f1a7fea64bc272566efc",
+      "contentHash": "a4bb0564590ff449da0c6b48259cb2335f7a628cf8167e70a4f7c23d0d8a4e95",
       "functions": [
         {
           "name": "BuildModel",
@@ -3384,7 +4422,7 @@
           ],
           "returnType": "void",
           "exported": false,
-          "lineCount": 343
+          "lineCount": 472
         }
       ],
       "classes": [
@@ -3395,7 +4433,7 @@
           ],
           "properties": [],
           "exported": false,
-          "lineCount": 347
+          "lineCount": 476
         }
       ],
       "imports": [
@@ -3443,7 +4481,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 362,
+      "totalLines": 491,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Data/Migrations/ContractDoctorFullName.sql": {
@@ -3456,24 +4494,288 @@
       "totalLines": 10,
       "hasStructuralAnalysis": false
     },
+    "src/ClinicApi/Data/RetentionPurge.cs": {
+      "filePath": "src/ClinicApi/Data/RetentionPurge.cs",
+      "contentHash": "8fe114df4477f33a145e01fa15203fddafccb8471b8767796ea1c9d9da7091fe",
+      "functions": [
+        {
+          "name": "PurgeAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<RetentionPurgeResult>",
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "classes": [
+        {
+          "name": "RetentionPurgeResult",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "RetentionPurge",
+          "methods": [
+            "PurgeAsync"
+          ],
+          "properties": [
+            "JsonOptions"
+          ],
+          "exported": true,
+          "lineCount": 53
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        }
+      ],
+      "exports": [
+        "RetentionPurgeResult",
+        "PurgeAsync",
+        "RetentionPurge"
+      ],
+      "totalLines": 70,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/RetentionPurgeWorker.cs": {
+      "filePath": "src/ClinicApi/Data/RetentionPurgeWorker.cs",
+      "contentHash": "eee47d20db27e25f87493e5ecc978d81907fe5e808872a6012b34a48a1199493",
+      "functions": [
+        {
+          "name": "ExecuteAsync",
+          "params": [
+            "stoppingToken"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 38
+        }
+      ],
+      "classes": [
+        {
+          "name": "RetentionPurgeWorker",
+          "methods": [
+            "ExecuteAsync"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "RetentionPurgeWorker"
+      ],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Data/TransactionRetry.cs": {
+      "filePath": "src/ClinicApi/Data/TransactionRetry.cs",
+      "contentHash": "cd4fbbb0fdbf743aaba55c80a305ccd72e69b2ba827c5bb9c7a431a5840c6f5e",
+      "functions": [
+        {
+          "name": "RunAsync",
+          "params": [
+            "attempt",
+            "reset",
+            "ct"
+          ],
+          "returnType": "Task<T>",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "IsRetryable",
+          "params": [
+            "exception"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "TransactionRetry",
+          "methods": [
+            "RunAsync",
+            "IsRetryable"
+          ],
+          "properties": [
+            "DefaultMaxAttempts"
+          ],
+          "exported": true,
+          "lineCount": 34
+        }
+      ],
+      "imports": [
+        {
+          "source": "Npgsql",
+          "specifiers": [
+            "Npgsql"
+          ]
+        }
+      ],
+      "exports": [
+        "DefaultMaxAttempts",
+        "RunAsync",
+        "IsRetryable",
+        "TransactionRetry"
+      ],
+      "totalLines": 40,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Domain/ArchivedBooking.cs": {
+      "filePath": "src/ClinicApi/Domain/ArchivedBooking.cs",
+      "contentHash": "5ae080ad1835690032aa5cec200f540fc3a4cab8b25b2dd3a4d9f9f03861b757",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ArchivedBooking",
+          "methods": [],
+          "properties": [
+            "Id",
+            "SlotId",
+            "PatientId",
+            "CreatedAtUtc",
+            "SlotStartsAtUtc",
+            "Version",
+            "ArchivedAtUtc"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "Id",
+        "SlotId",
+        "PatientId",
+        "CreatedAtUtc",
+        "SlotStartsAtUtc",
+        "Version",
+        "ArchivedAtUtc",
+        "ArchivedBooking"
+      ],
+      "totalLines": 13,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Domain/AuditLog.cs": {
+      "filePath": "src/ClinicApi/Domain/AuditLog.cs",
+      "contentHash": "a14fc507854bf341466864a06d8a6722ea59d0d7efbd8c1992bb75b9cd8099aa",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AuditLog",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "AuditLog"
+      ],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
     "src/ClinicApi/Domain/Booking.cs": {
       "filePath": "src/ClinicApi/Domain/Booking.cs",
-      "contentHash": "b76e8e58f30ba6d5a685f4771468dffc2c746396970f8d9244f810b367f3354e",
+      "contentHash": "f210c5bb8b5ce2ca9c83fb49a61a10fee4800f587e33bf45d2f0349fb706d5c2",
       "functions": [],
       "classes": [
         {
           "name": "Booking",
           "methods": [],
-          "properties": [],
+          "properties": [
+            "Version"
+          ],
           "exported": true,
-          "lineCount": 1
+          "lineCount": 9
         }
       ],
       "imports": [],
       "exports": [
+        "Version",
         "Booking"
       ],
-      "totalLines": 4,
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Domain/BookingArchiveJob.cs": {
+      "filePath": "src/ClinicApi/Domain/BookingArchiveJob.cs",
+      "contentHash": "49cf25f069b3904e9b020cb0aabfbd0192d8f40d5611d8c1b0eef10156bcd719",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BookingArchiveStatus",
+          "methods": [],
+          "properties": [
+            "Pending",
+            "Running",
+            "Completed",
+            "Failed"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "BookingArchiveJob",
+          "methods": [],
+          "properties": [
+            "Id",
+            "MonthStartUtc",
+            "Status",
+            "TotalRows",
+            "MovedRows",
+            "RequestedAtUtc",
+            "StartedAtUtc",
+            "CompletedAtUtc",
+            "Error"
+          ],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "Pending",
+        "Running",
+        "Completed",
+        "Failed",
+        "BookingArchiveStatus",
+        "Id",
+        "MonthStartUtc",
+        "Status",
+        "TotalRows",
+        "MovedRows",
+        "RequestedAtUtc",
+        "StartedAtUtc",
+        "CompletedAtUtc",
+        "Error",
+        "BookingArchiveJob"
+      ],
+      "totalLines": 23,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Domain/ClinicDocument.cs": {
@@ -3535,6 +4837,96 @@
         "ClinicId"
       ],
       "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Domain/ClinicTime.cs": {
+      "filePath": "src/ClinicApi/Domain/ClinicTime.cs",
+      "contentHash": "324c0d74041c847e0ef856e448d7af3e2195b95fc83ae3cd6f628ad5690ebd68",
+      "functions": [
+        {
+          "name": "ClinicTime",
+          "params": [
+            "timeProvider",
+            "timeZone"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "FromConfiguration",
+          "params": [
+            "timeProvider",
+            "configuration"
+          ],
+          "returnType": "ClinicTime",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "LocalDate",
+          "params": [
+            "utc"
+          ],
+          "returnType": "DateOnly",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "DayRangeUtc",
+          "params": [
+            "date"
+          ],
+          "returnType": "(DateTime StartUtc, DateTime EndUtc)",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "StartOfLocalDayUtc",
+          "params": [
+            "date"
+          ],
+          "returnType": "DateTime",
+          "exported": false,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "ClinicTime",
+          "methods": [
+            "ClinicTime",
+            "FromConfiguration",
+            "LocalDate",
+            "DayRangeUtc",
+            "StartOfLocalDayUtc"
+          ],
+          "properties": [
+            "_timeProvider",
+            "TimeZone",
+            "UtcNow"
+          ],
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "imports": [
+        {
+          "source": "Microsoft.Extensions.Configuration",
+          "specifiers": [
+            "Configuration"
+          ]
+        }
+      ],
+      "exports": [
+        "ClinicTime",
+        "TimeZone",
+        "UtcNow",
+        "FromConfiguration",
+        "LocalDate",
+        "DayRangeUtc",
+        "ClinicTime"
+      ],
+      "totalLines": 55,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Domain/ClinicUser.cs": {
@@ -3698,8 +5090,19 @@
     },
     "src/ClinicApi/Domain/SlotSearch.cs": {
       "filePath": "src/ClinicApi/Domain/SlotSearch.cs",
-      "contentHash": "c09aa3364811d824ace1f4da06a45c3e7bb7c7ead83098a3901821e25f63708c",
+      "contentHash": "5c82974848790bce6f9241662ce989a1746ae976ec0e9da2dbbb8541b7485344",
       "functions": [
+        {
+          "name": "OnDate",
+          "params": [
+            "slots",
+            "date",
+            "clinicTime"
+          ],
+          "returnType": "IQueryable<Slot>",
+          "exported": true,
+          "lineCount": 5
+        },
         {
           "name": "NotBefore",
           "params": [
@@ -3715,32 +5118,35 @@
           "params": [
             "slots",
             "date",
-            "doctorId"
+            "doctorId",
+            "clinicTime"
           ],
           "returnType": "IReadOnlyList<Slot>",
           "exported": true,
-          "lineCount": 7
+          "lineCount": 11
         }
       ],
       "classes": [
         {
           "name": "SlotSearch",
           "methods": [
+            "OnDate",
             "NotBefore",
             "ForDate"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 14
+          "lineCount": 25
         }
       ],
       "imports": [],
       "exports": [
+        "OnDate",
         "NotBefore",
         "ForDate",
         "SlotSearch"
       ],
-      "totalLines": 21,
+      "totalLines": 32,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Domain/WaitlistEntry.cs": {
@@ -3765,7 +5171,7 @@
     },
     "src/ClinicApi/Platform/ClinicMetrics.cs": {
       "filePath": "src/ClinicApi/Platform/ClinicMetrics.cs",
-      "contentHash": "82a4d42278882e008e5d8d68ee84f1f26c497280072f8d9f18cc13189d19ec94",
+      "contentHash": "5e57fdbeb03ea41c78fc3f3f52723addf144ec8634e2512924d797129eac962c",
       "functions": [
         {
           "name": "SetOutboxLag",
@@ -3788,10 +5194,11 @@
             "Meter",
             "_outboxLagSeconds",
             "BookingsCreated",
+            "SlotSearchDbLoads",
             "OutboxLag"
           ],
           "exported": true,
-          "lineCount": 19
+          "lineCount": 22
         }
       ],
       "imports": [
@@ -3805,11 +5212,12 @@
       "exports": [
         "MeterName",
         "BookingsCreated",
+        "SlotSearchDbLoads",
         "OutboxLag",
         "SetOutboxLag",
         "ClinicMetrics"
       ],
-      "totalLines": 24,
+      "totalLines": 27,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Platform/CorrelationIdMiddleware.cs": {
@@ -3865,6 +5273,354 @@
         "CorrelationIdMiddleware"
       ],
       "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Platform/DatabasePoolMonitor.cs": {
+      "filePath": "src/ClinicApi/Platform/DatabasePoolMonitor.cs",
+      "contentHash": "ce4d035c70a224be7a4fa3e457e011a95c3adf3c63e5ea291693e052439a9eba",
+      "functions": [
+        {
+          "name": "DatabasePoolMonitor",
+          "params": [
+            "configuration"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Opened",
+          "params": [
+            "pool"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "Closed",
+          "params": [
+            "pool"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "Snapshot",
+          "params": [],
+          "returnType": "IReadOnlyDictionary<string, DatabasePoolState>",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "ConnectionOpened",
+          "params": [
+            "connection",
+            "eventData"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "ConnectionOpenedAsync",
+          "params": [
+            "connection",
+            "eventData",
+            "cancellationToken"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "ConnectionClosed",
+          "params": [
+            "connection",
+            "eventData"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "ConnectionClosedAsync",
+          "params": [
+            "connection",
+            "eventData"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabasePoolState",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "DatabasePoolMonitor",
+          "methods": [
+            "DatabasePoolMonitor",
+            "Opened",
+            "Closed",
+            "Snapshot"
+          ],
+          "properties": [
+            "Writer",
+            "Reader",
+            "_gate",
+            "_max",
+            "_saturationRatio",
+            "_busy"
+          ],
+          "exported": true,
+          "lineCount": 52
+        },
+        {
+          "name": "DatabasePoolLeaseInterceptor",
+          "methods": [
+            "ConnectionOpened",
+            "ConnectionOpenedAsync",
+            "ConnectionClosed",
+            "ConnectionClosedAsync"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 26
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Data.Common",
+          "specifiers": [
+            "Common"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Diagnostics",
+          "specifiers": [
+            "Diagnostics"
+          ]
+        }
+      ],
+      "exports": [
+        "DatabasePoolState",
+        "Writer",
+        "Reader",
+        "DatabasePoolMonitor",
+        "Opened",
+        "Closed",
+        "Snapshot",
+        "DatabasePoolMonitor",
+        "ConnectionOpened",
+        "ConnectionOpenedAsync",
+        "ConnectionClosed",
+        "ConnectionClosedAsync",
+        "DatabasePoolLeaseInterceptor"
+      ],
+      "totalLines": 89,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Platform/DependencyReadiness.cs": {
+      "filePath": "src/ClinicApi/Platform/DependencyReadiness.cs",
+      "contentHash": "2a75c90aa19801da3a45dce3e84c0cccbb35fbb61bdf924bf7ef2bd14b4b2293",
+      "functions": [
+        {
+          "name": "CheckAsync",
+          "params": [
+            "version",
+            "ct"
+          ],
+          "returnType": "Task<ReadinessReport>",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "CheckDependencyAsync",
+          "params": [
+            "name",
+            "required",
+            "probe",
+            "ct"
+          ],
+          "returnType": "Task<DependencyHealth>",
+          "exported": false,
+          "lineCount": 52
+        },
+        {
+          "name": "ProbeDatabaseAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<ProbeOutcome>",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "ProbeRedisAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<ProbeOutcome>",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "PoolReport",
+          "params": [],
+          "returnType": "IReadOnlyDictionary<string, DatabasePoolReport>",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "TryEnterProbe",
+          "params": [
+            "name",
+            "now"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "RecordSuccess",
+          "params": [
+            "name"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "RecordFailure",
+          "params": [
+            "name",
+            "now"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "CurrentBreaker",
+          "params": [
+            "name"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabasePoolReport",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "DependencyHealth",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "ReadinessReport",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "Breaker",
+          "methods": [],
+          "properties": [
+            "Failures",
+            "OpenUntilUtc",
+            "HalfOpen"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "ProbeOutcome",
+          "methods": [],
+          "properties": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "DependencyReadiness",
+          "methods": [
+            "CheckAsync",
+            "CheckDependencyAsync",
+            "ProbeDatabaseAsync",
+            "ProbeRedisAsync",
+            "PoolReport",
+            "TryEnterProbe",
+            "RecordSuccess",
+            "RecordFailure",
+            "CurrentBreaker"
+          ],
+          "properties": [
+            "Database",
+            "Redis",
+            "_gate",
+            "_breakers",
+            "_failureThreshold",
+            "_breakDuration",
+            "_probeTimeout"
+          ],
+          "exported": true,
+          "lineCount": 189
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Diagnostics",
+          "specifiers": [
+            "Diagnostics"
+          ]
+        },
+        {
+          "source": "System.Text.Json.Serialization",
+          "specifiers": [
+            "Serialization"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        }
+      ],
+      "exports": [
+        "DatabasePoolReport",
+        "DependencyHealth",
+        "ReadinessReport",
+        "Database",
+        "Redis",
+        "CheckAsync",
+        "Failures",
+        "OpenUntilUtc",
+        "HalfOpen",
+        "DependencyReadiness"
+      ],
+      "totalLines": 215,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Platform/FeatureFlags.cs": {
@@ -3943,6 +5699,49 @@
         "FeatureFlags"
       ],
       "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Platform/HealthEndpoints.cs": {
+      "filePath": "src/ClinicApi/Platform/HealthEndpoints.cs",
+      "contentHash": "ba809ff7915cd661811ad93d91479f2db3f2d3fad4d3191e10fec7bf79dc24af",
+      "functions": [
+        {
+          "name": "MapHealthEndpoints",
+          "params": [
+            "app",
+            "version"
+          ],
+          "returnType": "IEndpointRouteBuilder",
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [
+        {
+          "name": "HealthEndpoints",
+          "methods": [
+            "MapHealthEndpoints"
+          ],
+          "properties": [
+            "JsonOptions"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        }
+      ],
+      "exports": [
+        "MapHealthEndpoints",
+        "HealthEndpoints"
+      ],
+      "totalLines": 25,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Platform/Observability.cs": {
@@ -4037,7 +5836,7 @@
     },
     "src/ClinicApi/Platform/OpenApiContract.cs": {
       "filePath": "src/ClinicApi/Platform/OpenApiContract.cs",
-      "contentHash": "db6388e57ac392680d17b73d35a6e1a0f197069180c1050770d7e1053f1c3aec",
+      "contentHash": "a5002e14ebcde61489e7049eb452d7fe91c6244c0aa71df2d53fc2a8495ddb0d",
       "functions": [
         {
           "name": "AddClinicOpenApi",
@@ -4046,7 +5845,7 @@
           ],
           "returnType": "IServiceCollection",
           "exported": true,
-          "lineCount": 49
+          "lineCount": 62
         }
       ],
       "classes": [
@@ -4057,7 +5856,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 52
+          "lineCount": 65
         }
       ],
       "imports": [
@@ -4078,7 +5877,47 @@
         "AddClinicOpenApi",
         "OpenApiContract"
       ],
-      "totalLines": 59,
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Platform/RedisConnection.cs": {
+      "filePath": "src/ClinicApi/Platform/RedisConnection.cs",
+      "contentHash": "dd597900f28299776038e3b425580464728aa12fd605a9f0071800ff34b3e8e8",
+      "functions": [
+        {
+          "name": "Parse",
+          "params": [
+            "connection"
+          ],
+          "returnType": "ConfigurationOptions",
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [
+        {
+          "name": "RedisConnection",
+          "methods": [
+            "Parse"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "imports": [
+        {
+          "source": "StackExchange.Redis",
+          "specifiers": [
+            "Redis"
+          ]
+        }
+      ],
+      "exports": [
+        "Parse",
+        "RedisConnection"
+      ],
+      "totalLines": 37,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Platform/Resilience.cs": {
@@ -4166,9 +6005,274 @@
       "totalLines": 56,
       "hasStructuralAnalysis": true
     },
+    "src/ClinicApi/Platform/SlotSearchCache.cs": {
+      "filePath": "src/ClinicApi/Platform/SlotSearchCache.cs",
+      "contentHash": "7253301042a0858f3a48bec90b23ae938d28e587021718460aa35e6803e7cd7d",
+      "functions": [
+        {
+          "name": "SlotSearchCache",
+          "params": [
+            "redis",
+            "scopes",
+            "configuration",
+            "clinicTime",
+            "logger"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "SearchAsync",
+          "params": [
+            "query",
+            "minVersion",
+            "ct"
+          ],
+          "returnType": "Task<SlotSearchResult>",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "PingAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<TimeSpan?>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "PingRedisAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<TimeSpan?>",
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "InvalidateAsync",
+          "params": [],
+          "returnType": "Task<long>",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "GetOrLoadAsync",
+          "params": [
+            "key",
+            "query",
+            "version",
+            "ct"
+          ],
+          "returnType": "Task<SlotSearchEntry>",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "RefreshInBackground",
+          "params": [
+            "key",
+            "query",
+            "version"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "LoadAndCacheAsync",
+          "params": [
+            "key",
+            "query",
+            "version"
+          ],
+          "returnType": "Task<SlotSearchEntry>",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "LoadFromDatabaseAsync",
+          "params": [
+            "query",
+            "version",
+            "ct"
+          ],
+          "returnType": "Task<SlotSearchEntry>",
+          "exported": false,
+          "lineCount": 52
+        },
+        {
+          "name": "TryGetVersionAsync",
+          "params": [],
+          "returnType": "Task<long?>",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "TryGetEntryAsync",
+          "params": [
+            "key"
+          ],
+          "returnType": "Task<SlotSearchEntry?>",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "TrySetEntryAsync",
+          "params": [
+            "key",
+            "entry"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "Key",
+          "params": [
+            "query"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "SlotSearchQuery",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "SlotSearchResult",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "SlotSearchEntry",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "SlotSearchCache",
+          "methods": [
+            "SlotSearchCache",
+            "SearchAsync",
+            "PingAsync",
+            "PingRedisAsync",
+            "InvalidateAsync",
+            "GetOrLoadAsync",
+            "RefreshInBackground",
+            "LoadAndCacheAsync",
+            "LoadFromDatabaseAsync",
+            "TryGetVersionAsync",
+            "TryGetEntryAsync",
+            "TrySetEntryAsync",
+            "Key"
+          ],
+          "properties": [
+            "VersionKey",
+            "JsonOptions",
+            "_redis",
+            "_scopes",
+            "_configuration",
+            "_clinicTime",
+            "_logger",
+            "_inflight",
+            "_freshSeconds",
+            "_staleSeconds",
+            "CacheControl"
+          ],
+          "exported": true,
+          "lineCount": 244
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Collections.Concurrent",
+          "specifiers": [
+            "Concurrent"
+          ]
+        },
+        {
+          "source": "System.Globalization",
+          "specifiers": [
+            "Globalization"
+          ]
+        },
+        {
+          "source": "System.Security.Cryptography",
+          "specifiers": [
+            "Cryptography"
+          ]
+        },
+        {
+          "source": "System.Text",
+          "specifiers": [
+            "Text"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Api",
+          "specifiers": [
+            "Api"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "StackExchange.Redis",
+          "specifiers": [
+            "Redis"
+          ]
+        }
+      ],
+      "exports": [
+        "SlotSearchQuery",
+        "SlotSearchResult",
+        "SlotSearchEntry",
+        "SlotSearchCache",
+        "CacheControl",
+        "SearchAsync",
+        "PingAsync",
+        "InvalidateAsync",
+        "SlotSearchCache"
+      ],
+      "totalLines": 278,
+      "hasStructuralAnalysis": true
+    },
     "src/ClinicApi/Program.cs": {
       "filePath": "src/ClinicApi/Program.cs",
-      "contentHash": "ace86319c79ab8fc146cef692006cfb3b8d07bc1de93f1a0c202b972d786b087",
+      "contentHash": "e60b251bb72e84969e049a50d03a3c51a08882827c99e3c8c197421388df8f6c",
       "functions": [],
       "classes": [
         {
@@ -4275,12 +6379,92 @@
           "specifiers": [
             "AspNetCore"
           ]
+        },
+        {
+          "source": "StackExchange.Redis",
+          "specifiers": [
+            "Redis"
+          ]
         }
       ],
       "exports": [
         "Program"
       ],
-      "totalLines": 185,
+      "totalLines": 227,
+      "hasStructuralAnalysis": true
+    },
+    "src/ClinicApi/Security/AuditTrail.cs": {
+      "filePath": "src/ClinicApi/Security/AuditTrail.cs",
+      "contentHash": "8a3a3f843f23232a1d3a5131de373fac69ea478aa25563fed36d0f64189ee2c8",
+      "functions": [
+        {
+          "name": "Add",
+          "params": [
+            "db",
+            "request",
+            "user",
+            "occurredAtUtc",
+            "action",
+            "resourceType",
+            "resourceId",
+            "patientId",
+            "details"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "classes": [
+        {
+          "name": "AuditTrail",
+          "methods": [
+            "Add"
+          ],
+          "properties": [
+            "JsonOptions"
+          ],
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Security.Claims",
+          "specifiers": [
+            "Claims"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "ClinicApi.Platform",
+          "specifiers": [
+            "Platform"
+          ]
+        }
+      ],
+      "exports": [
+        "Add",
+        "AuditTrail"
+      ],
+      "totalLines": 39,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Security/ClinicAuth.cs": {
@@ -4506,7 +6690,7 @@
     },
     "src/ClinicApi/Waitlist/NotificationSender.cs": {
       "filePath": "src/ClinicApi/Waitlist/NotificationSender.cs",
-      "contentHash": "98a39351b11b078fac816941fa3d05805824a1bf151f80da93db487b56676e10",
+      "contentHash": "30bdb3da5d84352290d14fc29d11b910da9101eab35c7f179d9c6dd41b779edc",
       "functions": [
         {
           "name": "SendAsync",
@@ -4526,7 +6710,7 @@
           ],
           "returnType": "Task",
           "exported": true,
-          "lineCount": 9
+          "lineCount": 10
         }
       ],
       "classes": [
@@ -4553,7 +6737,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 12
+          "lineCount": 13
         }
       ],
       "imports": [],
@@ -4563,7 +6747,7 @@
         "SendAsync",
         "LogNotificationSender"
       ],
-      "totalLines": 28,
+      "totalLines": 29,
       "hasStructuralAnalysis": true
     },
     "src/ClinicApi/Waitlist/WaitlistOutbox.cs": {
@@ -4748,22 +6932,22 @@
     },
     "src/ClinicApi/appsettings.json": {
       "filePath": "src/ClinicApi/appsettings.json",
-      "contentHash": "7e36d16f102abaa9ea99ff0d2ea047cfc072e04d924a6679c182a12debc4135d",
+      "contentHash": "e0906696c4ddc23e0f09709d26cebcf1b28b3d42cff43e0eb9bbfecf0544f737",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 56,
+      "totalLines": 83,
       "hasStructuralAnalysis": false
     },
     "src/ClinicApi/packages.lock.json": {
       "filePath": "src/ClinicApi/packages.lock.json",
-      "contentHash": "d474f05682691aba5991e17f7824fe173acc40aecb6903c54f5758fbcbb7582d",
+      "contentHash": "72cd07d623b9a819f02970780c4b4fe4e42998cd4626e896296e50f2ade28b20",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 751,
+      "totalLines": 771,
       "hasStructuralAnalysis": false
     },
     "terraform/.terraform.lock.hcl": {
@@ -4778,17 +6962,17 @@
     },
     "terraform/github.tf": {
       "filePath": "terraform/github.tf",
-      "contentHash": "8c28b27b7a961933dac33f1dd8ccb4ed4cbb0fd2b8fc5c58149d57f5b81c7a56",
+      "contentHash": "ea1c4c7772e21c50743274bb11cf11cb99d1a08d8d4a4237d496322f44414660",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 77,
+      "totalLines": 88,
       "hasStructuralAnalysis": false
     },
     "terraform/render.tf": {
       "filePath": "terraform/render.tf",
-      "contentHash": "6f87115224d5bb63604324bf4027daa8d4eefcad2b8acb369a3996bdee397047",
+      "contentHash": "201f5cfc7e061ae6022abfc6057c39c0585277c12b2cdae6d3c7f68be353204c",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -4808,7 +6992,7 @@
     },
     "tests/ClinicApi.IntegrationTests/AssistantApiTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/AssistantApiTests.cs",
-      "contentHash": "4b313a418bcc094bfc884fa066321fd9ef1116850f5e37a19c22bb6879b8618f",
+      "contentHash": "4dd329c66a44145d73d5bac97ecc11a3b382612ab4b71a44c1fb7e89b16ae5d1",
       "functions": [
         {
           "name": "AssistantApiFactory",
@@ -4817,7 +7001,7 @@
             "settings"
           ],
           "exported": true,
-          "lineCount": 41
+          "lineCount": 44
         },
         {
           "name": "CreateClient",
@@ -5003,7 +7187,7 @@
             "_patientId"
           ],
           "exported": true,
-          "lineCount": 64
+          "lineCount": 67
         },
         {
           "name": "StubGroqHandler",
@@ -5178,12 +7362,146 @@
         "AskAssistant_WithoutApiKeyWithDateFallsBackToSlotSearch",
         "AssistantApiTests"
       ],
-      "totalLines": 397,
+      "totalLines": 400,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.IntegrationTests/AuditRetentionTests.cs": {
+      "filePath": "tests/ClinicApi.IntegrationTests/AuditRetentionTests.cs",
+      "contentHash": "e0cef3cdf53e3ae66b4a443ab85a31ce23855bc196bde9c7e01c97b26e28dcd4",
+      "functions": [
+        {
+          "name": "AuditRetentionTests",
+          "params": [
+            "factory"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "BookingLifecycle_WritesAuditRowsForCreateViewAndCancel",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "WaitlistJoin_WritesAuditRow",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "AuditLog_RejectsUpdateAndDelete",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "RetentionPurge_QueuesBookingArchiveAndRemovesStaleRows",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 94
+        },
+        {
+          "name": "SeedBookingAsync",
+          "params": [],
+          "returnType": "Task<Seeded>",
+          "exported": false,
+          "lineCount": 13
+        }
+      ],
+      "classes": [
+        {
+          "name": "Seeded",
+          "methods": [],
+          "properties": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "AuditRetentionTests",
+          "methods": [
+            "AuditRetentionTests",
+            "BookingLifecycle_WritesAuditRowsForCreateViewAndCancel",
+            "WaitlistJoin_WritesAuditRow",
+            "AuditLog_RejectsUpdateAndDelete",
+            "RetentionPurge_QueuesBookingArchiveAndRemovesStaleRows",
+            "SeedBookingAsync"
+          ],
+          "properties": [
+            "_factory"
+          ],
+          "exported": true,
+          "lineCount": 198
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Net",
+          "specifiers": [
+            "Net"
+          ]
+        },
+        {
+          "source": "System.Net.Http.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection",
+          "specifiers": [
+            "DependencyInjection"
+          ]
+        },
+        {
+          "source": "Npgsql",
+          "specifiers": [
+            "Npgsql"
+          ]
+        }
+      ],
+      "exports": [
+        "AuditRetentionTests",
+        "BookingLifecycle_WritesAuditRowsForCreateViewAndCancel",
+        "WaitlistJoin_WritesAuditRow",
+        "AuditLog_RejectsUpdateAndDelete",
+        "RetentionPurge_QueuesBookingArchiveAndRemovesStaleRows",
+        "AuditRetentionTests"
+      ],
+      "totalLines": 210,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/AuthApiTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/AuthApiTests.cs",
-      "contentHash": "a99780926642f3fd0dbd99f46c6cdb978fa9bc388b96bcba12d4b5668820e0d7",
+      "contentHash": "2eba78b533d9e4bef7ef98f3f48331fced3235f20b27e7cb8d38e395d220a698",
       "functions": [
         {
           "name": "AuthApiTests",
@@ -5277,7 +7595,7 @@
           ],
           "returnType": "Task<Guid>",
           "exported": false,
-          "lineCount": 12
+          "lineCount": 16
         },
         {
           "name": "ProblemCode",
@@ -5319,7 +7637,7 @@
             "_factory"
           ],
           "exported": true,
-          "lineCount": 228
+          "lineCount": 232
         }
       ],
       "imports": [
@@ -5391,18 +7709,18 @@
         "Staff_CannotBookForPatients",
         "AuthApiTests"
       ],
-      "totalLines": 241,
+      "totalLines": 245,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/BookingApiTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/BookingApiTests.cs",
-      "contentHash": "c158415df7072ed9b91b21c69c1a1d0e5674ffb7acd16871ccd14d4e4128b9ec",
+      "contentHash": "e9816c3b6e86600f4cd268380cb916470702c3889dd4759f3cd38822db06ce25",
       "functions": [
         {
           "name": "ClinicApiFactory",
           "params": [],
           "exported": true,
-          "lineCount": 22
+          "lineCount": 27
         },
         {
           "name": "CreateReaderRole",
@@ -5442,14 +7760,44 @@
           "lineCount": 1
         },
         {
+          "name": "CreateHost",
+          "params": [
+            "environment",
+            "settings",
+            "configureServices"
+          ],
+          "returnType": "WebApplicationFactory<Program>",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
           "name": "CreateClient",
           "params": [
             "environment",
-            "settings"
+            "settings",
+            "configureServices"
           ],
           "returnType": "HttpClient",
           "exported": true,
-          "lineCount": 9
+          "lineCount": 5
+        },
+        {
+          "name": "PauseDatabaseAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "UnpauseDatabaseAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 1
         },
         {
           "name": "CreateScope",
@@ -5463,7 +7811,7 @@
           "params": [],
           "returnType": "void",
           "exported": true,
-          "lineCount": 5
+          "lineCount": 6
         },
         {
           "name": "BookingApiTests",
@@ -5555,16 +7903,20 @@
             "CreateClient",
             "CreatePatientClient",
             "CreateStaffClient",
+            "CreateHost",
             "CreateClient",
+            "PauseDatabaseAsync",
+            "UnpauseDatabaseAsync",
             "CreateScope",
             "Dispose"
           ],
           "properties": [
             "_postgres",
+            "_redis",
             "_factory"
           ],
           "exported": true,
-          "lineCount": 84
+          "lineCount": 106
         },
         {
           "name": "Seeded",
@@ -5678,6 +8030,12 @@
           "specifiers": [
             "PostgreSql"
           ]
+        },
+        {
+          "source": "Testcontainers.Redis",
+          "specifiers": [
+            "Redis"
+          ]
         }
       ],
       "exports": [
@@ -5685,7 +8043,10 @@
         "CreateClient",
         "CreatePatientClient",
         "CreateStaffClient",
+        "CreateHost",
         "CreateClient",
+        "PauseDatabaseAsync",
+        "UnpauseDatabaseAsync",
         "CreateScope",
         "Dispose",
         "ClinicApiFactory",
@@ -5698,17 +8059,274 @@
         "Slots_InvalidDateReturnsProblem",
         "BookingApiTests"
       ],
-      "totalLines": 251,
+      "totalLines": 274,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.IntegrationTests/BookingArchiveTests.cs": {
+      "filePath": "tests/ClinicApi.IntegrationTests/BookingArchiveTests.cs",
+      "contentHash": "327b0fe1d20522ffbdc28904a5262c51a059d77c1511c8cc363301b8474b5258",
+      "functions": [
+        {
+          "name": "BookingArchiveTests",
+          "params": [
+            "factory"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "Bookings_ArePartitionedBySlotMonth",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "Reschedule_AcrossMonths_MovesBookingToTargetPartition",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 45
+        },
+        {
+          "name": "ArchiveJob_MovesClosedPartitionAndReportsProgress",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 95
+        }
+      ],
+      "classes": [
+        {
+          "name": "BookingArchiveTests",
+          "methods": [
+            "BookingArchiveTests",
+            "Bookings_ArePartitionedBySlotMonth",
+            "Reschedule_AcrossMonths_MovesBookingToTargetPartition",
+            "ArchiveJob_MovesClosedPartitionAndReportsProgress"
+          ],
+          "properties": [
+            "_factory"
+          ],
+          "exported": true,
+          "lineCount": 186
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Net",
+          "specifiers": [
+            "Net"
+          ]
+        },
+        {
+          "source": "System.Net.Http.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection",
+          "specifiers": [
+            "DependencyInjection"
+          ]
+        }
+      ],
+      "exports": [
+        "BookingArchiveTests",
+        "Bookings_ArePartitionedBySlotMonth",
+        "Reschedule_AcrossMonths_MovesBookingToTargetPartition",
+        "ArchiveJob_MovesClosedPartitionAndReportsProgress",
+        "BookingArchiveTests"
+      ],
+      "totalLines": 197,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.IntegrationTests/BookingConcurrencyTests.cs": {
+      "filePath": "tests/ClinicApi.IntegrationTests/BookingConcurrencyTests.cs",
+      "contentHash": "0ebc4d56a2628c2eb03287a241a82e8fe63b7427cf9ed75fd84e90d62b943185",
+      "functions": [
+        {
+          "name": "BookingConcurrencyTests",
+          "params": [
+            "factory"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "ConcurrentBookings_OnlyOneSucceeds",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "Reschedule_WithCurrentIfMatch_MovesBookingAndIncrementsVersion",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "Reschedule_ToBookedSlot_ReturnsConflictAndKeepsOriginalBooking",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "Reschedule_WithoutIfMatch_ReturnsPreconditionRequired",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "PostBookingAsync",
+          "params": [
+            "client",
+            "slotId",
+            "patientId"
+          ],
+          "returnType": "Task<HttpResponseMessage>",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "ProblemCode",
+          "params": [
+            "response"
+          ],
+          "returnType": "Task<string?>",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "SeedAsync",
+          "params": [
+            "slotCount",
+            "patientCount"
+          ],
+          "returnType": "Task<Seeded>",
+          "exported": false,
+          "lineCount": 24
+        }
+      ],
+      "classes": [
+        {
+          "name": "Seeded",
+          "methods": [],
+          "properties": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "BookingConcurrencyTests",
+          "methods": [
+            "BookingConcurrencyTests",
+            "ConcurrentBookings_OnlyOneSucceeds",
+            "Reschedule_WithCurrentIfMatch_MovesBookingAndIncrementsVersion",
+            "Reschedule_ToBookedSlot_ReturnsConflictAndKeepsOriginalBooking",
+            "Reschedule_WithoutIfMatch_ReturnsPreconditionRequired",
+            "PostBookingAsync",
+            "ProblemCode",
+            "SeedAsync"
+          ],
+          "properties": [
+            "_factory"
+          ],
+          "exported": true,
+          "lineCount": 169
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Net",
+          "specifiers": [
+            "Net"
+          ]
+        },
+        {
+          "source": "System.Net.Http.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection",
+          "specifiers": [
+            "DependencyInjection"
+          ]
+        }
+      ],
+      "exports": [
+        "BookingConcurrencyTests",
+        "ConcurrentBookings_OnlyOneSucceeds",
+        "Reschedule_WithCurrentIfMatch_MovesBookingAndIncrementsVersion",
+        "Reschedule_ToBookedSlot_ReturnsConflictAndKeepsOriginalBooking",
+        "Reschedule_WithoutIfMatch_ReturnsPreconditionRequired",
+        "BookingConcurrencyTests"
+      ],
+      "totalLines": 180,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj": {
       "filePath": "tests/ClinicApi.IntegrationTests/ClinicApi.IntegrationTests.csproj",
-      "contentHash": "db05aad9e501bbf31979731be78d82c2974365a8731472af4e57caa09a29cd55",
+      "contentHash": "917cb3897c3b3e0287294aed6a4b8e7747304a838658a6ccdc5494dd9689136e",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 27,
+      "totalLines": 28,
       "hasStructuralAnalysis": false
     },
     "tests/ClinicApi.IntegrationTests/ExpandContractMigrationTests.cs": {
@@ -5837,7 +8455,7 @@
     },
     "tests/ClinicApi.IntegrationTests/ObservabilityTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/ObservabilityTests.cs",
-      "contentHash": "207f2f9b2fd51046f0cdd66eef6a0a049ed44d811f14e175d538af3d25ab49f9",
+      "contentHash": "120e784e47448b0f8b01e596312711239c3c136afe5a7dcab375a5e6b904dbf9",
       "functions": [
         {
           "name": "ObservabilityTests",
@@ -5874,6 +8492,27 @@
           "returnType": "Task",
           "exported": true,
           "lineCount": 35
+        },
+        {
+          "name": "Health_Ready_ReportsEachDependencyAndPools",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "Health_DatabasePoolSaturation_DegradesThenRecovers",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 55
+        },
+        {
+          "name": "Health_DatabaseOutage_StaysLiveThenRecovers",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 59
         }
       ],
       "classes": [
@@ -5884,13 +8523,16 @@
             "Response_WithoutCorrelationId_GetsOne",
             "Response_WithValidCorrelationId_EchoesIt",
             "Response_WithUnsafeCorrelationId_GetsNewId",
-            "SuccessfulBooking_IncrementsBookingsCreated"
+            "SuccessfulBooking_IncrementsBookingsCreated",
+            "Health_Ready_ReportsEachDependencyAndPools",
+            "Health_DatabasePoolSaturation_DegradesThenRecovers",
+            "Health_DatabaseOutage_StaysLiveThenRecovers"
           ],
           "properties": [
             "_factory"
           ],
           "exported": true,
-          "lineCount": 76
+          "lineCount": 216
         }
       ],
       "imports": [
@@ -5901,7 +8543,19 @@
           ]
         },
         {
+          "source": "System.Net",
+          "specifiers": [
+            "Net"
+          ]
+        },
+        {
           "source": "System.Net.Http.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
           "specifiers": [
             "Json"
           ]
@@ -5931,6 +8585,12 @@
           ]
         },
         {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
           "source": "Microsoft.Extensions.DependencyInjection",
           "specifiers": [
             "DependencyInjection"
@@ -5943,14 +8603,17 @@
         "Response_WithValidCorrelationId_EchoesIt",
         "Response_WithUnsafeCorrelationId_GetsNewId",
         "SuccessfulBooking_IncrementsBookingsCreated",
+        "Health_Ready_ReportsEachDependencyAndPools",
+        "Health_DatabasePoolSaturation_DegradesThenRecovers",
+        "Health_DatabaseOutage_StaysLiveThenRecovers",
         "ObservabilityTests"
       ],
-      "totalLines": 87,
+      "totalLines": 230,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/OpenApiTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/OpenApiTests.cs",
-      "contentHash": "c8223b0bc556a39b82be553979f7de3cffdd067cf02ebfc2732661a51c9ed3e2",
+      "contentHash": "ca5e2059e1ed0614d93db2a6331b25c1e017537c52103a5efd708e406c7c5e19",
       "functions": [
         {
           "name": "OpenApiTests",
@@ -5965,7 +8628,7 @@
           "params": [],
           "returnType": "Task",
           "exported": true,
-          "lineCount": 31
+          "lineCount": 36
         }
       ],
       "classes": [
@@ -5979,7 +8642,7 @@
             "_factory"
           ],
           "exported": true,
-          "lineCount": 38
+          "lineCount": 43
         }
       ],
       "imports": [
@@ -6007,7 +8670,7 @@
         "Document_DescribesEveryV1RouteAndTheBookingContract",
         "OpenApiTests"
       ],
-      "totalLines": 45,
+      "totalLines": 50,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/ReleaseSafetyTests.cs": {
@@ -6080,14 +8743,14 @@
     },
     "tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/RequestDeadlineTests.cs",
-      "contentHash": "a1bcf4daee525caa4fb7dbd7cd776e2b9328dd3bcf1798472d281b7c351f4158",
+      "contentHash": "3142f0d5517ed52ab578fc9ee4f00db7400ba75e1205b6c1b090272cfdc7eaa9",
       "functions": [
         {
           "name": "SlowDatabase_IsCutOffAtRequestDeadline",
           "params": [],
           "returnType": "Task",
           "exported": true,
-          "lineCount": 56
+          "lineCount": 58
         }
       ],
       "classes": [
@@ -6098,7 +8761,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 59
+          "lineCount": 61
         }
       ],
       "imports": [
@@ -6143,12 +8806,12 @@
         "SlowDatabase_IsCutOffAtRequestDeadline",
         "RequestDeadlineTests"
       ],
-      "totalLines": 69,
+      "totalLines": 71,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/SameDayCutoffTests.cs",
-      "contentHash": "bdaaae7f78438fcf818910f07213055e8defcefa1455ee4783d63276d6c3e117",
+      "contentHash": "e522899a6e51952c97ab94490eb49db22054e46bf6dcb6971130abd20749227b",
       "functions": [
         {
           "name": "SameDayCutoffTests",
@@ -6178,6 +8841,72 @@
           "returnType": "Task",
           "exported": true,
           "lineCount": 8
+        },
+        {
+          "name": "Slots_SpringForwardDay_UsesClinicLocalDateBoundaries",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "Slots_FallBackDay_IncludesTheRepeatedAndLateLocalHours",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "Slots_SameDayCutoff_UsesInjectedClock",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "NewYorkSettings",
+          "params": [],
+          "returnType": "Dictionary<string, string?>",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "SearchAsync",
+          "params": [
+            "client",
+            "date",
+            "doctorId"
+          ],
+          "returnType": "Task<JsonElement>",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "SeedAsync",
+          "params": [],
+          "returnType": "Task<SeededSlots>",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "Utc",
+          "params": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute"
+          ],
+          "returnType": "DateTime",
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "GetUtcNow",
+          "params": [],
+          "returnType": "DateTimeOffset",
+          "exported": true,
+          "lineCount": 1
         },
         {
           "name": "Cutoff",
@@ -6210,12 +8939,35 @@
       ],
       "classes": [
         {
+          "name": "SeededSlots",
+          "methods": [],
+          "properties": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "FixedTime",
+          "methods": [
+            "GetUtcNow"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
           "name": "SameDayCutoffTests",
           "methods": [
             "SameDayCutoffTests",
             "Slots_KeepPastSlotWhenTheFlagIsOff",
             "Slots_HidePastSlotWhenTheFlagIsOn",
             "Slots_KeepPastSlotWhenTheKillSwitchIsOff",
+            "Slots_SpringForwardDay_UsesClinicLocalDateBoundaries",
+            "Slots_FallBackDay_IncludesTheRepeatedAndLateLocalHours",
+            "Slots_SameDayCutoff_UsesInjectedClock",
+            "NewYorkSettings",
+            "SearchAsync",
+            "SeedAsync",
+            "Utc",
             "Cutoff",
             "SeedPastSlotAsync",
             "TotalAsync"
@@ -6224,7 +8976,7 @@
             "_factory"
           ],
           "exported": true,
-          "lineCount": 62
+          "lineCount": 168
         }
       ],
       "imports": [
@@ -6275,6 +9027,12 @@
           "specifiers": [
             "DependencyInjection"
           ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection.Extensions",
+          "specifiers": [
+            "Extensions"
+          ]
         }
       ],
       "exports": [
@@ -6282,9 +9040,13 @@
         "Slots_KeepPastSlotWhenTheFlagIsOff",
         "Slots_HidePastSlotWhenTheFlagIsOn",
         "Slots_KeepPastSlotWhenTheKillSwitchIsOff",
+        "Slots_SpringForwardDay_UsesClinicLocalDateBoundaries",
+        "Slots_FallBackDay_IncludesTheRepeatedAndLateLocalHours",
+        "Slots_SameDayCutoff_UsesInjectedClock",
+        "GetUtcNow",
         "SameDayCutoffTests"
       ],
-      "totalLines": 74,
+      "totalLines": 181,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/SecurityHeadersTests.cs": {
@@ -6376,9 +9138,265 @@
       "totalLines": 58,
       "hasStructuralAnalysis": true
     },
+    "tests/ClinicApi.IntegrationTests/SlotSearchCacheTests.cs": {
+      "filePath": "tests/ClinicApi.IntegrationTests/SlotSearchCacheTests.cs",
+      "contentHash": "a160f84b7b9defd93fbbf300bf1dc21844a437844349b4cd09c54a1375dcebe6",
+      "functions": [
+        {
+          "name": "SlotSearchCacheTests",
+          "params": [
+            "factory"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "RepeatedSearch_ReturnsCachedResponseAndNotModified",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "Booking_InvalidatesCachedSearchAndReturnsNewerVersion",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 35
+        },
+        {
+          "name": "ColdConcurrentSearches_HitDatabaseOnce",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "StaleSearch_IsServedWhileRefreshingInBackground",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 45
+        },
+        {
+          "name": "InvalidMinVersion_ReturnsProblem",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "TotalAsync",
+          "params": [
+            "response"
+          ],
+          "returnType": "Task<int>",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "Url",
+          "params": [
+            "date"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "SeedAsync",
+          "params": [
+            "daysAhead"
+          ],
+          "returnType": "Task<Seeded>",
+          "exported": false,
+          "lineCount": 15
+        }
+      ],
+      "classes": [
+        {
+          "name": "Seeded",
+          "methods": [],
+          "properties": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "SlotSearchCacheTests",
+          "methods": [
+            "SlotSearchCacheTests",
+            "RepeatedSearch_ReturnsCachedResponseAndNotModified",
+            "Booking_InvalidatesCachedSearchAndReturnsNewerVersion",
+            "ColdConcurrentSearches_HitDatabaseOnce",
+            "StaleSearch_IsServedWhileRefreshingInBackground",
+            "InvalidMinVersion_ReturnsProblem",
+            "TotalAsync",
+            "Url",
+            "SeedAsync"
+          ],
+          "properties": [
+            "_factory"
+          ],
+          "exported": true,
+          "lineCount": 184
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Diagnostics.Metrics",
+          "specifiers": [
+            "Metrics"
+          ]
+        },
+        {
+          "source": "System.Globalization",
+          "specifiers": [
+            "Globalization"
+          ]
+        },
+        {
+          "source": "System.Net",
+          "specifiers": [
+            "Net"
+          ]
+        },
+        {
+          "source": "System.Net.Http.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "System.Text.Json",
+          "specifiers": [
+            "Json"
+          ]
+        },
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "ClinicApi.Platform",
+          "specifiers": [
+            "Platform"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection",
+          "specifiers": [
+            "DependencyInjection"
+          ]
+        }
+      ],
+      "exports": [
+        "SlotSearchCacheTests",
+        "RepeatedSearch_ReturnsCachedResponseAndNotModified",
+        "Booking_InvalidatesCachedSearchAndReturnsNewerVersion",
+        "ColdConcurrentSearches_HitDatabaseOnce",
+        "StaleSearch_IsServedWhileRefreshingInBackground",
+        "InvalidMinVersion_ReturnsProblem",
+        "SlotSearchCacheTests"
+      ],
+      "totalLines": 198,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.IntegrationTests/SlotSearchIndexTests.cs": {
+      "filePath": "tests/ClinicApi.IntegrationTests/SlotSearchIndexTests.cs",
+      "contentHash": "5ab77c3d7268879dea8a4aba4f32b1328b30001bd1e14a46df8c713b9ec965e5",
+      "functions": [
+        {
+          "name": "SlotSearchIndexTests",
+          "params": [
+            "factory"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "SlotSearchPlans_UsePartialAvailabilityIndexes",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "ExplainAsync",
+          "params": [
+            "db",
+            "query"
+          ],
+          "returnType": "Task<List<string>>",
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "SlotSearchIndexTests",
+          "methods": [
+            "SlotSearchIndexTests",
+            "SlotSearchPlans_UsePartialAvailabilityIndexes",
+            "ExplainAsync"
+          ],
+          "properties": [
+            "_factory"
+          ],
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore.Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.DependencyInjection",
+          "specifiers": [
+            "DependencyInjection"
+          ]
+        }
+      ],
+      "exports": [
+        "SlotSearchIndexTests",
+        "SlotSearchPlans_UsePartialAvailabilityIndexes",
+        "SlotSearchIndexTests"
+      ],
+      "totalLines": 66,
+      "hasStructuralAnalysis": true
+    },
     "tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs": {
       "filePath": "tests/ClinicApi.IntegrationTests/StartupMigrationsTests.cs",
-      "contentHash": "c1d62358bd1f7916fe9ccde7ab4f4e8cec5a50a158d1737714b03a1454fdb7ee",
+      "contentHash": "3fe8ae9ffd4eb2392436ca00db669a7d12c5b0e462eb424c596e477e34ba5a91",
       "functions": [
         {
           "name": "InitializeAsync",
@@ -6399,7 +9417,7 @@
           "params": [],
           "returnType": "WebApplicationFactory<Program>",
           "exported": false,
-          "lineCount": 17
+          "lineCount": 19
         },
         {
           "name": "TwoInstancesStartingTogether_BothServeOnceTheSchemaIsMigrated",
@@ -6423,7 +9441,7 @@
             "_hosts"
           ],
           "exported": true,
-          "lineCount": 50
+          "lineCount": 52
         }
       ],
       "imports": [
@@ -6464,7 +9482,7 @@
         "TwoInstancesStartingTogether_BothServeOnceTheSchemaIsMigrated",
         "StartupMigrationsTests"
       ],
-      "totalLines": 59,
+      "totalLines": 61,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.IntegrationTests/TestAuth.cs": {
@@ -6822,12 +9840,12 @@
     },
     "tests/ClinicApi.IntegrationTests/packages.lock.json": {
       "filePath": "tests/ClinicApi.IntegrationTests/packages.lock.json",
-      "contentHash": "6a991f742e71dffcce5ba4134e9cbf70e6058fab5d95fed1a19427ee7207b899",
+      "contentHash": "819fea0834dfa6252c05c0fcae87a1437c33c491777a35739f69d40fea13d671",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 1078,
+      "totalLines": 1108,
       "hasStructuralAnalysis": false
     },
     "tests/ClinicApi.Tests/AssistantBudgetTests.cs": {
@@ -7537,6 +10555,212 @@
       "totalLines": 27,
       "hasStructuralAnalysis": true
     },
+    "tests/ClinicApi.Tests/ClinicTimeTests.cs": {
+      "filePath": "tests/ClinicApi.Tests/ClinicTimeTests.cs",
+      "contentHash": "bee8d4ce74bccf0e8b59c2205df4a5784518eb2e33adab542ba0b5f653e67b8b",
+      "functions": [
+        {
+          "name": "DayRangeUtc_SpringForwardDayIs23Hours",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "DayRangeUtc_FallBackDayIs25Hours",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "LocalDate_UsesClinicTimeZone",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "UtcNow_UsesInjectedClock",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "ForDate_IncludesSlotsInsideClinicLocalDayAcrossSpringForward",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "DayRangeUtc_ManilaDayIs24Hours",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "FromConfiguration_DefaultsToManilaAndRejectsUnknownZone",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "Slot",
+          "params": [
+            "startsAtUtc"
+          ],
+          "returnType": "Slot",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "Utc",
+          "params": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute"
+          ],
+          "returnType": "DateTime",
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "GetUtcNow",
+          "params": [],
+          "returnType": "DateTimeOffset",
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "FixedTime",
+          "methods": [
+            "GetUtcNow"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "ClinicTimeTests",
+          "methods": [
+            "DayRangeUtc_SpringForwardDayIs23Hours",
+            "DayRangeUtc_FallBackDayIs25Hours",
+            "LocalDate_UsesClinicTimeZone",
+            "UtcNow_UsesInjectedClock",
+            "ForDate_IncludesSlotsInsideClinicLocalDayAcrossSpringForward",
+            "DayRangeUtc_ManilaDayIs24Hours",
+            "FromConfiguration_DefaultsToManilaAndRejectsUnknownZone",
+            "Slot",
+            "Utc"
+          ],
+          "properties": [
+            "NewYork",
+            "DoctorId"
+          ],
+          "exported": true,
+          "lineCount": 101
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Domain",
+          "specifiers": [
+            "Domain"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.Configuration",
+          "specifiers": [
+            "Configuration"
+          ]
+        }
+      ],
+      "exports": [
+        "DayRangeUtc_SpringForwardDayIs23Hours",
+        "DayRangeUtc_FallBackDayIs25Hours",
+        "LocalDate_UsesClinicTimeZone",
+        "UtcNow_UsesInjectedClock",
+        "ForDate_IncludesSlotsInsideClinicLocalDayAcrossSpringForward",
+        "DayRangeUtc_ManilaDayIs24Hours",
+        "FromConfiguration_DefaultsToManilaAndRejectsUnknownZone",
+        "GetUtcNow",
+        "ClinicTimeTests"
+      ],
+      "totalLines": 107,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.Tests/DatabasePoolMonitorTests.cs": {
+      "filePath": "tests/ClinicApi.Tests/DatabasePoolMonitorTests.cs",
+      "contentHash": "24f7c8b8ea5af7f35b742193e1811ab236777068a543627aa35e5d3f03eef697",
+      "functions": [
+        {
+          "name": "Snapshot_MarksPoolSaturatedAtConfiguredRatio",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "Closed_ClearsSaturationWithoutGoingNegative",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "Config",
+          "params": [
+            "max",
+            "ratio"
+          ],
+          "returnType": "IConfiguration",
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabasePoolMonitorTests",
+          "methods": [
+            "Snapshot_MarksPoolSaturatedAtConfiguredRatio",
+            "Closed_ClearsSaturationWithoutGoingNegative",
+            "Config"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Platform",
+          "specifiers": [
+            "Platform"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.Configuration",
+          "specifiers": [
+            "Configuration"
+          ]
+        }
+      ],
+      "exports": [
+        "Snapshot_MarksPoolSaturatedAtConfiguredRatio",
+        "Closed_ClearsSaturationWithoutGoingNegative",
+        "DatabasePoolMonitorTests"
+      ],
+      "totalLines": 53,
+      "hasStructuralAnalysis": true
+    },
     "tests/ClinicApi.Tests/FeatureFlagsTests.cs": {
       "filePath": "tests/ClinicApi.Tests/FeatureFlagsTests.cs",
       "contentHash": "e1ce667fd16fec48fe96a1ecd039ce4a079489cecdc844d116c107ca07bb1441",
@@ -7660,6 +10884,62 @@
         "FeatureFlagsTests"
       ],
       "totalLines": 84,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ClinicApi.Tests/RedisConnectionTests.cs": {
+      "filePath": "tests/ClinicApi.Tests/RedisConnectionTests.cs",
+      "contentHash": "84ea08ae85c8c5713b1dd38049dcf504d9ef9381ca4b2d6d055b599ea03f61c3",
+      "functions": [
+        {
+          "name": "RedissUrl_SetsSslEndpointAndCredentials",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "PasswordOnlyUrl_LeavesUserUnset",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "HostAndPortConfig_IsParsed",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "RedisConnectionTests",
+          "methods": [
+            "RedissUrl_SetsSslEndpointAndCredentials",
+            "PasswordOnlyUrl_LeavesUserUnset",
+            "HostAndPortConfig_IsParsed"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 40
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Platform",
+          "specifiers": [
+            "Platform"
+          ]
+        }
+      ],
+      "exports": [
+        "RedissUrl_SetsSslEndpointAndCredentials",
+        "PasswordOnlyUrl_LeavesUserUnset",
+        "HostAndPortConfig_IsParsed",
+        "RedisConnectionTests"
+      ],
+      "totalLines": 45,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.Tests/ResilienceTests.cs": {
@@ -7793,7 +11073,7 @@
     },
     "tests/ClinicApi.Tests/SlotSearchTests.cs": {
       "filePath": "tests/ClinicApi.Tests/SlotSearchTests.cs",
-      "contentHash": "2243fa2443fdd2e042be2a0d1bffd012f1cbdde3c792c2d713bae7fa7bfa9414",
+      "contentHash": "caa56e1cd64ae33335092411f9e1e5b25643a60022379875208b4eb746d9e9a4",
       "functions": [
         {
           "name": "SlotAt",
@@ -7906,10 +11186,11 @@
           "properties": [
             "Day",
             "DrA",
-            "DrB"
+            "DrB",
+            "Utc"
           ],
           "exported": true,
-          "lineCount": 131
+          "lineCount": 132
         }
       ],
       "imports": [
@@ -7934,7 +11215,7 @@
         "NotBefore_KeepsTheSlotExactlyAtTheCutoff",
         "SlotSearchTests"
       ],
-      "totalLines": 136,
+      "totalLines": 137,
       "hasStructuralAnalysis": true
     },
     "tests/ClinicApi.Tests/TextEmbedderTests.cs": {
@@ -8004,34 +11285,82 @@
       "totalLines": 39,
       "hasStructuralAnalysis": true
     },
+    "tests/ClinicApi.Tests/TransactionRetryTests.cs": {
+      "filePath": "tests/ClinicApi.Tests/TransactionRetryTests.cs",
+      "contentHash": "deb95d5262a0b27cebaae72b854e335fe2acedc1b670f429d972bc9bc148459e",
+      "functions": [
+        {
+          "name": "RunAsync_RetriesSerializationFailure",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "RunAsync_DoesNotRetryOtherFailures",
+          "params": [],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "IsRetryable_FindsWrappedDeadlock",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "TransactionRetryTests",
+          "methods": [
+            "RunAsync_RetriesSerializationFailure",
+            "RunAsync_DoesNotRetryOtherFailures",
+            "IsRetryable_FindsWrappedDeadlock"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 51
+        }
+      ],
+      "imports": [
+        {
+          "source": "ClinicApi.Data",
+          "specifiers": [
+            "Data"
+          ]
+        },
+        {
+          "source": "Microsoft.EntityFrameworkCore",
+          "specifiers": [
+            "EntityFrameworkCore"
+          ]
+        },
+        {
+          "source": "Npgsql",
+          "specifiers": [
+            "Npgsql"
+          ]
+        }
+      ],
+      "exports": [
+        "RunAsync_RetriesSerializationFailure",
+        "RunAsync_DoesNotRetryOtherFailures",
+        "IsRetryable_FindsWrappedDeadlock",
+        "TransactionRetryTests"
+      ],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
     "tests/ClinicApi.Tests/packages.lock.json": {
       "filePath": "tests/ClinicApi.Tests/packages.lock.json",
-      "contentHash": "46ca7ab61ebb44f589a336d20f503871bb7996d435a19ff47ef8637b8375b00d",
+      "contentHash": "dfe9035b2c0e01d4fc773eb6bda55c389ac45b1b59c37e8ffb9025c9abce80c6",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 823,
-      "hasStructuralAnalysis": false
-    },
-    ".githooks/post-commit": {
-      "filePath": ".githooks/post-commit",
-      "contentHash": "6c65dd78c6a41e5fc04a8b6a7d6b602c790ca5bc936bce6a7b5a426660e64dec",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 15,
-      "hasStructuralAnalysis": false
-    },
-    "docs/adr/0010-relax-agent-permissions.md": {
-      "filePath": "docs/adr/0010-relax-agent-permissions.md",
-      "contentHash": "414d04b7982fe20ed1acf4af7adf2d4d3763eb7a37400a83a38f3ac5095bcc4b",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 56,
+      "totalLines": 844,
       "hasStructuralAnalysis": false
     }
   }
