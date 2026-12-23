@@ -28,6 +28,7 @@ builder.Services.AddSingleton(services => ClinicTime.FromConfiguration(
     services.GetRequiredService<IConfiguration>()));
 builder.Services.AddClinicAuth(builder.Configuration);
 builder.Services.AddClinicResilience(builder.Configuration);
+builder.Services.AddClinicResponseCompression();
 builder.Services.AddGroqAssistant(builder.Configuration);
 builder.AddClinicObservability();
 builder.Services.AddSingleton<INotificationSender, LogNotificationSender>();
@@ -113,6 +114,7 @@ var clinicTime = app.Services.GetRequiredService<ClinicTime>();
 _ = app.Services.GetRequiredService<AuthTokenIssuer>();
 
 ForwardedHeadersSetup.Use(app, builder.Configuration);
+app.UseClinicResponseCompression();
 app.UseClinicObservability();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExceptionHandler(new ExceptionHandlerOptions

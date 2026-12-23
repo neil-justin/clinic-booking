@@ -20,7 +20,10 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnviron
             if (!environment.IsDevelopment() || context.Request.IsHttps)
                 headers["Strict-Transport-Security"] = HstsValue;
 
-            if (context.Request.Path.StartsWithSegments("/v1/auth"))
+            var isPublicSlotSearch = HttpMethods.IsGet(context.Request.Method) &&
+                context.Request.Path.StartsWithSegments("/v1/slots") &&
+                headers.ContainsKey("Cache-Control");
+            if (context.Request.Path.StartsWithSegments("/v1") && !isPublicSlotSearch)
                 headers["Cache-Control"] = "no-store";
 
             // the Scalar UI in Development needs its own scripts and styles
