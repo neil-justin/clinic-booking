@@ -1,37 +1,41 @@
+using ClinicApi.Data;
+using ClinicApi.Domain;
+using Microsoft.EntityFrameworkCore;
+
 namespace ClinicApi.Assistant;
 
 /// <summary>Tracks each caller's assistant token spend for the current UTC day.</summary>
-public sealed class AssistantBudget(IConfiguration configuration, TimeProvider timeProvider)
+public sealed class AssistantBudget(ClinicDbContext db, IConfiguration configuration, TimeProvider timeProvider)
 {
     private readonly int _dailyTokenLimit = configuration.GetValue("Assistant:DailyTokenLimit", 5000);
-    private readonly object _gate = new();
-    private readonly Dictionary<string, (DateOnly Day, int Used)> _usage = new();
 
-    public bool IsExhausted(string caller) => Remaining(caller) <= 0;
+    public async Task<bool> IsExhaustedAsync(string caller, CancellationToken ct) =>
+        await RemainingAsync(caller, ct) <= 0;
 
-    public int Remaining(string caller)
+    public async Task<int> RemainingAsync(string caller, CancellationToken ct)
     {
         if (_dailyTokenLimit <= 0)
             return int.MaxValue;
-        lock (_gate)
-        {
-            var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-            return _usage.TryGetValue(caller, out var entry) && entry.Day == today
-                ? Math.Max(0, _dailyTokenLimit - entry.Used)
-                : _dailyTokenLimit;
-        }
+        var today = Today();
+        var used = await db.AssistantDailyUsage.AsNoTracking()
+            .Where(usage => usage.Caller == caller && usage.DayUtc == today)
+            .Select(usage => (int?)usage.UsedTokens)
+            .SingleOrDefaultAsync(ct)
+            .WaitAsync(ct);
+        return Math.Max(0, _dailyTokenLimit - used.GetValueOrDefault());
     }
 
-    public void Record(string caller, int tokens)
+    public async Task RecordAsync(string caller, int tokens, CancellationToken ct)
     {
         if (_dailyTokenLimit <= 0 || tokens <= 0)
             return;
-        lock (_gate)
-        {
-            var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-            var used = _usage.TryGetValue(caller, out var entry) && entry.Day == today ? entry.Used : 0;
-            _usage[caller] = (today, used + tokens);
-        }
+        var today = Today();
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "AssistantDailyUsage" ("Caller", "DayUtc", "UsedTokens")
+            VALUES ({caller}, {today}, {tokens})
+            ON CONFLICT ("Caller", "DayUtc")
+            DO UPDATE SET "UsedTokens" = "AssistantDailyUsage"."UsedTokens" + EXCLUDED."UsedTokens"
+            """, ct).WaitAsync(ct);
     }
 
     public TimeSpan TimeUntilReset()
@@ -39,6 +43,8 @@ public sealed class AssistantBudget(IConfiguration configuration, TimeProvider t
         var now = timeProvider.GetUtcNow();
         return new DateTimeOffset(now.UtcDateTime.Date.AddDays(1), TimeSpan.Zero) - now;
     }
+
+    private DateOnly Today() => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
 }
 
 /// <summary>Keys assistant rate limits and budgets by the authenticated user.</summary>

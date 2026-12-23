@@ -55,6 +55,22 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("BookingsArchive", (string)null);
                 });
 
+            modelBuilder.Entity("ClinicApi.Domain.AssistantDailyUsage", b =>
+                {
+                    b.Property<string>("Caller")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("DayUtc")
+                        .HasColumnType("date");
+
+                    b.Property<int>("UsedTokens")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Caller", "DayUtc");
+
+                    b.ToTable("AssistantDailyUsage");
+                });
+
             modelBuilder.Entity("ClinicApi.Domain.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")

@@ -96,7 +96,7 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
         string userMessage,
         Func<string, Task<string>> runSlotsToolAsync,
         CancellationToken ct,
-        Action<int>? onUsage = null) =>
+        Func<int, CancellationToken, Task>? onUsage = null) =>
         AskAsync(
             userMessage,
             (name, arguments) => name == "search_slots"
@@ -109,7 +109,7 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
         string userMessage,
         Func<string, string, Task<string>> runToolAsync,
         CancellationToken ct,
-        Action<int>? onUsage = null)
+        Func<int, CancellationToken, Task>? onUsage = null)
     {
         var messages = new JsonArray
         {
@@ -153,8 +153,11 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
 
             var payload = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct))
                 ?? throw new HttpRequestException("Groq returned an empty response.");
-            if (payload["usage"]?["total_tokens"]?.GetValue<int>() is { } usedTokens)
-                onUsage?.Invoke(usedTokens);
+            if (payload["usage"]?["total_tokens"]?.GetValue<int>() is { } usedTokens &&
+                onUsage is not null)
+            {
+                await onUsage(usedTokens, ct);
+            }
             var message = payload["choices"]?[0]?["message"]
                 ?? throw new HttpRequestException("Groq returned no message.");
 
@@ -213,7 +216,7 @@ public static class GroqAssistantRegistration
     public static IServiceCollection AddGroqAssistant(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<GroqOptions>(configuration.GetSection("Groq"));
-        services.AddSingleton<AssistantBudget>();
+        services.AddScoped<AssistantBudget>();
         var groq = configuration.GetSection("Groq").Get<GroqOptions>() ?? new GroqOptions();
         var resilience = configuration.GetSection("Resilience").Get<ResilienceOptions>() ?? new ResilienceOptions();
 
