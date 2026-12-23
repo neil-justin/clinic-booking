@@ -15,7 +15,7 @@ Split health endpoints:
 - `/health/ready` probes each dependency, reports per-dependency status and breaker state, and returns `200` only when required dependencies are healthy.
 - Database probes run `SELECT 1` through both writer and read-only contexts under `Health:ProbeTimeoutMs`. A connection-lease interceptor tracks EF pool usage per role; busy/max above `Resilience:DatabasePoolSaturationRatio` reports `degraded` with `503` before a new connection blocks.
 - Each dependency has a small readiness probe breaker. Repeated failures open it for `Health:BreakerBreakMs`; after expiry one half-open probe is allowed, and success closes it. Redis is optional and reports `degraded` without blocking readiness.
-- Routing config uses `/health/ready`: Render health checks, the AWS target group, and the external synthetic check. Liveness stays `/health` for process and startup checks.
+- Routing config uses `/health/ready` for the AWS target group and the external synthetic check. Render's health check stays on `/health` until the new image is deployed, then moves to `/health/ready` in a follow-up apply. Liveness stays `/health` for process and startup checks.
 - Pool size is bounded by `Resilience:DatabasePoolMaxSize` (default 20) in the Npgsql connection string.
 
 ## Alternatives considered

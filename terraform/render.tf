@@ -33,7 +33,7 @@ resource "render_web_service" "api" {
   name              = each.value.name
   plan              = "free"
   region            = "singapore"
-  health_check_path = "/health/ready"
+  health_check_path = "/health"
 
   runtime_source = {
     image = {

@@ -6,8 +6,8 @@ Use this when a load balancer removes an instance, a deploy never becomes ready,
 
 | Endpoint | Meaning | Typical caller |
 | --- | --- | --- |
-| `GET /health` or `GET /health/live` | Process is alive; always `200` while the API responds | Render liveness, CI startup wait |
-| `GET /health/ready` | Required dependencies are usable; `200` ready or `503` not ready | Render deploy health check, ALB target group, external synthetic check |
+| `GET /health` or `GET /health/live` | Process is alive; always `200` while the API responds | Render liveness and deploy health check, CI startup wait |
+| `GET /health/ready` | Required dependencies are usable; `200` ready or `503` not ready | ALB target group, external synthetic check |
 
 `/health/ready` returns each dependency under `dependencies` with its status, whether it is required, breaker state, probe latency, and database pool load. Liveness never checks the database, so a database outage does not cause the process to be restarted.
 
@@ -30,7 +30,7 @@ Database pool saturation returns `503` with `database.status = degraded`, `detai
 
 ## Routing
 
-- `render.yaml` and `terraform/render.tf`: Render health check path is `/health/ready`.
+- `render.yaml` and `terraform/render.tf`: Render health check path stays `/health` until the new image is deployed, then moves to `/health/ready` in a follow-up apply.
 - `infra/aws/network.yaml`: ALB target group health check path is `/health/ready`.
 - `observability/synthetic-check.json`: external production probe targets `/health/ready`.
 - Liveness remains `/health` for process checks and CI startup.

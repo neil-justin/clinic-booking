@@ -59,7 +59,7 @@ flowchart LR
   end
 
   subgraph "Render: N stateless replicas"
-    Lb["Load balancer<br/>health check on /health/ready"]
+    Lb["Load balancer<br/>health check on /health"]
     Api["ASP.NET Core API<br/>/v1/slots · /v1/bookings<br/>/v1/assistant/messages"]
     Outbox["Outbox worker<br/>lease and fencing token"]
     Purge["Retention worker"]
