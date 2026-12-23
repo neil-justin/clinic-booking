@@ -199,7 +199,7 @@
         "slo": "uptime"
       },
       "annotations": {
-        "summary": "External /health check success rate is below 90% over 10 minutes.",
+        "summary": "External /health/ready check success rate is below 90% over 10 minutes.",
         "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
       },
       "data": [
