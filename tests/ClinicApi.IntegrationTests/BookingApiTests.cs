@@ -38,6 +38,7 @@ public sealed class ClinicApiFactory : IDisposable
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
                     ["ConnectionStrings:ClinicReadOnly"] = readerConnectionString,
                     ["ConnectionStrings:Redis"] = _redis.GetConnectionString(),
+                    ["Clinic:TimeZone"] = "UTC",
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",
                     ["Archive:Enabled"] = "false",
@@ -87,7 +88,10 @@ public sealed class ClinicApiFactory : IDisposable
 
     public HttpClient CreateStaffClient() => _factory.CreateClient().AsStaff();
 
-    public HttpClient CreateClient(string environment, IDictionary<string, string?>? settings = null) =>
+    public HttpClient CreateClient(
+        string environment,
+        IDictionary<string, string?>? settings = null,
+        Action<IServiceCollection>? configureServices = null) =>
         _factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
@@ -95,6 +99,8 @@ public sealed class ClinicApiFactory : IDisposable
             {
                 builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
             }
+            if (configureServices is not null)
+                builder.ConfigureServices(configureServices);
         }).CreateClient();
 
     public IServiceScope CreateScope() => _factory.Services.CreateScope();

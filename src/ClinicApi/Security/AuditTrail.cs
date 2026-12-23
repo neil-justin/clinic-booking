@@ -15,6 +15,7 @@ public static class AuditTrail
         ClinicDbContext db,
         HttpRequest request,
         ClaimsPrincipal user,
+        DateTime occurredAtUtc,
         string action,
         string resourceType,
         Guid? resourceId,
@@ -24,7 +25,7 @@ public static class AuditTrail
         var role = user.IsInRole(ClinicAuth.StaffRole) ? ClinicAuth.StaffRole : ClinicAuth.PatientRole;
         db.AuditLogs.Add(new AuditLog(
             ClinicId.New(),
-            DateTime.UtcNow,
+            occurredAtUtc,
             Guid.TryParse(user.FindFirst("sub")?.Value, out var actorId) ? actorId : null,
             role,
             action,

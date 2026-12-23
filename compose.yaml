@@ -46,6 +46,7 @@ services:
       ConnectionStrings__Redis: redis:6379
       Groq__ApiKey: ${GROQ_API_KEY:-}
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?set AUTH_SIGNING_KEY to at least 32 characters}
+      Clinic__TimeZone: ${CLINIC_TIMEZONE:-Asia/Manila}
     depends_on:
       db:
         condition: service_healthy

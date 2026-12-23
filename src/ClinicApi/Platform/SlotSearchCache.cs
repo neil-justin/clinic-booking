@@ -39,7 +39,7 @@ public sealed class SlotSearchCache
     private readonly IConnectionMultiplexer? _redis;
     private readonly IServiceScopeFactory _scopes;
     private readonly IConfiguration _configuration;
-    private readonly TimeProvider _timeProvider;
+    private readonly ClinicTime _clinicTime;
     private readonly ILogger<SlotSearchCache> _logger;
     private readonly ConcurrentDictionary<string, Lazy<Task<SlotSearchEntry>>> _inflight = new();
     private readonly int _freshSeconds;
@@ -49,13 +49,13 @@ public sealed class SlotSearchCache
         IConnectionMultiplexer? redis,
         IServiceScopeFactory scopes,
         IConfiguration configuration,
-        TimeProvider timeProvider,
+        ClinicTime clinicTime,
         ILogger<SlotSearchCache> logger)
     {
         _redis = redis;
         _scopes = scopes;
         _configuration = configuration;
-        _timeProvider = timeProvider;
+        _clinicTime = clinicTime;
         _logger = logger;
         _freshSeconds = Math.Max(0, configuration.GetValue("Cache:FreshSeconds", 5));
         _staleSeconds = Math.Max(_freshSeconds + 1, configuration.GetValue("Cache:StaleSeconds", 60));
@@ -87,7 +87,7 @@ public sealed class SlotSearchCache
         var cached = await TryGetEntryAsync(key);
         if (cached is not null && cached.Version == version.Value && cached.Version >= minVersion)
         {
-            var age = _timeProvider.GetUtcNow().UtcDateTime - cached.FetchedAtUtc;
+            var age = _clinicTime.UtcNow - cached.FetchedAtUtc;
             if (_freshSeconds > 0 && age < TimeSpan.FromSeconds(_freshSeconds))
                 return new SlotSearchResult(cached.Body, cached.ETag, cached.Version, false, "HIT");
 
@@ -172,10 +172,9 @@ public sealed class SlotSearchCache
         try
         {
             var db = scope.ServiceProvider.GetRequiredService<ClinicReadDbContext>();
-            var start = query.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            var end = start.AddDays(1);
             var slots = db.Slots.AsNoTracking()
-                .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
+                .Where(slot => !slot.IsBooked)
+                .OnDate(query.Date, _clinicTime);
             if (query.DoctorId is { } doctorId)
                 slots = slots.Where(slot => slot.DoctorId == doctorId);
             if (query.CutoffUtc is { } cutoff)
@@ -198,7 +197,7 @@ public sealed class SlotSearchCache
                 new PagedResponse<SlotResponse>(items, query.Page, query.PageSize, total), JsonOptions);
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(body));
             var etag = $"\"{Convert.ToHexString(hash).ToLowerInvariant()}\"";
-            return new SlotSearchEntry(version, body, etag, _timeProvider.GetUtcNow().UtcDateTime);
+            return new SlotSearchEntry(version, body, etag, _clinicTime.UtcNow);
         }
         catch (Exception ex)
         {
@@ -262,8 +261,8 @@ public sealed class SlotSearchCache
         }
     }
 
-    private static string Key(SlotSearchQuery query) =>
-        $"clinic:slots:search:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
+    private string Key(SlotSearchQuery query) =>
+        $"clinic:slots:search:{_clinicTime.TimeZone.Id}:{query.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:" +
         $"{query.DoctorId?.ToString("N") ?? "all"}:" +
         $"{query.Page.ToString(CultureInfo.InvariantCulture)}:" +
         $"{query.PageSize.ToString(CultureInfo.InvariantCulture)}";
