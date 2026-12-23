@@ -1,4 +1,4 @@
-name: clinic-appointment
+name: clinicq
 
 include:
   - ../../compose.yaml
