@@ -30,6 +30,10 @@ restoring makes the next read slower or a cache miss.
   slot search after a write to require a response at or above that version.
 - `X-Cache` is `HIT`, `STALE`, `MISS`, or `BYPASS`.
 - `Cache-Control` advertises `max-age` and `stale-while-revalidate` matching the settings.
+- `CDN-Cache-Control` repeats the public policy for edge caches; other `/v1` responses send
+  `Cache-Control: no-store` and no edge cache header.
+- Successful public GET/HEAD responses compress with Brotli or gzip when `Accept-Encoding`
+  allows it and send `Vary: Accept-Encoding`; authenticated responses stay uncompressed.
 
 Booking, cancellation, and slot creation return `X-Slot-Version` with the new version. A cached
 entry from an older version is never served; a global version bump invalidates every cached
@@ -53,4 +57,5 @@ search key logically, and old keys expire by `Cache:StaleSeconds`.
 - Single-flight is per API process; two replicas can each load the same cold key once.
 - The cache stores availability responses, not patient data. Do not put patient-specific search
   or booking responses in this key space.
-- Edge/CDN caching is `m12l3`; Redis-backed rate limiting is `m12l4`.
+- Edge/CDN caching requires the edge to honor `CDN-Cache-Control` and cache only GET/HEAD
+  `/v1/slots`; Redis-backed rate limiting is `m12l4`.
