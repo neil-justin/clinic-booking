@@ -88,7 +88,7 @@ public sealed class ClinicApiFactory : IDisposable
 
     public HttpClient CreateStaffClient() => _factory.CreateClient().AsStaff();
 
-    public HttpClient CreateClient(
+    public WebApplicationFactory<Program> CreateHost(
         string environment,
         IDictionary<string, string?>? settings = null,
         Action<IServiceCollection>? configureServices = null) =>
@@ -101,7 +101,17 @@ public sealed class ClinicApiFactory : IDisposable
             }
             if (configureServices is not null)
                 builder.ConfigureServices(configureServices);
-        }).CreateClient();
+        });
+
+    public HttpClient CreateClient(
+        string environment,
+        IDictionary<string, string?>? settings = null,
+        Action<IServiceCollection>? configureServices = null) =>
+        CreateHost(environment, settings, configureServices).CreateClient();
+
+    public Task PauseDatabaseAsync(CancellationToken ct = default) => _postgres.PauseAsync(ct);
+
+    public Task UnpauseDatabaseAsync(CancellationToken ct = default) => _postgres.UnpauseAsync(ct);
 
     public IServiceScope CreateScope() => _factory.Services.CreateScope();
 

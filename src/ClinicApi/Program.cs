@@ -21,7 +21,8 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddProblemDetails();
 builder.Services.AddClinicOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
-builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<DatabasePoolMonitor>();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton(services => ClinicTime.FromConfiguration(
     services.GetRequiredService<TimeProvider>(),
     services.GetRequiredService<IConfiguration>()));
@@ -60,6 +61,7 @@ builder.Services.AddSingleton<SlotSearchCache>(services =>
         services.GetRequiredService<ClinicTime>(),
         services.GetRequiredService<ILogger<SlotSearchCache>>());
 });
+builder.Services.AddSingleton<DependencyReadiness>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -99,12 +101,12 @@ builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = Tim
 
 // read through DI so hosts and tests that supply the connection string after Program starts still land
 builder.Services.AddDbContext<ClinicDbContext>((services, options) =>
-    ConfigureClinicDatabase(services, options, "Clinic"));
+    ConfigureClinicDatabase(services, options, "Clinic", DatabasePoolMonitor.Writer));
 
 // slot search uses a login that the database itself forbids to write; a missing read-only
 // string falls back to the writer with a warning instead of taking the service down
 builder.Services.AddDbContext<ClinicReadDbContext>((services, options) =>
-    ConfigureClinicDatabase(services, options, "ClinicReadOnly"));
+    ConfigureClinicDatabase(services, options, "ClinicReadOnly", DatabasePoolMonitor.Reader));
 
 var app = builder.Build();
 var clinicTime = app.Services.GetRequiredService<ClinicTime>();
@@ -180,13 +182,13 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 }
 
 var version = Environment.GetEnvironmentVariable("APP_VERSION") ?? "dev";
-app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
+app.MapHealthEndpoints(version);
 app.MapClinicApi();
 
 app.Run();
 
 static void ConfigureClinicDatabase(
-    IServiceProvider services, DbContextOptionsBuilder options, string name)
+    IServiceProvider services, DbContextOptionsBuilder options, string name, string pool)
 {
     var configuration = services.GetRequiredService<IConfiguration>();
     var configured = configuration.GetConnectionString(name);
@@ -203,8 +205,11 @@ static void ConfigureClinicDatabase(
     {
         Timeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
         CommandTimeout = configuration.GetValue("Resilience:DatabaseTimeoutSeconds", 2),
+        MaxPoolSize = Math.Max(1, configuration.GetValue("Resilience:DatabasePoolMaxSize", 20)),
     };
     options.UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.UseVector());
+    options.AddInterceptors(new DatabasePoolLeaseInterceptor(
+        services.GetRequiredService<DatabasePoolMonitor>(), pool));
 }
 
 static bool IsTimeout(Exception exception)

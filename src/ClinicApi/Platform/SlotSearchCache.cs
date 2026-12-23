@@ -99,6 +99,14 @@ public sealed class SlotSearchCache
         return new SlotSearchResult(entry.Body, entry.ETag, entry.Version, false, "MISS");
     }
 
+    public Task<TimeSpan?> PingAsync(CancellationToken ct) =>
+        _redis is null || !_configuration.GetValue("Cache:Enabled", true)
+            ? Task.FromResult<TimeSpan?>(null)
+            : PingRedisAsync(ct);
+
+    private async Task<TimeSpan?> PingRedisAsync(CancellationToken ct) =>
+        await _redis!.GetDatabase().PingAsync().WaitAsync(ct);
+
     public async Task<long> InvalidateAsync()
     {
         if (_redis is null)
