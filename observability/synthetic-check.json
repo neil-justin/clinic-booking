@@ -1,6 +1,6 @@
 {
   "job": "clinic-booking-api-uptime",
-  "target": "https://clinic-booking-api.onrender.com/health/ready",
+  "target": "https://clinic-booking-api-q5yu.onrender.com/health/ready",
   "description": "External HTTPS check of the production health endpoint",
   "enabled": true,
   "frequency": 300000,

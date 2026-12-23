@@ -32,7 +32,7 @@ minutes.
 ## Clinicq API external uptime failure
 
 Means the external Singapore probe cannot get a valid TLS `200` from
-`https://clinic-booking-api.onrender.com/health/ready` (success rate below 90% over 10 minutes).
+`https://clinic-booking-api-q5yu.onrender.com/health/ready` (success rate below 90% over 10 minutes).
 
 1. Open Render and check whether the service is sleeping, suspended or failed to deploy.
 2. Curl `/health/ready` from your machine; inspect `dependencies`, `breaker`, and `pools` before
