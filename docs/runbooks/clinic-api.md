@@ -1,17 +1,17 @@
-# Clinic API alerts runbook
+# Clinicq API alerts runbook
 
-## Clinic API availability fast burn
+## Clinicq API availability fast burn
 
 Means more than 5% of `/v1` requests returned `5xx` over 5 minutes (burn rate above 10
 against the 99.5% 13-day SLO).
 
-1. Open the **Clinic Booking API** dashboard and check which route and service failed.
+1. Open the **Clinicq API** dashboard and check which route and service failed.
 2. In Grafana Explore, query logs for `{service_name="clinic-booking-api"} | StatusCode=~"5.."` and open one trace by its `TraceId`.
 3. Check Render deploy events and logs, then Neon status.
 4. If the failure started with the latest deploy, roll back with the previous image tag (`rollback.yml`).
 5. Record when the error ratio returns below the threshold and note whether the error budget was spent.
 
-## Clinic API availability slow burn
+## Clinicq API availability slow burn
 
 Means more than 1% of `/v1` requests returned `5xx` over 1 hour (burn rate above 2).
 
@@ -19,7 +19,7 @@ Check whether it is the same failing route over time; inspect logs and traces fo
 error before rolling back. Spend error budget deliberately: freeze risky feature deploys
 until the rolling ratio recovers.
 
-## Clinic API slot search latency burn
+## Clinicq API slot search latency burn
 
 Means more than 10% of successful `/v1/slots` requests took longer than 500 ms over 15
 minutes.
@@ -29,7 +29,7 @@ minutes.
 3. Check Render CPU/memory and Neon compute status. If the query is the problem, inspect the query plan before adding an index.
 4. If a deploy caused the regression, roll back; otherwise follow the error-budget policy and prioritise the latency fix.
 
-## Clinic API external uptime failure
+## Clinicq API external uptime failure
 
 Means the external Singapore probe cannot get a valid TLS `200` from
 `https://clinic-booking-api.onrender.com/health/ready` (success rate below 90% over 10 minutes).

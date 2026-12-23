@@ -1,4 +1,4 @@
-# Clinic Booking Platform
+# Clinicq
 
 Appointment booking and waitlist for a single clinic. A .NET API, an Angular web
 client and a Flutter Android client, all deployed from a push to `main`.

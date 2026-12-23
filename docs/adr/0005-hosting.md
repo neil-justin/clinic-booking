@@ -5,7 +5,7 @@
 
 ## Context
 
-The clinic booking API is a portfolio system built to learn production engineering. It runs
+The Clinicq API is a portfolio system built to learn production engineering. It runs
 on one small instance, serves a single clinic's worth of traffic, and must cost nothing while
 it does.
 
