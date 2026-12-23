@@ -15,7 +15,8 @@ operate in a zone with daylight saving transitions, and a day may be 23 or 25 ho
 
 Represent clinic time with a `ClinicTime` service built from the injected `TimeProvider` and the
 IANA time zone in `Clinic:TimeZone` (default `Asia/Manila`, UTC+8 with no DST; invalid names fail startup). Persist instants
-in UTC and treat API dates as clinic-local dates. `ClinicTime.DayRangeUtc` maps a local date to
+in UTC and treat API dates as clinic-local dates. The runtime image uses the `chiseled-extra`
+variant because the base chiseled image omits the zoneinfo database. `ClinicTime.DayRangeUtc` maps a local date to
 the half-open UTC interval from the first instant of that date to the first instant of the next
 date, handling skipped and repeated local midnights. Slot search uses this range for both the
 database query and the in-memory rule; the assistant uses the same rule. Current time comes from

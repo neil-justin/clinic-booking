@@ -26,3 +26,4 @@ The integration checks seed `America/New_York` dates around 2027-03-14 and 2027-
 - One clinic time zone per service instance; multi-tenant or per-location zones are not modeled.
 - Changing `Clinic:TimeZone` changes the meaning of existing `date=` requests; clients must send the clinic-local date.
 - `BookingArchive` month partitions remain UTC months.
+- The runtime image must include the zoneinfo database; use the `chiseled-extra` variant, because plain chiseled omits zoneinfo and fails startup with `TimeZoneNotFoundException`.
