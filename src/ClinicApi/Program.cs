@@ -112,6 +112,7 @@ var app = builder.Build();
 var clinicTime = app.Services.GetRequiredService<ClinicTime>();
 _ = app.Services.GetRequiredService<AuthTokenIssuer>();
 
+ForwardedHeadersSetup.Use(app, builder.Configuration);
 app.UseClinicObservability();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExceptionHandler(new ExceptionHandlerOptions
