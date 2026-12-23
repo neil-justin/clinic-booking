@@ -36,6 +36,7 @@ public sealed class AssistantApiFactory : IDisposable
                 var values = new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Clinic"] = _postgres.GetConnectionString(),
+                    ["Clinic:TimeZone"] = "UTC",
                     ["Groq:ApiKey"] = configured ? "test-key" : "",
                     ["Outbox:Enabled"] = "false",
                     ["Retention:Enabled"] = "false",

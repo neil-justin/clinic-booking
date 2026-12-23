@@ -21,6 +21,10 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddProblemDetails();
 builder.Services.AddClinicOpenApi();
 builder.Services.AddSingleton<FeatureFlags>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(services => ClinicTime.FromConfiguration(
+    services.GetRequiredService<TimeProvider>(),
+    services.GetRequiredService<IConfiguration>()));
 builder.Services.AddClinicAuth(builder.Configuration);
 builder.Services.AddClinicResilience(builder.Configuration);
 builder.Services.AddGroqAssistant(builder.Configuration);
@@ -53,7 +57,7 @@ builder.Services.AddSingleton<SlotSearchCache>(services =>
         redis,
         services.GetRequiredService<IServiceScopeFactory>(),
         configuration,
-        services.GetRequiredService<TimeProvider>(),
+        services.GetRequiredService<ClinicTime>(),
         services.GetRequiredService<ILogger<SlotSearchCache>>());
 });
 
@@ -103,6 +107,7 @@ builder.Services.AddDbContext<ClinicReadDbContext>((services, options) =>
     ConfigureClinicDatabase(services, options, "ClinicReadOnly"));
 
 var app = builder.Build();
+var clinicTime = app.Services.GetRequiredService<ClinicTime>();
 _ = app.Services.GetRequiredService<AuthTokenIssuer>();
 
 app.UseClinicObservability();
@@ -164,7 +169,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
         var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
         await ClinicKnowledgeSeeder.SeedAsync(db);
         await BookingPartitions.EnsureRangeAsync(
-            db, DateTime.UtcNow, BookingPartitions.DefaultMonthsAhead);
+            db, clinicTime.UtcNow, BookingPartitions.DefaultMonthsAhead);
     }
     finally
     {

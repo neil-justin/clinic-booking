@@ -35,3 +35,5 @@ services:
         sync: false
       - key: Groq__Model
         value: openai/gpt-oss-20b
+      - key: Clinic__TimeZone
+        value: Asia/Manila

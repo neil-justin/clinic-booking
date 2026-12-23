@@ -10,11 +10,12 @@ public class SlotSearchBenchmarks
 {
     private static readonly DateOnly TargetDate = new(2027, 1, 10);
     private static readonly Guid TargetDoctor = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly ClinicTime Utc = new(TimeProvider.System, TimeZoneInfo.Utc);
     private readonly Slot[] _slots = BuildSlots();
 
     [Benchmark]
     public IReadOnlyList<Slot> ForDate_OneDoctorOneDay() =>
-        SlotSearch.ForDate(_slots, TargetDate, TargetDoctor);
+        SlotSearch.ForDate(_slots, TargetDate, TargetDoctor, Utc);
 
     private static Slot[] BuildSlots()
     {

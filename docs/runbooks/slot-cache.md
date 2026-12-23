@@ -7,7 +7,7 @@ remains the source of truth.
 
 | Key or setting | Meaning |
 | --- | --- |
-| `clinic:slots:search:<date>:<doctor|all>:<page>:<pageSize>` | one cached response body, ETag, version, and fetch time |
+| `clinic:slots:search:<zone>:<date>:<doctor|all>:<page>:<pageSize>` | one cached response body, ETag, version, and fetch time; date is clinic-local |
 | `clinic:slots:version` | global slot version, incremented after booking, cancellation, or slot creation |
 | `ConnectionStrings:Redis` | Redis URL (`redis://` or `rediss://`, including password) or `host:port,password=...`; missing or failing Redis means bypass |
 | `Cache:Enabled` | false turns the cache off for reads |
@@ -42,7 +42,8 @@ search key logically, and old keys expire by `Cache:StaleSeconds`.
 - Cold key: one in-process task loads Postgres; concurrent callers for the same key wait for that
   task. The `clinic.slotsearch.db_loads` counter records one database load.
 - Redis unavailable or `Cache:Enabled=false`: query Postgres directly with `X-Cache: BYPASS`.
-- `SameDayCutoff` flag on: bypass the cache because the cutoff depends on current UTC time.
+- `SameDayCutoff` flag on: bypass the cache because the cutoff depends on the current time from the injected clock.
+- `Clinic:TimeZone` is part of the key: a local date in one time zone never reads another zone's cached response.
 - Redis flush or restart: version resets and old entries vanish; the next read reloads from
   Postgres. Version is not durable across Redis loss.
 

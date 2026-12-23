@@ -37,7 +37,7 @@ public sealed class GroqAssistant(HttpClient http, IOptions<GroqOptions> options
         ["function"] = new JsonObject
         {
             ["name"] = "search_slots",
-            ["description"] = "List available (unbooked) clinic slots for one UTC date, optionally for one doctor.",
+            ["description"] = "List available (unbooked) clinic slots for one clinic-local date, optionally for one doctor.",
             ["parameters"] = new JsonObject
             {
                 ["type"] = "object",
@@ -213,7 +213,6 @@ public static class GroqAssistantRegistration
     public static IServiceCollection AddGroqAssistant(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<GroqOptions>(configuration.GetSection("Groq"));
-        services.AddSingleton(TimeProvider.System);
         services.AddSingleton<AssistantBudget>();
         var groq = configuration.GetSection("Groq").Get<GroqOptions>() ?? new GroqOptions();
         var resilience = configuration.GetSection("Resilience").Get<ResilienceOptions>() ?? new ResilienceOptions();

@@ -161,6 +161,7 @@ public static class ClinicApiEndpoints
         HttpRequest request,
         SlotSearchCache cache,
         FeatureFlags flags,
+        ClinicTime clinicTime,
         CancellationToken ct)
     {
         if (!TryParseDate(request.Query["date"].ToString(), out var date))
@@ -179,7 +180,7 @@ public static class ClinicApiEndpoints
         if (flags.IsOn("SameDayCutoff", doctorId?.ToString() ?? "all"))
         {
             var hours = flags.GetInt("SameDayCutoff", "Hours", 2);
-            cutoffUtc = DateTime.UtcNow.AddHours(hours);
+            cutoffUtc = clinicTime.UtcNow.AddHours(hours);
         }
 
         var result = await cache.SearchAsync(
@@ -201,6 +202,7 @@ public static class ClinicApiEndpoints
         ClaimsPrincipal user,
         ClinicReadDbContext db,
         ClinicDbContext writeDb,
+        ClinicTime clinicTime,
         CancellationToken ct)
     {
         var booking = await db.Bookings.AsNoTracking()
@@ -208,7 +210,8 @@ public static class ClinicApiEndpoints
             .WaitAsync(ct);
         if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
             return Problem(404, "booking_not_found", "No booking with that id.");
-        AuditTrail.Add(writeDb, request, user, "booking.viewed", "Booking", booking.Id, booking.PatientId);
+        AuditTrail.Add(
+            writeDb, request, user, clinicTime.UtcNow, "booking.viewed", "Booking", booking.Id, booking.PatientId);
         await writeDb.SaveChangesAsync(ct).WaitAsync(ct);
         request.HttpContext.Response.Headers.ETag = FormatETag(booking.Version);
         return Results.Json(
@@ -222,6 +225,7 @@ public static class ClinicApiEndpoints
         ClaimsPrincipal user,
         ClinicDbContext db,
         SlotSearchCache cache,
+        ClinicTime clinicTime,
         CancellationToken ct)
     {
         BookingRescheduleRequest? parsed;
@@ -290,7 +294,7 @@ public static class ClinicApiEndpoints
                     .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, false), ct)
                     .WaitAsync(ct);
                 AuditTrail.Add(
-                    db, request, user, "booking.rescheduled", "Booking", id, booking.PatientId,
+                    db, request, user, clinicTime.UtcNow, "booking.rescheduled", "Booking", id, booking.PatientId,
                     new { oldSlotId = booking.SlotId, newSlotId });
                 await db.SaveChangesAsync(ct).WaitAsync(ct);
                 await transaction.CommitAsync(ct).WaitAsync(ct);
@@ -311,7 +315,12 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> CreateBookingAsync(
-        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, SlotSearchCache cache, CancellationToken ct)
+        HttpRequest request,
+        ClaimsPrincipal user,
+        ClinicDbContext db,
+        SlotSearchCache cache,
+        ClinicTime clinicTime,
+        CancellationToken ct)
     {
         var key = request.Headers["Idempotency-Key"].ToString();
         if (string.IsNullOrWhiteSpace(key))
@@ -366,16 +375,17 @@ public static class ClinicApiEndpoints
                     return Problem(409, "slot_unavailable", "That slot is already booked.");
                 }
 
+                var now = clinicTime.UtcNow;
                 var booking = new Booking(
-                    ClinicId.New(), body.SlotId, body.PatientId, DateTime.UtcNow, slot.StartsAtUtc);
+                    ClinicId.New(), body.SlotId, body.PatientId, now, slot.StartsAtUtc);
                 db.Bookings.Add(booking);
 
                 var response = new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc);
                 var json = JsonSerializer.Serialize(response, JsonOptions);
                 db.IdempotencyRecords.Add(
-                    new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, DateTime.UtcNow));
+                    new IdempotencyRecord(ClinicId.New(), key, hash, 201, json, now));
                 AuditTrail.Add(
-                    db, request, user, "booking.created", "Booking", booking.Id, booking.PatientId,
+                    db, request, user, now, "booking.created", "Booking", booking.Id, booking.PatientId,
                     new { booking.SlotId });
 
                 await db.SaveChangesAsync(ct).WaitAsync(ct);
@@ -407,7 +417,11 @@ public static class ClinicApiEndpoints
     }
 
     private static async Task<IResult> JoinWaitlistAsync(
-        HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, CancellationToken ct)
+        HttpRequest request,
+        ClaimsPrincipal user,
+        ClinicDbContext db,
+        ClinicTime clinicTime,
+        CancellationToken ct)
     {
         WaitlistRequest? parsed;
         try
@@ -428,10 +442,11 @@ public static class ClinicApiEndpoints
         if (!await db.Doctors.AnyAsync(doctor => doctor.Id == parsed.DoctorId, ct).WaitAsync(ct))
             return Problem(404, "doctor_not_found", "No doctor with that id.");
 
-        var entry = new WaitlistEntry(ClinicId.New(), parsed.PatientId, parsed.DoctorId, DateTime.UtcNow);
+        var now = clinicTime.UtcNow;
+        var entry = new WaitlistEntry(ClinicId.New(), parsed.PatientId, parsed.DoctorId, now);
         db.Waitlist.Add(entry);
         AuditTrail.Add(
-            db, request, user, "waitlist.joined", "WaitlistEntry", entry.Id, entry.PatientId,
+            db, request, user, now, "waitlist.joined", "WaitlistEntry", entry.Id, entry.PatientId,
             new { entry.DoctorId });
         await db.SaveChangesAsync(ct).WaitAsync(ct);
         return Results.Json(
@@ -447,7 +462,13 @@ public static class ClinicApiEndpoints
             : Problem(404, "dead_letter_not_found", "No dead letter with that id.");
 
     private static async Task<IResult> CancelBookingAsync(
-        Guid id, HttpRequest request, ClaimsPrincipal user, ClinicDbContext db, SlotSearchCache cache, CancellationToken ct)
+        Guid id,
+        HttpRequest request,
+        ClaimsPrincipal user,
+        ClinicDbContext db,
+        SlotSearchCache cache,
+        ClinicTime clinicTime,
+        CancellationToken ct)
     {
         var traceParent = request.Headers["traceparent"].ToString();
         if (string.IsNullOrWhiteSpace(traceParent))
@@ -507,12 +528,12 @@ public static class ClinicApiEndpoints
                     ClinicId.New(),
                     "waitlist.slot_opened",
                     JsonSerializer.Serialize(notification, JsonOptions),
-                    DateTime.UtcNow,
+                    clinicTime.UtcNow,
                     traceParent));
             }
 
             AuditTrail.Add(
-                db, request, user, "booking.cancelled", "Booking", booking.Id, booking.PatientId,
+                db, request, user, clinicTime.UtcNow, "booking.cancelled", "Booking", booking.Id, booking.PatientId,
                 new { booking.SlotId });
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);
@@ -530,11 +551,11 @@ public static class ClinicApiEndpoints
 
     private static async Task<IResult> StartBookingArchiveAsync(
         BookingArchive archive,
-        TimeProvider timeProvider,
+        ClinicTime clinicTime,
         CancellationToken ct)
     {
         var jobs = await archive
-            .EnqueueDueAsync(timeProvider.GetUtcNow().UtcDateTime, ct)
+            .EnqueueDueAsync(clinicTime.UtcNow, ct)
             .WaitAsync(ct);
         return Results.Json(
             new BookingArchiveStartResponse(jobs.Select(ToArchiveJobResponse).ToList()),
@@ -571,6 +592,7 @@ public static class ClinicApiEndpoints
         FeatureFlags flags,
         GroqAssistant assistant,
         AssistantBudget budget,
+        ClinicTime clinicTime,
         CancellationToken ct)
     {
         AssistantRequest? parsed;
@@ -590,7 +612,7 @@ public static class ClinicApiEndpoints
         if (!assistant.IsConfigured)
         {
             return await FallbackOrUnavailableAsync(
-                parsed.Message, db, flags, ct,
+                parsed.Message, db, flags, clinicTime, ct,
                 () => Problem(503, "assistant_unconfigured", "The assistant is not configured on this service."));
         }
 
@@ -608,7 +630,7 @@ public static class ClinicApiEndpoints
             reply = await assistant.AskAsync(
                 parsed.Message,
                 (name, arguments) => name == "search_slots"
-                    ? SearchSlotsToolAsync(arguments, db, flags, ct)
+                    ? SearchSlotsToolAsync(arguments, db, flags, clinicTime, ct)
                     : SearchClinicInfoToolAsync(arguments, db, ct),
                 ct,
                 tokens => budget.Record(caller, tokens));
@@ -616,7 +638,7 @@ public static class ClinicApiEndpoints
         catch (Exception ex) when (ex is HttpRequestException or TimeoutException or Polly.Timeout.TimeoutRejectedException or Polly.CircuitBreaker.BrokenCircuitException)
         {
             return await FallbackOrUnavailableAsync(
-                parsed.Message, db, flags, ct,
+                parsed.Message, db, flags, clinicTime, ct,
                 () => Problem(503, "assistant_unavailable", "The assistant could not be reached. Try again shortly."));
         }
 
@@ -628,6 +650,7 @@ public static class ClinicApiEndpoints
         string message,
         ClinicReadDbContext db,
         FeatureFlags flags,
+        ClinicTime clinicTime,
         CancellationToken ct,
         Func<IResult> unavailable)
     {
@@ -636,7 +659,7 @@ public static class ClinicApiEndpoints
             return unavailable();
 
         var dateText = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var json = await SearchSlotsToolAsync($"{{\"date\":\"{dateText}\"}}", db, flags, ct);
+        var json = await SearchSlotsToolAsync($"{{\"date\":\"{dateText}\"}}", db, flags, clinicTime, ct);
         var slots = JsonSerializer.Deserialize<List<SlotResponse>>(json, JsonOptions) ?? [];
         var reply = slots.Count == 0
             ? $"The assistant is unavailable. No slots are available on {dateText}."
@@ -688,7 +711,11 @@ public static class ClinicApiEndpoints
 
     // the only data the model can reach: the same availability rule as GET /slots, capped at one page
     private static async Task<string> SearchSlotsToolAsync(
-        string arguments, ClinicReadDbContext db, FeatureFlags flags, CancellationToken ct)
+        string arguments,
+        ClinicReadDbContext db,
+        FeatureFlags flags,
+        ClinicTime clinicTime,
+        CancellationToken ct)
     {
         string? dateText = null;
         string? doctorText = null;
@@ -710,16 +737,15 @@ public static class ClinicApiEndpoints
         if (!TryParseOptionalGuid(doctorText ?? "", out var doctorId))
             return "{\"error\":\"doctorId must be a GUID\"}";
 
-        var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var end = start.AddDays(1);
         var query = db.Slots.AsNoTracking()
-            .Where(slot => !slot.IsBooked && slot.StartsAtUtc >= start && slot.StartsAtUtc < end);
+            .Where(slot => !slot.IsBooked)
+            .OnDate(date, clinicTime);
         if (doctorId is not null)
             query = query.Where(slot => slot.DoctorId == doctorId);
         if (flags.IsOn("SameDayCutoff", doctorId?.ToString() ?? "all"))
         {
             var hours = flags.GetInt("SameDayCutoff", "Hours", 2);
-            query = query.NotBefore(DateTime.UtcNow.AddHours(hours));
+            query = query.NotBefore(clinicTime.UtcNow.AddHours(hours));
         }
 
         var items = await query
