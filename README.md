@@ -8,8 +8,7 @@ client and the operational tooling are still being added.
 
 ## What it does
 
-- Search open slots by date. Results come from the database, then a Redis cache
-  and the CDN edge.
+- Search open slots by clinic-local date; calendar-day boundaries stay correct across DST.
 - Create a booking. The request is idempotent, so a retry cannot double-book.
 - Reschedule a booking with an `If-Match` ETag; stale updates get `412`.
 - Offer cancelled slots to a waitlist from a background dispatcher, once per
