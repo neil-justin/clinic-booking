@@ -19,6 +19,7 @@ record before changing a choice it covers.
 12. [Booking concurrency: conditional writes and row versions](0012-booking-concurrency.md)
 13. [Monthly booking partitions and online archive](0013-booking-partitioning-archive.md)
 14. [Clinic time zone and DST-safe availability](0014-clinic-time-and-dst.md)
+15. [Health liveness, readiness, and dependency breakers](0015-health-liveness-readiness.md)
 10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record

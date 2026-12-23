@@ -59,7 +59,7 @@ flowchart LR
   end
 
   subgraph "Render: N stateless replicas"
-    Lb["Load balancer<br/>health check on /health"]
+    Lb["Load balancer<br/>health check on /health/ready"]
     Api["ASP.NET Core API<br/>/v1/slots · /v1/bookings<br/>/v1/assistant/messages"]
     Outbox["Outbox worker<br/>lease and fencing token"]
     Purge["Retention worker"]
@@ -102,7 +102,8 @@ flowchart LR
 
 ```bash
 docker compose up --build
-curl localhost:18080/health    # {"status":"ok"}
+curl localhost:18080/health/live    # {"status":"ok","version":"dev"}
+curl localhost:18080/health/ready   # dependencies and readiness
 ```
 
 Compose starts Postgres, Redis, and the API on port 18080; migrations run at startup. In

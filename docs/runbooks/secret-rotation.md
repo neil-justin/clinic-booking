@@ -73,7 +73,7 @@ one short failure window or a forced sign-in.
    (`clinic-booking-api` or `clinic-booking-api-staging`). Open **Environment**, click
    **Edit**, replace `ConnectionStrings__Clinic`, and choose **Save and deploy**.
 5. In **Events**, wait for the deploy to be live. In **Logs**, check for `28P01` (password
-   authentication failed) and confirm `/health` and `GET /v1/slots?date=<tomorrow>` return
+   authentication failed) and confirm `/health/ready` and `GET /v1/slots?date=<tomorrow>` return
    `200`.
 6. Prove the old password is dead: try `psql` with the old string; it must fail with
    `28P01`. Never record the new string in the repo.
