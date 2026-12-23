@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+# Keep the package path stable if the repository is renamed to clinicq.
+env:
+  GHCR_IMAGE: ghcr.io/neil-justin/clinic-booking
+
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -430,8 +434,8 @@ jobs:
           push: false
           build-args: APP_VERSION=${{ github.sha }}
           tags: |
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}:latest
+            ${{ env.GHCR_IMAGE }}:${{ github.sha }}
+            ${{ env.GHCR_IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -439,7 +443,7 @@ jobs:
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           scan-type: image
-          image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          image-ref: ${{ env.GHCR_IMAGE }}:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
@@ -449,7 +453,7 @@ jobs:
       - name: Push image
         id: push
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE: ${{ env.GHCR_IMAGE }}
           VERSION: ${{ github.sha }}
         run: |
           docker push "${IMAGE}:${VERSION}"
@@ -462,13 +466,13 @@ jobs:
 
       - name: Sign image digest
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE: ${{ env.GHCR_IMAGE }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 
       - name: Verify image signature
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE: ${{ env.GHCR_IMAGE }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           cosign verify \
@@ -516,14 +520,14 @@ jobs:
       - name: Start the API image
         run: |
           signing_key=$(openssl rand -hex 32)
-          docker pull "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          docker pull "${GHCR_IMAGE}:${GITHUB_SHA}"
           docker run -d --name clinic-api --network host \
             -e ASPNETCORE_URLS=http://127.0.0.1:8080 \
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
             -e ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
             -e Database__MigrateOnStartup=true \
             -e Auth__SigningKey="$signing_key" \
-            "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+            "${GHCR_IMAGE}:${GITHUB_SHA}"
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then exit 0; fi
             sleep 1
@@ -558,7 +562,7 @@ jobs:
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
+          image="${GHCR_IMAGE}:${GITHUB_SHA}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
 
       - name: Wait until staging serves this commit
@@ -587,7 +591,7 @@ jobs:
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${GITHUB_SHA}"
+          image="${GHCR_IMAGE}:${GITHUB_SHA}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
 
   infra:

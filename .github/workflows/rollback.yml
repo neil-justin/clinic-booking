@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+# Keep the package path stable if the repository is renamed to clinicq.
+env:
+  GHCR_IMAGE: ghcr.io/neil-justin/clinic-booking
+
 jobs:
   rollback:
     runs-on: ubuntu-latest
@@ -21,12 +25,12 @@ jobs:
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "not a commit SHA: $IMAGE_TAG"; exit 1; }
-          docker manifest inspect "ghcr.io/${{ github.repository }}:${IMAGE_TAG}" > /dev/null
+          docker manifest inspect "${GHCR_IMAGE}:${IMAGE_TAG}" > /dev/null
 
       - name: Redeploy that image
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY/\//%2F}:${IMAGE_TAG}"
+          image="${GHCR_IMAGE}:${IMAGE_TAG}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"

@@ -9,9 +9,8 @@ Project guardrails for OpenCode live in:
 - `AGENTS.md`: working rules and stop conditions.
 
 Project config is loaded when OpenCode starts in this directory or below. Launch it
-from the repository root so the guardrails apply. The outer
-`clinic-appointment/` directory, which also contains the private tutor material,
-does not load this config.
+from the repository root so the guardrails apply. The outer `clinicq/` directory,
+which also contains the private tutor material, does not load this config.
 
 ## What is blocked or asked
 
