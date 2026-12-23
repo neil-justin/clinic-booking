@@ -4,11 +4,11 @@ provider "github" {
 
 import {
   to = github_repository.clinic
-  id = "clinic-booking"
+  id = "clinicq"
 }
 
 resource "github_repository" "clinic" {
-  name                        = "clinic-booking"
+  name                        = "clinicq"
   description                 = "Appointment booking and waitlist for a single clinic: .NET API, Angular web client, Flutter Android client."
   visibility                  = "public"
   has_issues                  = true
@@ -27,7 +27,7 @@ resource "github_repository" "clinic" {
     "angular",
     "appointment-booking",
     "aspnet-core",
-    "clinic-appointment",
+    "clinicq",
     "dotnet",
     "flutter",
     "postgresql",
@@ -38,7 +38,7 @@ resource "github_repository" "clinic" {
 
 import {
   to = github_branch_protection.main
-  id = "clinic-booking:main"
+  id = "clinicq:main"
 }
 
 resource "github_branch_protection" "main" {
@@ -76,7 +76,7 @@ locals {
 import {
   for_each = local.environments
   to       = github_repository_environment.environment[each.key]
-  id       = "clinic-booking:${each.key}"
+  id       = "clinicq:${each.key}"
 }
 
 resource "github_repository_environment" "environment" {
