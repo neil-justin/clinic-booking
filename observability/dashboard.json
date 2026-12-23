@@ -1,7 +1,7 @@
 {
   "uid": "clinic-booking-api",
-  "title": "Clinic Booking API",
-  "description": "SLO dashboard for the clinic booking API: availability, error budget, slot search latency, bookings and recent logs.",
+  "title": "Clinicq API",
+  "description": "SLO dashboard for the Clinicq API: availability, error budget, slot search latency, bookings and recent logs.",
   "tags": ["clinic", "slo"],
   "timezone": "browser",
   "schemaVersion": 39,

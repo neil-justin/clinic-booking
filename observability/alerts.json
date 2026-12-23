@@ -1,7 +1,7 @@
 {
   "folder": {
     "uid": "clinic-booking",
-    "title": "Clinic Booking"
+    "title": "Clinicq"
   },
   "contact_point": {
     "name": "clinic-booking-alerts",
@@ -30,7 +30,7 @@
   "alert_rules": [
     {
       "uid": "clinic-api-availability-fast-burn",
-      "title": "Clinic API availability fast burn",
+      "title": "Clinicq API availability fast burn",
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "2m",
@@ -82,7 +82,7 @@
     },
     {
       "uid": "clinic-api-availability-slow-burn",
-      "title": "Clinic API availability slow burn",
+      "title": "Clinicq API availability slow burn",
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "15m",
@@ -134,7 +134,7 @@
     },
     {
       "uid": "clinic-api-slot-search-latency-burn",
-      "title": "Clinic API slot search latency burn",
+      "title": "Clinicq API slot search latency burn",
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "5m",
@@ -186,7 +186,7 @@
     },
     {
       "uid": "clinic-api-external-uptime",
-      "title": "Clinic API external uptime failure",
+      "title": "Clinicq API external uptime failure",
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "2m",
@@ -238,7 +238,7 @@
     },
     {
       "uid": "clinic-api-outbox-lag",
-      "title": "Clinic API waitlist outbox lag",
+      "title": "Clinicq API waitlist outbox lag",
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "2m",
