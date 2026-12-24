@@ -1,0 +1,12 @@
+{
+  "name": "clinicq-api-edge",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "cache": {
+    "enabled": true
+  },
+  "vars": {
+    "ORIGIN_URL": "https://clinic-booking-api-q5yu.onrender.com"
+  }
+}

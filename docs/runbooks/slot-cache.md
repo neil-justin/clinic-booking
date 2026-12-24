@@ -30,8 +30,9 @@ restoring makes the next read slower or a cache miss.
   slot search after a write to require a response at or above that version.
 - `X-Cache` is `HIT`, `STALE`, `MISS`, or `BYPASS`.
 - `Cache-Control` advertises `max-age` and `stale-while-revalidate` matching the settings.
-- `CDN-Cache-Control` repeats the public policy for edge caches; other `/v1` responses send
-  `Cache-Control: no-store` and no edge cache header.
+- `CDN-Cache-Control` uses a shorter edge policy (`public, max-age=5`, no
+  `stale-while-revalidate`) so an edge entry cannot outlive a Redis version bump by more than the
+  fresh window; other `/v1` responses send `Cache-Control: no-store` and no edge cache header.
 - Successful public GET/HEAD responses compress with Brotli or gzip when `Accept-Encoding`
   allows it and send `Vary: Accept-Encoding`; authenticated responses stay uncompressed.
 
@@ -51,11 +52,35 @@ search key logically, and old keys expire by `Cache:StaleSeconds`.
 - Redis flush or restart: version resets and old entries vanish; the next read reloads from
   Postgres. Version is not durable across Redis loss.
 
+## Cloudflare edge
+
+The public edge is a Cloudflare Worker config in `cloudflare/wrangler.jsonc`, deployed on the
+free `workers.dev` subdomain at `https://clinicq-api-edge.clinicq.workers.dev`. It forwards to
+`https://clinic-booking-api-q5yu.onrender.com`, caches only successful GET/HEAD `/v1/slots`
+responses, and forces `Cache-Control: no-store` on every other response so Workers Cache cannot
+store health, docs, auth, or booking traffic.
+
+Workers Cache is enabled in Wrangler and honours `CDN-Cache-Control`. The edge fresh window is
+`max-age=5` with no `stale-while-revalidate`, so a Redis version bump is not hidden longer than
+the fresh window. `Vary: Accept-Encoding` keeps Brotli and gzip variants separate.
+
+Check both cache layers: `Cf-Cache-Status` is `MISS` then `HIT` on public slot search and
+`BYPASS` on another route, while `X-Cache` reports the origin Redis result (`HIT`, `STALE`,
+`MISS`, or `BYPASS`).
+
+Deploy and test the edge:
+
+```bash
+node --test cloudflare/worker.test.mjs
+npx wrangler@latest deploy --config cloudflare/wrangler.jsonc
+```
+
 ## Limits
 
 - A write invalidates all slot-search dates, not only the booked date.
 - Single-flight is per API process; two replicas can each load the same cold key once.
 - The cache stores availability responses, not patient data. Do not put patient-specific search
   or booking responses in this key space.
-- Edge/CDN caching requires the edge to honor `CDN-Cache-Control` and cache only GET/HEAD
-  `/v1/slots`; Redis-backed rate limiting is `m12l4`.
+- The Cloudflare Worker cache holds public slot-search responses for at most 5 seconds; a write's
+  Redis version bump is not pushed to an already cached edge entry. Redis-backed rate limiting is
+  `m12l4`.
