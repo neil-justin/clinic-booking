@@ -65,6 +65,9 @@ public sealed class SlotSearchCache
         $"public, max-age={_freshSeconds.ToString(CultureInfo.InvariantCulture)}, " +
         $"stale-while-revalidate={Math.Max(0, _staleSeconds - _freshSeconds).ToString(CultureInfo.InvariantCulture)}";
 
+    public string EdgeCacheControl =>
+        $"public, max-age={_freshSeconds.ToString(CultureInfo.InvariantCulture)}";
+
     public async Task<SlotSearchResult> SearchAsync(SlotSearchQuery query, long minVersion, CancellationToken ct)
     {
         var useCache = _redis is not null &&

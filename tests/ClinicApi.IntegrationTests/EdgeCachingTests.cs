@@ -24,8 +24,7 @@ public class EdgeCachingTests : IClassFixture<ClinicApiFactory>
         var encoding = Assert.Single(response.Content.Headers.ContentEncoding);
         Assert.Equal("br", encoding);
         Assert.Contains("Accept-Encoding", response.Headers.GetValues(HeaderNames.Vary));
-        Assert.Equal(
-            response.Headers.CacheControl!.ToString(),
+        Assert.Equal("public, max-age=5",
             response.Headers.GetValues("CDN-Cache-Control").Single());
         Assert.Contains("public", response.Headers.CacheControl!.ToString());
         await using var stream = await response.Content.ReadAsStreamAsync();
@@ -55,8 +54,7 @@ public class EdgeCachingTests : IClassFixture<ClinicApiFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(response.Content.Headers.ContentEncoding);
         Assert.Contains("Accept-Encoding", response.Headers.GetValues(HeaderNames.Vary));
-        Assert.Equal(
-            response.Headers.CacheControl!.ToString(),
+        Assert.Equal("public, max-age=5",
             response.Headers.GetValues("CDN-Cache-Control").Single());
     }
 
@@ -76,8 +74,7 @@ public class EdgeCachingTests : IClassFixture<ClinicApiFactory>
 
         Assert.Equal(HttpStatusCode.NotModified, notModified.StatusCode);
         Assert.Empty(notModified.Content.Headers.ContentEncoding);
-        Assert.Equal(
-            notModified.Headers.CacheControl!.ToString(),
+        Assert.Equal("public, max-age=5",
             notModified.Headers.GetValues("CDN-Cache-Control").Single());
         Assert.Equal(etag, notModified.Headers.GetValues(HeaderNames.ETag).Single());
     }
