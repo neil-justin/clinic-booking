@@ -125,9 +125,9 @@ Enable the local hooks once per clone:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook runs `dotnet format --verify-no-changes` and gitleaks on staged
-changes; gitleaks uses the local binary or the pinned Docker image when Docker is
-available.
+The pre-commit hook runs gitleaks on staged changes; gitleaks uses the local binary
+or the pinned Docker image when Docker is available. Full formatting checks stay in
+CI.
 
 ## Also here
 

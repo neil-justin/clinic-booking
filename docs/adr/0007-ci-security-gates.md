@@ -45,10 +45,11 @@ depend on them:
 - Image signing: cosign signs the pushed image digest with GitHub OIDC (keyless)
   and verifies the signature identity and issuer before the job succeeds. The
   `image` job has `id-token: write`.
-- Local pre-commit hook: `.githooks/pre-commit` runs `dotnet format
-  --verify-no-changes` and gitleaks on staged changes; enable it with
-  `git config core.hooksPath .githooks`. gitleaks runs from PATH or the pinned
-  Docker image.
+- Local pre-commit hook: `.githooks/pre-commit` runs gitleaks on staged changes;
+  enable it with `git config core.hooksPath .githooks`. gitleaks runs from PATH or
+  the pinned Docker image, including from linked worktrees. Formatting stays in CI
+  because loading the solution with `dotnet format` took minutes on every commit,
+  including docs-only changes.
 - Reproducibility: commit `packages.lock.json` files and restore with
   `--locked-mode`; pin Actions to commit SHAs and Docker base/CI images to digests.
 - Deployment order: image promotion waits for lint, SAST, secrets, dependency,
@@ -99,6 +100,9 @@ MD5/SHA-1/weak-crypto checks until a suitable generator exists.
   exercised locally; repository owner review is still required before merge.
 - Added later on 2026-12-21: ZAP baseline, cosign keyless signing, and the pre-commit
   hook; owner approval recorded in the working session.
+- Updated on 2026-12-24: OpenCode with DeepSeek V4.1 Flash 1214 removed the
+  full-solution `dotnet format` check from the hook and fixed gitleaks Docker git
+  access in linked worktrees; verified hook pass and staged secret block locally.
 
 ## When to revisit
 
