@@ -630,19 +630,48 @@ jobs:
   production:
     needs: [staging]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     concurrency:
       group: production-deploy
       cancel-in-progress: true
     environment:
       name: production
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Capture the live production version
+        id: previous
+        env:
+          BASE_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          test -n "$BASE_URL" || { echo "set PRODUCTION_URL repository or production environment variable"; exit 1; }
+          body=$(curl -fsS --connect-timeout 5 --max-time 10 "${BASE_URL%/}/health/ready")
+          version=$(printf '%s' "$body" | jq -r '.version // empty')
+          [[ "$version" =~ ^[0-9a-f]{40}$ ]] || { echo "production readiness did not report a commit version: ${version:-none}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Redeploy the image this run pushed
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           image="${GHCR_IMAGE}:${GITHUB_SHA}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+
+      - name: Verify smoke and roll back on failure
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          NEW_VERSION: ${{ github.sha }}
+          PREVIOUS_VERSION: ${{ steps.previous.outputs.version }}
+        run: |
+          python3 scripts/deploy_check.py verify \
+            --base-url "$PRODUCTION_URL" \
+            --new-version "$NEW_VERSION" \
+            --previous-version "$PREVIOUS_VERSION" \
+            --image-repository "$GHCR_IMAGE" \
+            --timeout 600
 
   infra:
     runs-on: ubuntu-latest
