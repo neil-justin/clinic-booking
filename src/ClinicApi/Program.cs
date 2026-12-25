@@ -129,8 +129,8 @@ if (app.Environment.IsDevelopment())
 // the lock instead of racing it, and the flag turns this off once two versions coexist
 if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
-    using var scope = app.Services.CreateScope();
-    var database = scope.ServiceProvider.GetRequiredService<ClinicDbContext>().Database;
+    await using var startupDb = ClinicStartupDatabase.Create(app.Configuration);
+    var database = startupDb.Database;
     // waiting on the advisory lock can outlast the 2s request query timeout
     database.SetCommandTimeout(TimeSpan.FromMinutes(5));
 
@@ -139,10 +139,9 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     {
         await database.ExecuteSqlRawAsync("SELECT pg_advisory_lock(hashtext('clinic_schema'))");
         await database.MigrateAsync();
-        var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
-        await ClinicKnowledgeSeeder.SeedAsync(db);
+        await ClinicKnowledgeSeeder.SeedAsync(startupDb);
         await BookingPartitions.EnsureRangeAsync(
-            db, clinicTime.UtcNow, BookingPartitions.DefaultMonthsAhead);
+            startupDb, clinicTime.UtcNow, BookingPartitions.DefaultMonthsAhead);
     }
     finally
     {
