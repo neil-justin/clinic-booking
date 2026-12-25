@@ -10,6 +10,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+try:
+    from . import audit_alerts
+except ImportError:
+    import audit_alerts
+
 HERE = Path(__file__).resolve().parent
 
 SELECTOR = re.compile(r"([A-Za-z_:][A-Za-z0-9_:]*)\s*\{([^}]*)\}")
@@ -247,6 +252,21 @@ def apply_alert_rules(client: Client, rules: list[dict], folder_uid: str) -> Non
             client.call("POST", "/api/v1/provisioning/alert-rules", payload)
 
 
+def prune_stale_alert_rules(client: Client, rules: list[dict], folder_uid: str) -> list[str]:
+    """Delete rules the repo no longer defines, limited to the managed folder."""
+    existing = client.call("GET", "/api/v1/provisioning/alert-rules") or []
+    desired = {rule["uid"] for rule in rules}
+    pruned = []
+    for existing_rule in existing:
+        uid = existing_rule.get("uid")
+        folder = existing_rule.get("folderUID") or existing_rule.get("folderUid")
+        if not uid or uid in desired or folder != folder_uid:
+            continue
+        client.call("DELETE", f"/api/v1/provisioning/alert-rules/{uid}")
+        pruned.append(uid)
+    return pruned
+
+
 def apply_synthetic_check(client: Client, check: dict, sm_url: str, sm_token: str) -> None:
     existing = client.call("GET", "/api/v1/check", base=sm_url, token=sm_token) or []
     match = next((item for item in existing if item.get("job") == check["job"]), None)
@@ -260,6 +280,11 @@ def apply_synthetic_check(client: Client, check: dict, sm_url: str, sm_token: st
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="validate files and print the plan")
+    parser.add_argument(
+        "--prune-stale",
+        action="store_true",
+        help="delete alert rules in the managed Grafana folder that are absent from alerts.json",
+    )
     args = parser.parse_args()
 
     env = dict(os.environ)
@@ -268,18 +293,25 @@ def main() -> None:
     alerts = load_json("alerts.json", env, args.dry_run)
     check = load_json("synthetic-check.json", env, args.dry_run)
     validate_slo(slo, dashboard, alerts)
+    hygiene_errors = audit_alerts.audit(HERE.parent, alerts, check)
+    if hygiene_errors:
+        raise SystemExit(
+            "Alert hygiene check failed:\n" + "\n".join(f"- {error}" for error in hygiene_errors)
+        )
 
     plan = [
         f"slo: {slo['service']} {slo['window']} ({', '.join(o['name'] for o in slo['objectives'])})",
+        "alert hygiene: pass",
         f"folder: {alerts['folder']['uid']}",
         f"dashboard: {dashboard['title']} (uid {dashboard['uid']})",
         f"contact point: {alerts['contact_point']['name']} ({alerts['contact_point']['type']})",
         f"notification policy: route service=clinic-booking-api to {alerts['contact_point']['name']}",
         f"alert rules: {', '.join(rule['uid'] for rule in alerts['alert_rules'])}",
+        f"prune stale alert rules: {'enabled' if args.prune_stale else 'disabled'}",
         f"synthetic check: {check['job']} -> {check['target']}",
     ]
+    print("\n".join(plan))
     if args.dry_run:
-        print("\n".join(plan))
         return
 
     base = env.get("GRAFANA_URL")
@@ -295,6 +327,10 @@ def main() -> None:
     apply_contact_point(client, alerts["contact_point"])
     apply_policy(client, alerts["notification_policy"])
     apply_alert_rules(client, alerts["alert_rules"], alerts["folder"]["uid"])
+    if args.prune_stale:
+        pruned = prune_stale_alert_rules(client, alerts["alert_rules"], alerts["folder"]["uid"])
+        if pruned:
+            print("Deleted stale alert rules: " + ", ".join(pruned))
 
     sm_url = env.get("SYNTHETICS_API_URL")
     sm_token = env.get("SYNTHETICS_TOKEN")
