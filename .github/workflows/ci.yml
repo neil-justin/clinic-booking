@@ -106,6 +106,11 @@ jobs:
       - name: Test Cloudflare edge worker
         run: node --test cloudflare/worker.test.mjs
 
+      - name: Audit alerts and run ops script tests
+        run: |
+          python3 observability/provision.py --dry-run
+          python3 -m unittest discover -s tests/python -v
+
   sast:
     runs-on: ubuntu-latest
     timeout-minutes: 20

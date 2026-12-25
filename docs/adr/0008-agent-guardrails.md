@@ -35,7 +35,7 @@ permission system is a UX control, not isolation.
 - Rely on `AGENTS.md` prose: not technically enforced and easy to drift.
 - Treat OpenCode permissions as a sandbox: false security; they can be bypassed
   from shell or by launching outside the repo.
-- Add a devcontainer now: stronger isolation, but not part of the current lesson
+- Add a devcontainer now: stronger isolation, but not part of the current
   workflow. Document the limitation and revisit if agents touch risky operations.
 - Block all MCP: `context7` is useful for current library docs and is explicitly
   allowed; all other configured servers are denied in this repository.

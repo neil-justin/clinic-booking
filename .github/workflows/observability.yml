@@ -1,0 +1,39 @@
+name: Apply observability
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - observability/alerts.json
+      - observability/dashboard.json
+      - observability/slo.yaml
+      - observability/synthetic-check.json
+      - observability/provision.py
+      - observability/audit_alerts.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: observability-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    environment: observability
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Apply dashboard, contact point, and alert rules
+        env:
+          GRAFANA_URL: ${{ vars.GRAFANA_URL }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+          ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          SYNTHETICS_API_URL: ${{ vars.SYNTHETICS_API_URL }}
+          SYNTHETICS_TOKEN: ${{ secrets.SYNTHETICS_TOKEN }}
+        run: python3 observability/provision.py --prune-stale

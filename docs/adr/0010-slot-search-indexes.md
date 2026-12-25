@@ -37,11 +37,11 @@ on table size.
 - **A covering index with `INCLUDE ("Id", "DoctorId")`.** Avoids heap fetches for the slot list,
   but widens every index entry and makes writes more expensive; revisit if heap fetches dominate
   the plan after real traffic.
-- **Caching slot search first.** The cache is added in `m11l2`, but a cache in front of a slow
-  sequential scan only hides the database cost on misses and write invalidation. Fix the access
-  path first.
-- **Partitioning `Slots`.** Month partitioning is `m11l4`; it is a larger operational change and
-  unnecessary for the current free-tier data volume.
+- **Caching slot search first.** A later cache change sits in front of this query, but a cache
+  in front of a slow sequential scan only hides the database cost on misses and write
+  invalidation. Fix the access path first.
+- **Partitioning `Slots`.** Month partitioning is separate work; it is a larger operational
+  change and unnecessary for the current free-tier data volume.
 
 ## Consequences
 

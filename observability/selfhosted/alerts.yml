@@ -21,4 +21,4 @@ groups:
           service: clinic-booking-api
         annotations:
           summary: "More than 5% of /v1 requests are 5xx over 2 minutes."
-          runbook_url: "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+          runbook_url: "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-availability-fast-burn"

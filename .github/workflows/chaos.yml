@@ -1,0 +1,74 @@
+name: Chaos drills
+
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: "Drill to run"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - database-kill
+          - dependency-blackhole
+
+permissions:
+  contents: read
+
+jobs:
+  database-kill:
+    if: github.event_name == 'schedule' || inputs.drill == 'all' || inputs.drill == 'database-kill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.4xx"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - run: dotnet restore ClinicBooking.sln --locked-mode
+
+      - name: Pause Postgres and assert liveness, readiness, and recovery
+        run: >
+          dotnet test tests/ClinicApi.IntegrationTests --no-restore --nologo
+          --filter "FullyQualifiedName~Health_DatabaseOutage_StaysLiveThenRecovers"
+
+  dependency-blackhole:
+    if: github.event_name == 'schedule' || inputs.drill == 'all' || inputs.drill == 'dependency-blackhole'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.4xx"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - run: dotnet restore ClinicBooking.sln --locked-mode
+
+      - name: Blackhole the database connection and assert the request deadline returns 504
+        run: >
+          dotnet test tests/ClinicApi.IntegrationTests --no-restore --nologo
+          --filter "FullyQualifiedName~RequestDeadlineTests"

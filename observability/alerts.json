@@ -44,7 +44,7 @@
       },
       "annotations": {
         "summary": "More than 5% of /v1 requests are 5xx over 5 minutes (burn rate > 10).",
-        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+        "runbook_url": "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-availability-fast-burn"
       },
       "data": [
         {
@@ -96,7 +96,7 @@
       },
       "annotations": {
         "summary": "More than 1% of /v1 requests are 5xx over 1 hour (burn rate > 2).",
-        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+        "runbook_url": "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-availability-slow-burn"
       },
       "data": [
         {
@@ -148,7 +148,7 @@
       },
       "annotations": {
         "summary": "More than 10% of slot searches are slower than 500ms over 15 minutes (burn rate > 2).",
-        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+        "runbook_url": "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-slot-search-latency-burn"
       },
       "data": [
         {
@@ -190,17 +190,17 @@
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "2m",
-      "noDataState": "OK",
+      "noDataState": "Alerting",
       "execErrState": "Error",
       "isPaused": false,
       "labels": {
         "service": "clinic-booking-api",
         "severity": "critical",
-        "slo": "uptime"
+        "sli": "uptime"
       },
       "annotations": {
         "summary": "External /health/ready check success rate is below 90% over 10 minutes.",
-        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+        "runbook_url": "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-external-uptime-failure"
       },
       "data": [
         {
@@ -242,7 +242,7 @@
       "ruleGroup": "clinic-booking-api",
       "condition": "B",
       "for": "2m",
-      "noDataState": "OK",
+      "noDataState": "Alerting",
       "execErrState": "Error",
       "isPaused": false,
       "labels": {
@@ -251,7 +251,7 @@
       },
       "annotations": {
         "summary": "The oldest pending waitlist outbox message is older than 60 seconds.",
-        "runbook_url": "https://github.com/neil-justin/clinic-booking/blob/main/docs/runbooks/clinic-api.md"
+        "runbook_url": "https://github.com/neil-justin/clinicq/blob/main/docs/runbooks/clinic-api.md#clinicq-api-waitlist-outbox-lag"
       },
       "data": [
         {

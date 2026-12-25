@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   Data for the clinic API: a single Postgres instance in the lab VPC, reachable only from the
   service security group, with the password generated into Secrets Manager and a derived
-  connection-string secret the app consumes. No backups: that is a later lesson, not this one.
+  connection-string secret the app consumes. No backups: deferred to later work.
 
 Parameters:
   ProjectName:

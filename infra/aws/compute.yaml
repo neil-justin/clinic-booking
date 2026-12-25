@@ -133,7 +133,7 @@ Resources:
   Service:
     Type: AWS::ECS::Service
     Properties:
-      # named, so the CLI and the lessons can address it; a generated name is unreadable
+      # named, so the CLI can address it; a generated name is unreadable
       ServiceName: !Sub ${ProjectName}-api
       Cluster: !Ref Cluster
       TaskDefinition: !Ref TaskDefinition
