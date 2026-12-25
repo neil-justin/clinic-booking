@@ -101,6 +101,141 @@ jobs:
           path: /tmp/clinic-api.log
           if-no-files-found: ignore
 
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837
+        env:
+          POSTGRES_DB: clinic
+          POSTGRES_USER: clinic
+          POSTGRES_PASSWORD: clinic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clinic -d clinic"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.4xx"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - run: dotnet restore ClinicBooking.sln --locked-mode
+
+      - run: dotnet build ClinicBooking.sln --no-restore --nologo -warnaserror --verbosity minimal
+
+      - name: Create read-only database role
+        run: |
+          docker run --rm --network host -v "$PWD/infra/postgres:/sql:ro" \
+            pgvector/pgvector:pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 \
+            psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 \
+            -v reader_password=clinic_reader -v database_name=clinic -f /sql/reader-role.sql
+
+      - name: Start the API
+        run: |
+          signing_key=$(openssl rand -hex 32)
+          nohup env \
+            ASPNETCORE_URLS=http://127.0.0.1:8080 \
+            ASPNETCORE_ENVIRONMENT=Production \
+            APP_VERSION="${GITHUB_SHA}" \
+            ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
+            ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
+            Database__MigrateOnStartup=true \
+            Auth__SigningKey="${signing_key}" \
+            Clinic__TimeZone=UTC \
+            dotnet src/ClinicApi/bin/Debug/net10.0/ClinicApi.dll > /tmp/clinic-api-load.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health/ready >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/clinic-api-load.log
+          exit 1
+
+      - name: Seed load data
+        run: |
+          docker run --rm --network host -v "$PWD/load:/load:ro" \
+            pgvector/pgvector:pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 \
+            psql "postgresql://clinic:clinic@127.0.0.1:5432/clinic" -v ON_ERROR_STOP=1 -f /load/seed.sql
+
+      - name: Run k6 soak profile
+        run: |
+          date=$(date -u -d '+7 days' +%F)
+          docker run --rm --network host \
+            -e BASE_URL=http://127.0.0.1:8080 \
+            -e LOAD_DATE="$date" \
+            -e LOAD_PROFILE=soak \
+            -e SOAK_DURATION=10m \
+            -v "$PWD/load:/load:ro" \
+            grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 \
+            run /load/slot-search.js
+
+      - name: Run k6 spike profile
+        run: |
+          date=$(date -u -d '+7 days' +%F)
+          docker run --rm --network host \
+            -e BASE_URL=http://127.0.0.1:8080 \
+            -e LOAD_DATE="$date" \
+            -e LOAD_PROFILE=spike \
+            -v "$PWD/load:/load:ro" \
+            grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 \
+            run /load/slot-search.js
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nightly-load-log
+          path: /tmp/clinic-api-load.log
+          if-no-files-found: ignore
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.4xx"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - run: dotnet restore ClinicBooking.sln --locked-mode
+
+      - name: Restore local tools
+        run: dotnet tool restore
+
+      - name: Run Stryker mutation tests
+        working-directory: tests/ClinicApi.Tests
+        run: dotnet stryker --output "$RUNNER_TEMP/stryker-report"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-report
+          path: ${{ runner.temp }}/stryker-report
+          if-no-files-found: ignore
+
   scans:
     runs-on: ubuntu-latest
     timeout-minutes: 25
