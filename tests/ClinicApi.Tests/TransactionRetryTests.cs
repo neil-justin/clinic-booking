@@ -46,6 +46,46 @@ public class TransactionRetryTests
     }
 
     [Fact]
+    public async Task RunAsync_StopsAfterMaxAttempts()
+    {
+        var attempts = 0;
+        var resets = 0;
+
+        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+            TransactionRetry.RunAsync<int>(
+                () =>
+                {
+                    attempts++;
+                    throw new PostgresException("could not serialize access", "ERROR", "ERROR", "40001");
+                },
+                () => resets++));
+
+        Assert.Equal(TransactionRetry.DefaultMaxAttempts, attempts);
+        Assert.Equal(TransactionRetry.DefaultMaxAttempts - 1, resets);
+        Assert.Equal("40001", exception.SqlState);
+    }
+
+    [Fact]
+    public async Task RunAsync_HonorsCancellationDuringBackoff()
+    {
+        var attempts = 0;
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            TransactionRetry.RunAsync<int>(
+                () =>
+                {
+                    attempts++;
+                    throw new PostgresException("deadlock detected", "ERROR", "ERROR", "40P01");
+                },
+                () => { },
+                cancellation.Token));
+
+        Assert.Equal(1, attempts);
+    }
+
+    [Fact]
     public void IsRetryable_FindsWrappedDeadlock()
     {
         var exception = new DbUpdateException(
