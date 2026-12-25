@@ -110,10 +110,10 @@ staging rehearsal passes.
 
 | Date (UTC) | Run | Result | Record |
 | --- | --- | --- | --- |
-| 2026-12-26 | Local rollback-path tests | Passed: 8 tests; failed smoke redeploys the previous image and still fails the run | `python3 -m unittest tests.python.test_deploy_check -v` |
-| | Staging rollback rehearsal | Pending owner run after merge | Dispatch `rollback.yml` with `environment=staging` and record the tag pairs |
+| 2026-12-25 | Local rollback-path tests | Passed: 8 tests; failed smoke redeploys the previous image and still fails the run | `python3 -m unittest tests.python.test_deploy_check -v` |
+| 2026-12-25 | Staging rollback rehearsal | Passed: rollback to `eeda8af` reported ready and smoke passed; restore to `619014b` reported ready | `rollback.yml` with `environment=staging`: `619014b -> eeda8af -> 619014b`; runs 51853073295 and 51853234788 |
 
-Next drill due: 2027-03-26.
+Next drill due: 2027-03-25.
 
 ## Feature runbooks
 
