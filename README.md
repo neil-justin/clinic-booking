@@ -18,6 +18,8 @@ client and the operational tooling are still being added.
 - Keep staff and patient roles apart. A patient sees only their own bookings.
 - Answer booking questions in plain language, using a function-calling model
   grounded in the clinic's own rules.
+- Limit each caller's request rate and cap in-flight requests across replicas, with
+  `429` or `503` and `Retry-After` when a limit is reached.
 - Serve two clients from one API contract: an Angular web app, and a Flutter APK
   attached to a GitHub release.
 
@@ -26,7 +28,7 @@ client and the operational tooling are still being added.
 | Layer | Stack |
 | --- | --- |
 | API | C# on .NET 10, ASP.NET Core minimal APIs, Entity Framework Core, Npgsql, OpenAPI + Scalar, JWT bearer auth |
-| Data | PostgreSQL with pgvector (Neon in production), Redis 7.4 for the slot-search cache and version counters |
+| Data | PostgreSQL with pgvector (Neon in production), Redis 7.4 for the slot-search cache, version counters, rate limits and concurrency leases |
 | AI | Groq `openai/gpt-oss-20b` with tool calling, pgvector-backed clinic knowledge |
 | Clients | Angular web app on Cloudflare Pages, Flutter Android APK on GitHub Releases (in progress) |
 | Delivery | Docker, Compose, GitHub Actions, Render, Terraform, AWS ECS Fargate with RDS and CloudFormation, kind with Helm and ArgoCD |
@@ -61,7 +63,7 @@ flowchart LR
   end
 
   subgraph "Render: N stateless replicas"
-    Lb["Load balancer<br/>health check on /health"]
+    Lb["Load balancer<br/>health check on /health/ready"]
     Api["ASP.NET Core API<br/>/v1/slots · /v1/bookings<br/>/v1/assistant/messages"]
     Outbox["Outbox worker<br/>lease and fencing token"]
     Purge["Retention worker"]
@@ -72,7 +74,7 @@ flowchart LR
     Dlx[("OutboxDeadLetters")]
   end
 
-  Redis[("Redis<br/>slot cache and version")]
+  Redis[("Redis<br/>slot cache, version,<br/>rate and concurrency limits")]
   Groq["Groq<br/>openai/gpt-oss-20b"]
   Grafana["Grafana Cloud<br/>traces, metrics, alerts"]
   Logs["Structured JSON logs"]
@@ -83,7 +85,7 @@ flowchart LR
   Cdn -->|"cache miss"| Lb
   Lb --> Api
   Api -->|"read, write,<br/>audit + outbox row"| Db
-  Api -->|"slot cache,<br/>version counters"| Redis
+  Api -->|"slot cache, version,<br/>rate and concurrency limits"| Redis
   Api -->|"tool calls"| Groq
   Api -.->|"OTLP"| Grafana
   Api --> Logs

@@ -46,15 +46,3 @@ public sealed class AssistantBudget(ClinicDbContext db, IConfiguration configura
 
     private DateOnly Today() => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
 }
-
-/// <summary>Keys assistant rate limits and budgets by the authenticated user.</summary>
-public static class AssistantCaller
-{
-    public static string Key(HttpRequest request)
-    {
-        var subject = request.HttpContext.User.FindFirst("sub")?.Value;
-        if (!string.IsNullOrWhiteSpace(subject))
-            return subject;
-        return request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-    }
-}

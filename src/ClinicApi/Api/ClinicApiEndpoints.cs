@@ -92,7 +92,6 @@ public static class ClinicApiEndpoints
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
             .RequireAuthorization()
-            .RequireRateLimiting("assistant")
             .WithRequestTimeout(TimeSpan.FromSeconds(30));
         return app;
     }
@@ -680,7 +679,7 @@ public static class ClinicApiEndpoints
                 () => Problem(503, "assistant_unconfigured", "The assistant is not configured on this service."));
         }
 
-        var caller = AssistantCaller.Key(request);
+        var caller = TrafficCaller.Key(request);
         if (await budget.IsExhaustedAsync(caller, ct))
         {
             request.HttpContext.Response.Headers.RetryAfter =

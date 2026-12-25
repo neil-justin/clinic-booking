@@ -376,13 +376,14 @@ jobs:
           zap_image="ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
           run_scan() {
             name="$1"
-            token="$2"
+            port="$2"
+            token="$3"
             args=(--name "zap-$name" --network host -v "$PWD/zap-api:/zap/wrk:rw")
             if [ -n "$token" ]; then
               args+=(-e ZAP_AUTH_HEADER=Authorization -e ZAP_AUTH_HEADER_VALUE="Bearer $token")
             fi
             if ! timeout 240 docker run "${args[@]}" "$zap_image" \
-              zap-api-scan.py -t "$TARGET" -f openapi -I -T 5 \
+              zap-api-scan.py -t "$TARGET" -f openapi -I -T 5 -P "$port" \
               -J "$name.json" -w "$name.md" -r "$name.html" > "zap-api/$name.out" 2>&1; then
               echo "zap $name scan failed" >&2
               docker rm -f "zap-$name" >/dev/null 2>&1 || true
@@ -390,9 +391,9 @@ jobs:
             fi
             docker rm -f "zap-$name" >/dev/null 2>&1 || true
           }
-          run_scan anonymous "" & pid_anonymous=$!
-          run_scan patient "$PATIENT_TOKEN" & pid_patient=$!
-          run_scan staff "$STAFF_TOKEN" & pid_staff=$!
+          run_scan anonymous 8090 "" & pid_anonymous=$!
+          run_scan patient 8091 "$PATIENT_TOKEN" & pid_patient=$!
+          run_scan staff 8092 "$STAFF_TOKEN" & pid_staff=$!
           status=0
           wait "$pid_anonymous" || status=1
           wait "$pid_patient" || status=1
@@ -562,22 +563,44 @@ jobs:
       name: staging
     steps:
       - name: Redeploy the image this run pushed
+        id: deploy
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           image="${GHCR_IMAGE}:${GITHUB_SHA}"
-          curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+          response=$(curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}")
+          echo "deploy_id=$(printf '%s' "$response" | jq -r '.deploy.id // empty')" >> "$GITHUB_OUTPUT"
 
       - name: Wait until staging serves this commit
         env:
           BASE_URL: ${{ vars.STAGING_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ vars.RENDER_STAGING_SERVICE_ID }}
+          DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
         run: |
           test -n "$BASE_URL" || { echo "set STAGING_URL repository or staging environment variable"; exit 1; }
-          for i in $(seq 1 180); do
-            if curl -fsS "$BASE_URL/health/ready" | grep -q "$GITHUB_SHA"; then exit 0; fi
+          test -n "$SERVICE_ID" || { echo "set RENDER_STAGING_SERVICE_ID repository variable"; exit 1; }
+          test -n "$DEPLOY_ID" || { echo "Render deploy hook did not return a deploy id"; exit 1; }
+          deadline=$((SECONDS + 720))
+          attempt=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
+            status=$(curl -fsS --connect-timeout 5 --max-time 10 \
+              -H "Authorization: Bearer $RENDER_API_KEY" \
+              "https://api.render.com/v1/services/$SERVICE_ID/deploys/$DEPLOY_ID" | jq -r '.status // "unknown"')
+            case "$status" in
+              update_failed|build_failed|canceled|deactivated)
+                echo "Render deploy $DEPLOY_ID ended with status $status"
+                exit 1
+                ;;
+            esac
+            body=$(curl -fsS --connect-timeout 5 --max-time 10 "$BASE_URL/health/ready" || true)
+            version=$(printf '%s' "$body" | jq -r '.version // empty' 2>/dev/null || true)
+            echo "attempt $attempt: deploy=$status version=${version:-none}"
+            if [ "$status" = "live" ] && [ "$version" = "$GITHUB_SHA" ]; then exit 0; fi
             sleep 5
           done
-          curl -sS "$BASE_URL/health/ready" || true
+          echo "staging did not serve $GITHUB_SHA before timeout; last version=${version:-none}"
           exit 1
 
   production:

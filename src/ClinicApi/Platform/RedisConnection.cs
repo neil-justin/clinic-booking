@@ -34,3 +34,19 @@ public static class RedisConnection
         return parsed;
     }
 }
+
+/// <summary>Opens the optional Redis connection from configuration when a service first resolves it.</summary>
+public sealed class ClinicRedis : IDisposable
+{
+    public ClinicRedis(IConfiguration configuration)
+    {
+        var configured = configuration.GetConnectionString("Redis");
+        Connection = string.IsNullOrWhiteSpace(configured)
+            ? null
+            : ConnectionMultiplexer.Connect(RedisConnection.Parse(configured));
+    }
+
+    public IConnectionMultiplexer? Connection { get; }
+
+    public void Dispose() => Connection?.Dispose();
+}
