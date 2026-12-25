@@ -124,6 +124,7 @@ public class BookingAbuseTests : IClassFixture<ClinicApiFactory>
         var bookingId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var joined = await JoinWaitlistAsync(client, seeded.DoctorId, waitlistedPatient);
         Assert.Equal(HttpStatusCode.Created, joined.StatusCode);
+        clock.Now = clock.Now.AddSeconds(1);
         Assert.Equal(HttpStatusCode.NoContent, (await CancelAsync(client, bookingId, cancellingPatient)).StatusCode);
 
         var denied = await BookAsync(client, seeded.SlotIds[0], otherPatient);
@@ -235,6 +236,254 @@ public class BookingAbuseTests : IClassFixture<ClinicApiFactory>
     }
 
     [Fact]
+    public async Task ReleasedSlot_RejectsWaitlistJoinAfterReleaseDuringHold()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "10",
+            ["BookingAbuse:MaxBookingAttempts"] = "20",
+            ["BookingAbuse:MaxCancellations"] = "10",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "60",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 2, slotCount: 1, clock.Now.UtcDateTime.AddDays(30));
+        var releasingPatient = seeded.PatientIds[0];
+        var sniper = seeded.PatientIds[1];
+        var created = await BookAsync(client, seeded.SlotIds[0], releasingPatient);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var bookingId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.NoContent, (await CancelAsync(client, bookingId, releasingPatient)).StatusCode);
+
+        clock.Now = clock.Now.AddSeconds(1);
+        var lateJoin = await JoinWaitlistAsync(client, seeded.DoctorId, sniper);
+        Assert.Equal(HttpStatusCode.Created, lateJoin.StatusCode);
+        var denied = await BookAsync(client, seeded.SlotIds[0], sniper);
+
+        Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
+        Assert.Equal("slot_on_hold", await ProblemCode(denied));
+    }
+
+    [Fact]
+    public async Task ReleasedSlot_RejectsWaitlistForDifferentDoctorDuringHold()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "10",
+            ["BookingAbuse:MaxBookingAttempts"] = "20",
+            ["BookingAbuse:MaxCancellations"] = "10",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "60",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 2, slotCount: 1, clock.Now.UtcDateTime.AddDays(30));
+        var releasingPatient = seeded.PatientIds[0];
+        var otherDoctorPatient = seeded.PatientIds[1];
+        Guid otherDoctorId;
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            otherDoctorId = ClinicId.New();
+            db.Doctors.Add(new Doctor(otherDoctorId, "Dr Other"));
+            await db.SaveChangesAsync();
+        }
+        var joined = await JoinWaitlistAsync(client, otherDoctorId, otherDoctorPatient);
+        Assert.Equal(HttpStatusCode.Created, joined.StatusCode);
+        var created = await BookAsync(client, seeded.SlotIds[0], releasingPatient);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var bookingId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        clock.Now = clock.Now.AddSeconds(1);
+        Assert.Equal(HttpStatusCode.NoContent, (await CancelAsync(client, bookingId, releasingPatient)).StatusCode);
+
+        var denied = await BookAsync(client, seeded.SlotIds[0], otherDoctorPatient);
+
+        Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
+        Assert.Equal("slot_on_hold", await ProblemCode(denied));
+    }
+
+    [Fact]
+    public async Task PatientReschedule_UsesBookingAttemptWindow()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "10",
+            ["BookingAbuse:MaxBookingAttempts"] = "1",
+            ["BookingAbuse:BookingWindowSeconds"] = "60",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 1, slotCount: 3, clock.Now.UtcDateTime.AddDays(30));
+        var patientId = seeded.PatientIds[0];
+        var created = await BookAsync(client, seeded.SlotIds[0], patientId);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var bookingId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var etag = created.Headers.GetValues("ETag").Single();
+        clock.Now = clock.Now.AddSeconds(61);
+
+        var moved = await RescheduleAsync(client, bookingId, seeded.SlotIds[1], patientId, etag);
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        var nextEtag = moved.Headers.GetValues("ETag").Single();
+
+        var denied = await RescheduleAsync(client, bookingId, seeded.SlotIds[2], patientId, nextEtag);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, denied.StatusCode);
+        Assert.Equal("booking_rate_limited", await ProblemCode(denied));
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            var booking = await db.Bookings.AsNoTracking().SingleAsync(booking => booking.Id == bookingId);
+            Assert.Equal(seeded.SlotIds[1], booking.SlotId);
+            Assert.False((await db.Slots.SingleAsync(slot => slot.Id == seeded.SlotIds[2])).IsBooked);
+        }
+    }
+
+    [Fact]
+    public async Task StaffRescheduleAndCancel_DoNotUsePatientWindows()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var seedClient = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "10",
+            ["BookingAbuse:MaxBookingAttempts"] = "20",
+            ["BookingAbuse:MaxCancellations"] = "10",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "10",
+            ["BookingAbuse:MaxBookingAttempts"] = "1",
+            ["BookingAbuse:MaxCancellations"] = "1",
+            ["BookingAbuse:BookingWindowSeconds"] = "300",
+            ["BookingAbuse:CancellationWindowSeconds"] = "300",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 1, slotCount: 4, clock.Now.UtcDateTime.AddDays(30));
+        var patientId = seeded.PatientIds[0];
+        var first = await BookAsync(seedClient, seeded.SlotIds[0], patientId);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var firstBookingId = (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var firstEtag = first.Headers.GetValues("ETag").Single();
+        var second = await BookAsync(seedClient, seeded.SlotIds[1], patientId);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        var secondBookingId = (await second.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        clock.Now = clock.Now.AddSeconds(301);
+
+        var staffMoved = await RescheduleAsStaffAsync(client, firstBookingId, seeded.SlotIds[2], firstEtag);
+        Assert.Equal(HttpStatusCode.OK, staffMoved.StatusCode);
+        var movedEtag = staffMoved.Headers.GetValues("ETag").Single();
+        Assert.Equal(HttpStatusCode.NoContent, (await CancelAsStaffAsync(client, secondBookingId)).StatusCode);
+
+        var patientMoved = await RescheduleAsync(client, firstBookingId, seeded.SlotIds[3], patientId, movedEtag);
+        Assert.Equal(HttpStatusCode.OK, patientMoved.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await CancelAsync(client, firstBookingId, patientId)).StatusCode);
+    }
+
+    [Fact]
+    public async Task RescheduleFutureBooking_AtActiveLimit_ExcludesCurrentBooking()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "1",
+            ["BookingAbuse:MaxBookingAttempts"] = "20",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 1, slotCount: 2, clock.Now.UtcDateTime.AddDays(30));
+        var patientId = seeded.PatientIds[0];
+        var created = await BookAsync(client, seeded.SlotIds[0], patientId);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var bookingId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var etag = created.Headers.GetValues("ETag").Single();
+
+        var moved = await RescheduleAsync(client, bookingId, seeded.SlotIds[1], patientId, etag);
+
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            var booking = await db.Bookings.AsNoTracking().SingleAsync(booking => booking.Id == bookingId);
+            Assert.Equal(seeded.SlotIds[1], booking.SlotId);
+            Assert.True((await db.Slots.SingleAsync(slot => slot.Id == seeded.SlotIds[1])).IsBooked);
+            Assert.False((await db.Slots.SingleAsync(slot => slot.Id == seeded.SlotIds[0])).IsBooked);
+        }
+    }
+
+    [Fact]
+    public async Task ReschedulePastBooking_AtActiveLimit_Returns409()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "1",
+            ["BookingAbuse:MaxBookingAttempts"] = "20",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var pastStart = clock.Now.UtcDateTime.AddDays(-8);
+        var futureStart = clock.Now.UtcDateTime.AddDays(30);
+        var seeded = await SeedAsync(patientCount: 1, slotCount: 1, pastStart);
+        var patientId = seeded.PatientIds[0];
+        Guid futureSlot1;
+        Guid futureSlot2;
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            await BookingPartitions.EnsureMonthAsync(db, pastStart);
+            futureSlot1 = ClinicId.New();
+            futureSlot2 = ClinicId.New();
+            db.Slots.Add(new Slot(futureSlot1, seeded.DoctorId, futureStart, false));
+            db.Slots.Add(new Slot(futureSlot2, seeded.DoctorId, futureStart.AddMinutes(30), false));
+            await db.SaveChangesAsync();
+        }
+        var pastBooking = await BookAsync(client, seeded.SlotIds[0], patientId);
+        Assert.Equal(HttpStatusCode.Created, pastBooking.StatusCode);
+        var pastBookingId = (await pastBooking.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var pastEtag = pastBooking.Headers.GetValues("ETag").Single();
+        Assert.Equal(HttpStatusCode.Created, (await BookAsync(client, futureSlot1, patientId)).StatusCode);
+
+        var denied = await RescheduleAsync(client, pastBookingId, futureSlot2, patientId, pastEtag);
+
+        Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
+        Assert.Equal("booking_limit_reached", await ProblemCode(denied));
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            var booking = await db.Bookings.AsNoTracking().SingleAsync(booking => booking.Id == pastBookingId);
+            Assert.Equal(seeded.SlotIds[0], booking.SlotId);
+            Assert.False((await db.Slots.SingleAsync(slot => slot.Id == futureSlot2)).IsBooked);
+        }
+    }
+
+    [Fact]
+    public async Task ConcurrentBookings_AtActiveLimit_ClaimOnlyOneSlot()
+    {
+        var clock = new MutableTime(DateTimeOffset.UtcNow);
+        var client = CreateClient(new Dictionary<string, string?>
+        {
+            ["BookingAbuse:MaxActiveBookings"] = "1",
+            ["BookingAbuse:MaxBookingAttempts"] = "10",
+            ["BookingAbuse:ReleasedSlotHoldSeconds"] = "0",
+        }, clock);
+        var seeded = await SeedAsync(patientCount: 1, slotCount: 2, clock.Now.UtcDateTime.AddDays(30));
+        var patientId = seeded.PatientIds[0];
+
+        var responses = await Task.WhenAll(
+            BookAsync(client, seeded.SlotIds[0], patientId),
+            BookAsync(client, seeded.SlotIds[1], patientId));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        var denied = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("booking_limit_reached", await ProblemCode(denied));
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            var bookedSlots = await db.Slots.AsNoTracking()
+                .CountAsync(slot => seeded.SlotIds.Contains(slot.Id) && slot.IsBooked);
+            var bookings = await db.Bookings.AsNoTracking()
+                .CountAsync(booking => seeded.SlotIds.Contains(booking.SlotId));
+            Assert.Equal(1, bookedSlots);
+            Assert.Equal(1, bookings);
+        }
+    }
+
+    [Fact]
     public async Task ConcurrentBookingAttempts_EnforceSharedWindow()
     {
         var clock = new MutableTime(DateTimeOffset.UtcNow);
@@ -287,6 +536,14 @@ public class BookingAbuseTests : IClassFixture<ClinicApiFactory>
             var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
             Assert.False(await db.BookingEvents.AnyAsync(entry => entry.Id == oldEventId));
             Assert.True(await db.BookingEvents.AnyAsync(entry => entry.Id == recentEventId));
+            var audit = await db.AuditLogs.AsNoTracking()
+                .Where(entry => entry.Action == "retention.purged")
+                .OrderByDescending(entry => entry.OccurredAtUtc)
+                .FirstAsync();
+            var details = JsonDocument.Parse(audit.Details!).RootElement;
+            Assert.Equal(result.BookingEvents, details.GetProperty("bookingEvents").GetInt32());
+            Assert.True(details.TryGetProperty("bookingEventCutoff", out var cutoff));
+            Assert.Equal(JsonValueKind.String, cutoff.ValueKind);
         }
     }
 
@@ -354,6 +611,25 @@ public class BookingAbuseTests : IClassFixture<ClinicApiFactory>
         };
         request.Headers.TryAddWithoutValidation("If-Match", etag);
         request.WithPatient(patientId);
+        return client.SendAsync(request);
+    }
+
+    private static Task<HttpResponseMessage> RescheduleAsStaffAsync(
+        HttpClient client, Guid bookingId, Guid slotId, string etag)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Patch, $"/v1/bookings/{bookingId}")
+        {
+            Content = JsonContent.Create(new { slotId }),
+        };
+        request.Headers.TryAddWithoutValidation("If-Match", etag);
+        request.WithStaff();
+        return client.SendAsync(request);
+    }
+
+    private static Task<HttpResponseMessage> CancelAsStaffAsync(HttpClient client, Guid bookingId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Delete, $"/v1/bookings/{bookingId}");
+        request.WithStaff();
         return client.SendAsync(request);
     }
 
