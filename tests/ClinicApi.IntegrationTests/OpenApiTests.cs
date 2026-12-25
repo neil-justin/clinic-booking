@@ -33,6 +33,7 @@ public class OpenApiTests : IClassFixture<ClinicApiFactory>
         var responses = bookingPost.GetProperty("responses");
         Assert.True(responses.TryGetProperty("201", out _));
         Assert.True(responses.TryGetProperty("409", out _));
+        Assert.True(responses.TryGetProperty("429", out _));
         Assert.True(bookingPost.TryGetProperty("security", out _));
         Assert.Contains(
             bookingPost.GetProperty("parameters").EnumerateArray(),
