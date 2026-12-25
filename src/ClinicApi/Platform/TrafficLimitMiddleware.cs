@@ -18,7 +18,8 @@ public sealed class TrafficLimitMiddleware(
         }
 
         var caller = TrafficCaller.Key(context.Request);
-        if (configuration.GetValue("Traffic:RateLimit:Enabled", true))
+        if (configuration.GetValue("Traffic:RateLimit:Enabled", true) &&
+            !TrafficCaller.IsAnonymousPublicSlotSearch(context.Request))
         {
             var decision = await rateLimiter.AcquireAsync(
                 "api",

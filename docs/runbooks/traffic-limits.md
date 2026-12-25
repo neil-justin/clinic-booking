@@ -10,13 +10,19 @@ authorization. Health endpoints and docs are not limited.
 
 | Limit | Key | Default | Rejection |
 | --- | --- | --- | --- |
-| General API rate limit | authenticated `sub`, else remote address | 600 requests per 60 s | `429 rate_limited` |
+| General API rate limit | authenticated `sub`, else remote address; anonymous GET/HEAD `/v1/slots` is exempt | 600 requests per 60 s | `429 rate_limited` |
 | Assistant rate limit | same caller key, `/v1/assistant/messages` only | 10 requests per 60 s | `429 assistant_rate_limited` |
 | In-flight concurrency | one service-wide pool | 64 live leases | `503 server_busy` |
 
 Both `429` and `503` responses carry a `Retry-After` header in seconds. A request over the
 concurrency limit waits briefly instead of failing at once: it can sit in the wait queue for
 `QueueTimeoutMs`, and only a full queue or an expired wait returns `503`.
+
+Anonymous `GET` or `HEAD` requests to `/v1/slots` skip the general rate limit. Render does not
+provide a trusted forwarded-header proxy address, so keying anonymous public slot search by
+remote address would place every public caller in one shared bucket. The concurrency limit
+and the Cloudflare edge cache still apply; authenticated slot-search callers keep their
+per-subject rate limit.
 
 ## Settings
 
@@ -45,8 +51,8 @@ concurrency limit waits briefly instead of failing at once: it can sit in the wa
   the set is below `PermitLimit`. The token is removed when the request finishes.
 - If Redis is not configured or fails, the limiters use process-memory windows and a local
   semaphore. Limits then apply per replica instead of per service, and a restart clears them.
-- With forwarded headers untrusted (the Render configuration), the caller key for anonymous
-  requests is the proxy socket address, so those callers share one rate limit there.
+- With forwarded headers untrusted (the Render configuration), caller keys for non-public
+  anonymous requests use the proxy socket address, so those callers share one rate limit there.
 
 ## Checks
 
