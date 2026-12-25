@@ -43,6 +43,26 @@ public class TrafficLimitTests : IClassFixture<ClinicApiFactory>
     }
 
     [Fact]
+    public async Task AnonymousPublicSlotSearch_IsExemptFromSharedIpRateLimit()
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["Traffic:RateLimit:Enabled"] = "true",
+            ["Traffic:RateLimit:PermitLimit"] = "1",
+            ["Traffic:RateLimit:WindowSeconds"] = "60",
+            ["Traffic:Concurrency:Enabled"] = "false",
+        };
+        using var host = _factory.CreateHost("Testing", settings);
+        var client = host.CreateClient();
+
+        var first = await client.GetAsync("/v1/slots?date=2027-03-01");
+        var second = await client.GetAsync("/v1/slots?date=2027-03-01");
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+    }
+
+    [Fact]
     public async Task AssistantRateLimit_IsSharedAcrossInstances()
     {
         var settings = new Dictionary<string, string?>
