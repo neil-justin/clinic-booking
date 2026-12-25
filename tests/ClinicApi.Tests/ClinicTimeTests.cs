@@ -91,7 +91,34 @@ public class ClinicTimeTests
 
         Assert.Equal("Asia/Manila", ClinicTime.FromConfiguration(TimeProvider.System, defaults).TimeZone.Id);
         Assert.Equal("America/New_York", ClinicTime.FromConfiguration(TimeProvider.System, configured).TimeZone.Id);
-        Assert.Throws<InvalidOperationException>(() => ClinicTime.FromConfiguration(TimeProvider.System, invalid));
+        var exception = Assert.Throws<InvalidOperationException>(() => ClinicTime.FromConfiguration(TimeProvider.System, invalid));
+        Assert.Contains("Not/AZone", exception.Message);
+    }
+
+    [Fact]
+    public void DayRangeUtc_FallBackAtMidnightStartsAtEarlierInstant()
+    {
+        var havana = TimeZoneInfo.FindSystemTimeZoneById("America/Havana");
+        var time = new ClinicTime(TimeProvider.System, havana);
+
+        var (start, end) = time.DayRangeUtc(new DateOnly(2027, 11, 7));
+
+        Assert.Equal(Utc(2027, 11, 7, 4), start);
+        Assert.Equal(Utc(2027, 11, 8, 5), end);
+        Assert.Equal(TimeSpan.FromHours(25), end - start);
+    }
+
+    [Fact]
+    public void DayRangeUtc_SpringForwardAtMidnightStartsAtFirstValidTime()
+    {
+        var santiago = TimeZoneInfo.FindSystemTimeZoneById("America/Santiago");
+        var time = new ClinicTime(TimeProvider.System, santiago);
+
+        var (start, end) = time.DayRangeUtc(new DateOnly(2027, 9, 5));
+
+        Assert.Equal(Utc(2027, 9, 5, 4), start);
+        Assert.Equal(Utc(2027, 9, 6, 3), end);
+        Assert.Equal(TimeSpan.FromHours(23), end - start);
     }
 
     private static Slot Slot(DateTime startsAtUtc) => new(Guid.NewGuid(), DoctorId, startsAtUtc, false);
