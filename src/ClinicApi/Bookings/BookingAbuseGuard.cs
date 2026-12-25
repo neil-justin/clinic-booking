@@ -44,7 +44,8 @@ public sealed class BookingAbuseGuard(
             return null;
 
         var waitlisted = await db.Waitlist.AsNoTracking()
-            .AnyAsync(entry => entry.DoctorId == slot.DoctorId && entry.PatientId == patientId, ct)
+            .AnyAsync(entry => entry.DoctorId == slot.DoctorId && entry.PatientId == patientId
+                && entry.CreatedAtUtc < releasedAt, ct)
             .WaitAsync(ct);
         if (waitlisted)
             return null;
@@ -63,11 +64,15 @@ public sealed class BookingAbuseGuard(
             $"SELECT pg_advisory_xact_lock(hashtext({key}))", ct).WaitAsync(ct);
     }
 
-    public async Task<bool> IsAtActiveBookingLimitAsync(Guid patientId, CancellationToken ct)
+    public async Task<bool> IsAtActiveBookingLimitAsync(
+        Guid patientId,
+        Guid? excludingBookingId,
+        CancellationToken ct)
     {
         var now = clinicTime.UtcNow;
         var active = await db.Bookings.AsNoTracking()
-            .CountAsync(booking => booking.PatientId == patientId && booking.SlotStartsAtUtc > now, ct)
+            .CountAsync(booking => booking.PatientId == patientId && booking.SlotStartsAtUtc > now
+                && (!excludingBookingId.HasValue || booking.Id != excludingBookingId.Value), ct)
             .WaitAsync(ct);
         return active >= _maxActiveBookings;
     }

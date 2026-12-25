@@ -279,9 +279,18 @@ public static class ClinicApiEndpoints
                 .BeginTransactionAsync(IsolationLevel.Serializable, ct).WaitAsync(ct);
             try
             {
+                var now = clinicTime.UtcNow;
+                await abuse.LockPatientAsync(booking.PatientId, ct);
                 var currentTarget = await db.Slots.AsNoTracking()
                     .SingleAsync(slot => slot.Id == newSlotId, ct)
                     .WaitAsync(ct);
+                if (currentTarget.StartsAtUtc > now
+                    && await abuse.IsAtActiveBookingLimitAsync(booking.PatientId, id, ct))
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(409, "booking_limit_reached", "This patient already has the maximum number of active bookings.");
+                }
+
                 var holdDenial = await abuse.CheckReleasedSlotHoldAsync(currentTarget, booking.PatientId, ct);
                 if (holdDenial is not null)
                 {
@@ -314,7 +323,6 @@ public static class ClinicApiEndpoints
                     return Problem(412, "version_mismatch", "The booking changed. Fetch it and retry.");
                 }
 
-                var now = clinicTime.UtcNow;
                 await db.Slots
                     .Where(slot => slot.Id == booking.SlotId)
                     .ExecuteUpdateAsync(setters => setters
@@ -399,7 +407,7 @@ public static class ClinicApiEndpoints
             try
             {
                 await abuse.LockPatientAsync(body.PatientId, ct);
-                if (await abuse.IsAtActiveBookingLimitAsync(body.PatientId, ct))
+                if (await abuse.IsAtActiveBookingLimitAsync(body.PatientId, null, ct))
                 {
                     await transaction.RollbackAsync(ct).WaitAsync(ct);
                     return Problem(409, "booking_limit_reached", "This patient already has the maximum number of active bookings.");
