@@ -19,8 +19,8 @@ depend on them:
 
 - Format and warning gate: `dotnet format --verify-no-changes` and
   `dotnet build -warnaserror`.
-- SAST: CodeQL for C#, uploading results to GitHub code scanning on every PR, push,
-  and weekly schedule.
+- SAST: CodeQL for C#, uploading results to GitHub code scanning on every PR and push.
+  Periodic scheduled scans run in `.github/workflows/nightly.yml`.
 - Secret scanning: gitleaks across repository history. `.gitleaks.toml` allowlists
   only the fixed non-production signing key in `tests/ClinicApi.IntegrationTests/TestAuth.cs`.
 - Dependency vulnerability gate: parse `dotnet list package --vulnerable

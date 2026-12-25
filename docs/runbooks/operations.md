@@ -13,7 +13,7 @@ needs to be checked from a shell. Alert-specific procedures live in
 | Cache, limits | Redis URL in `ConnectionStrings__Redis` | Slot-search cache, version, rate and concurrency leases; a missing Redis degrades to per-replica memory |
 | Edge | Cloudflare Worker `clinicq-api-edge` | Caches public `GET`/`HEAD /v1/slots` for 5 seconds; everything else is `no-store` |
 | Observability | Grafana Cloud folder `clinic-booking` | Dashboard `clinic-booking-api`, alert rules in `observability/alerts.json`, external check `clinic-booking-api-uptime`, local stack in `observability/selfhosted/` |
-| Delivery and drills | GitHub Actions | `ci.yml` pushes the image through staging to production; `rollback.yml` redeploys an earlier tag; `chaos.yml` runs the weekly drills; `observability.yml` applies Grafana config from the observability files on `main` |
+| Delivery and drills | GitHub Actions | `ci.yml` pushes the image through staging to production and runs the delivery gates; `nightly.yml` runs the HTTP booking journey and scans; `rollback.yml` redeploys an earlier tag; `chaos.yml` runs the weekly drills; `observability.yml` applies Grafana config from the observability files on `main` |
 
 Service names, hosts, and placeholders are already in the repo. Keep secrets out of the repo;
 read them from Render, GitHub secrets, or `.env.local` for Compose.
@@ -72,6 +72,7 @@ read them from Render, GitHub secrets, or `.env.local` for Compose.
 | Check audit rows, retention purge, partitions, or archive progress | [data-retention.md](data-retention.md) |
 | Explain `429` or `503` traffic responses or tune limits | [traffic-limits.md](traffic-limits.md) |
 | Explain booking-flood or slot-sniping rejections | [booking-abuse.md](booking-abuse.md) |
+| Revoke a token or tune the login throttle | [auth.md](auth.md) |
 | Diagnose a slow query, plan, or lock wait | [query-performance.md](query-performance.md) |
 | Understand slot-cache headers, refresh, or the Cloudflare edge | [slot-cache.md](slot-cache.md) |
 | Run or interpret two-replica behaviour and forwarded headers | [replicas.md](replicas.md) |
