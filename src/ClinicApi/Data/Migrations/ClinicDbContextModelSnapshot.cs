@@ -141,7 +141,8 @@ namespace ClinicApi.Data.Migrations
 
                     b.HasKey("Id", "SlotStartsAtUtc");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("PatientId", "SlotStartsAtUtc")
+                        .HasDatabaseName("IX_Bookings_PatientId_SlotStartsAtUtc");
 
                     b.HasIndex("SlotId", "SlotStartsAtUtc")
                         .IsUnique()
@@ -188,6 +189,33 @@ namespace ClinicApi.Data.Migrations
                         .HasDatabaseName("UX_BookingArchiveJobs_MonthStartUtc");
 
                     b.ToTable("BookingArchiveJobs", (string)null);
+                });
+
+            modelBuilder.Entity("ClinicApi.Domain.BookingEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SlotId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId", "Kind", "OccurredAtUtc")
+                        .HasDatabaseName("IX_BookingEvents_PatientId_Kind_OccurredAtUtc");
+
+                    b.ToTable("BookingEvents");
                 });
 
             modelBuilder.Entity("ClinicApi.Domain.ClinicDocument", b =>
@@ -413,6 +441,9 @@ namespace ClinicApi.Data.Migrations
 
                     b.Property<bool>("IsBooked")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("StartsAtUtc")
                         .HasColumnType("timestamp with time zone");

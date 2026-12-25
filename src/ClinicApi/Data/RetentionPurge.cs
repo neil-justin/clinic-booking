@@ -8,6 +8,7 @@ public sealed record RetentionPurgeResult(
     int WaitlistEntries,
     int BookingArchiveJobs,
     int ProcessedOutboxMessages,
+    int BookingEvents,
     DateTime PurgedAtUtc);
 
 /// <summary>
@@ -28,6 +29,7 @@ public sealed class RetentionPurge(
         var waitlistCutoff = now.AddDays(-configuration.GetValue("Retention:WaitlistDays", 30));
         var bookingCutoff = now.AddDays(-configuration.GetValue("Retention:BookingDays", 365));
         var outboxCutoff = now.AddDays(-configuration.GetValue("Retention:OutboxDays", 7));
+        var bookingEventCutoff = now.AddDays(-configuration.GetValue("Retention:BookingEventDays", 7));
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlRawAsync(
@@ -39,6 +41,9 @@ public sealed class RetentionPurge(
         var bookingArchiveJobs = await archive.EnqueueDueAsync(now, ct);
         var processedOutboxMessages = await db.OutboxMessages
             .Where(message => message.ProcessedAtUtc != null && message.ProcessedAtUtc < outboxCutoff)
+            .ExecuteDeleteAsync(ct);
+        var bookingEvents = await db.BookingEvents
+            .Where(entry => entry.OccurredAtUtc < bookingEventCutoff)
             .ExecuteDeleteAsync(ct);
 
         db.AuditLogs.Add(new AuditLog(
@@ -57,13 +62,16 @@ public sealed class RetentionPurge(
                 bookingArchiveJobs = bookingArchiveJobs.Count,
                 bookingArchiveJobIds = bookingArchiveJobs.Select(job => job.Id),
                 processedOutboxMessages,
+                bookingEvents,
                 waitlistCutoff,
                 bookingCutoff,
                 outboxCutoff,
+                bookingEventCutoff,
             }, JsonOptions)));
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return new RetentionPurgeResult(waitlistEntries, bookingArchiveJobs.Count, processedOutboxMessages, now);
+        return new RetentionPurgeResult(
+            waitlistEntries, bookingArchiveJobs.Count, processedOutboxMessages, bookingEvents, now);
     }
 }
