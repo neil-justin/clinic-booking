@@ -82,5 +82,5 @@ npx wrangler@latest deploy --config cloudflare/wrangler.jsonc
 - The cache stores availability responses, not patient data. Do not put patient-specific search
   or booking responses in this key space.
 - The Cloudflare Worker cache holds public slot-search responses for at most 5 seconds; a write's
-  Redis version bump is not pushed to an already cached edge entry. Redis-backed rate limiting is
-  `m12l4`.
+  Redis version bump is not pushed to an already cached edge entry. See
+  [traffic-limits.md](traffic-limits.md) for the Redis-backed rate and concurrency limits.
