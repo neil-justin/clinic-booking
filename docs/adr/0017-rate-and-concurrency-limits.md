@@ -15,7 +15,11 @@ enough to run on every `/v1` request and shared by every replica.
 
 - Apply rate limits and a concurrency limit to every `/v1` request in
   `TrafficLimitMiddleware`, after authentication and before authorization. Callers are keyed
-  by the authenticated `sub` claim, falling back to the remote address.
+  by the authenticated `sub` claim, falling back to the remote address. Anonymous `GET` or
+  `HEAD` `/v1/slots` requests are exempt from the general rate limit because Render provides
+  no trusted forwarded-header proxy address and every public caller would share one bucket;
+  the concurrency limit and edge cache still apply, and authenticated slot-search callers
+  keep their per-subject limit.
 - Rate limits are fixed windows. The general API policy is `Traffic:RateLimit` (default 600
   requests per 60 seconds); the assistant endpoint keeps its own `Assistant:RateLimit` policy
   (default 10 per 60 seconds) so its limit stays separate. Redis increments the counter and
@@ -64,18 +68,18 @@ enough to run on every `/v1` request and shared by every replica.
   sorted-set update plus a release script. The wait queue is bounded per instance, so N
   replicas can hold up to N × `QueueLimit` waiters. A lease left by a crashed process
   reduces capacity until its expiry.
-- Unresolved items: with forwarded headers untrusted on Render, the remote address is the
-  proxy socket, so anonymous callers share one IP-based rate-limit key there; Kong or another
-  edge limiter is not configured yet; rate-limit and concurrency counters have no dashboard
-  or alert.
+- Unresolved items: with forwarded headers untrusted on Render, remote-address keys for
+  non-public anonymous requests are the proxy socket, so those callers share one IP-based
+  rate-limit key there; Kong or another edge limiter is not configured yet; rate-limit and
+  concurrency counters have no dashboard or alert.
 
 ## Use of AI
 
 - Tools/models: OpenCode / DeepSeek V4.1 Flash 1214.
 - What AI influenced: drafting the Redis scripts, limiter classes, middleware wiring,
   configuration, unit and integration tests, runbook, and this record.
-- Human verification: format check, warnings-as-error build, 87 unit tests, and 88
-  integration tests passed; repository owner review is still required before merge.
+- Human verification: format check, warnings-as-error build, unit tests, and integration
+  tests passed; repository owner review is still required before merge.
 
 ## When to revisit
 

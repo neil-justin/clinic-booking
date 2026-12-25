@@ -5,13 +5,21 @@ namespace ClinicApi.Platform;
 /// <summary>Keys traffic limits and assistant budgets by the authenticated user, or client address when anonymous.</summary>
 public static class TrafficCaller
 {
+    public static string? Subject(HttpRequest request) =>
+        request.HttpContext.User.FindFirst("sub")?.Value;
+
     public static string Key(HttpRequest request)
     {
-        var subject = request.HttpContext.User.FindFirst("sub")?.Value;
+        var subject = Subject(request);
         if (!string.IsNullOrWhiteSpace(subject))
             return subject;
         return request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     }
+
+    public static bool IsAnonymousPublicSlotSearch(HttpRequest request) =>
+        string.IsNullOrWhiteSpace(Subject(request)) &&
+        (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) &&
+        request.Path.StartsWithSegments("/v1/slots");
 }
 
 public sealed record RateLimitDecision(bool Allowed, int RetryAfterSeconds);
