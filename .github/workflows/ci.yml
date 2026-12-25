@@ -5,8 +5,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -102,6 +100,27 @@ jobs:
 
       - name: Build with warnings as errors
         run: dotnet build ClinicBooking.sln --no-restore --nologo -warnaserror --verbosity minimal
+
+      - name: Lint destructive migrations
+        run: python3 .github/scripts/lint-migrations.py
+
+      - name: Check feature flag expiry
+        run: python3 .github/scripts/check-flag-expiry.py
+
+      - name: Install EF tool
+        run: dotnet tool install --tool-path /tmp/clinic-tools dotnet-ef --version 10.0.16
+
+      - name: Check EF migrations match the model
+        run: /tmp/clinic-tools/dotnet-ef migrations has-pending-model-changes --project src/ClinicApi --context ClinicDbContext --no-build
+
+      - name: Export the OpenAPI contract and reject breaking changes
+        run: |
+          python3 .github/scripts/export-openapi.py --output /tmp/openapi-current.json
+          curl -fsSL -o /tmp/oasdiff.tgz \
+            https://github.com/oasdiff/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz
+          echo "f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9  /tmp/oasdiff.tgz" | sha256sum -c -
+          tar -xzf /tmp/oasdiff.tgz -C /tmp oasdiff
+          /tmp/oasdiff breaking docs/openapi/v1.json /tmp/openapi-current.json --fail-on ERR
 
       - name: Test Cloudflare edge worker
         run: node --test cloudflare/worker.test.mjs
