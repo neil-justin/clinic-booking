@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Threading.RateLimiting;
 using ClinicApi;
 using ClinicApi.Api;
 using ClinicApi.Assistant;
@@ -9,7 +8,6 @@ using ClinicApi.Platform;
 using ClinicApi.Security;
 using ClinicApi.Waitlist;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Pgvector.EntityFrameworkCore;
@@ -38,64 +36,34 @@ builder.Services.AddScoped<RetentionPurge>();
 builder.Services.AddHostedService<RetentionPurgeWorker>();
 builder.Services.AddScoped<BookingArchive>();
 builder.Services.AddHostedService<BookingArchiveWorker>();
+builder.Services.AddSingleton<ClinicRedis>();
 builder.Services.AddSingleton<SlotSearchCache>(services =>
 {
-    var configuration = services.GetRequiredService<IConfiguration>();
-    var redisConnection = configuration.GetConnectionString("Redis");
-    IConnectionMultiplexer? redis = null;
-    if (string.IsNullOrWhiteSpace(redisConnection))
+    var redis = services.GetRequiredService<ClinicRedis>().Connection;
+    if (redis is null)
     {
         services.GetRequiredService<ILoggerFactory>()
             .CreateLogger("ClinicApi")
             .LogWarning("ConnectionStrings:Redis is not configured; slot search cache is bypassed.");
     }
-    else
-    {
-        // keep starting when Redis is down so reads can fall back to Postgres
-        redis = ConnectionMultiplexer.Connect(RedisConnection.Parse(redisConnection));
-    }
 
     return new SlotSearchCache(
         redis,
         services.GetRequiredService<IServiceScopeFactory>(),
-        configuration,
+        services.GetRequiredService<IConfiguration>(),
         services.GetRequiredService<ClinicTime>(),
         services.GetRequiredService<ILogger<SlotSearchCache>>());
 });
+builder.Services.AddSingleton(services => new RequestRateLimiter(
+    services.GetRequiredService<ClinicRedis>().Connection,
+    services.GetRequiredService<TimeProvider>(),
+    services.GetRequiredService<ILogger<RequestRateLimiter>>()));
+builder.Services.AddSingleton(services => new ConcurrencyLimiter(
+    services.GetRequiredService<ClinicRedis>().Connection,
+    services.GetRequiredService<TimeProvider>(),
+    services.GetRequiredService<IConfiguration>(),
+    services.GetRequiredService<ILogger<ConcurrencyLimiter>>()));
 builder.Services.AddSingleton<DependencyReadiness>();
-
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("assistant", httpContext =>
-    {
-        var configuration = httpContext.RequestServices.GetRequiredService<IConfiguration>();
-        return RateLimitPartition.GetFixedWindowLimiter(
-            AssistantCaller.Key(httpContext.Request),
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = configuration.GetValue("Assistant:RateLimit:PermitLimit", 10),
-                Window = TimeSpan.FromSeconds(configuration.GetValue("Assistant:RateLimit:WindowSeconds", 60)),
-                QueueLimit = 0,
-            });
-    });
-    options.OnRejected = async (context, ct) =>
-    {
-        var windowSeconds = context.HttpContext.RequestServices
-            .GetRequiredService<IConfiguration>()
-            .GetValue("Assistant:RateLimit:WindowSeconds", 60);
-        var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var value)
-            ? (int)Math.Ceiling(value.TotalSeconds)
-            : windowSeconds;
-        context.HttpContext.Response.Headers.RetryAfter = retryAfter.ToString(CultureInfo.InvariantCulture);
-        await Results.Problem(
-            statusCode: StatusCodes.Status429TooManyRequests,
-            title: "assistant rate limited",
-            detail: "Too many assistant requests. Retry later.",
-            extensions: new Dictionary<string, object?> { ["code"] = "assistant_rate_limited" })
-            .ExecuteAsync(context.HttpContext);
-    };
-});
 
 // Render kills 30s after SIGTERM; finish in-flight requests with headroom before that
 builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(20));
@@ -126,8 +94,8 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 app.UseStatusCodePages();
 app.UseRouting();
 app.UseAuthentication();
+app.UseMiddleware<TrafficLimitMiddleware>();
 app.UseAuthorization();
-app.UseRateLimiter();
 app.UseRequestTimeouts();
 
 // a retirement date turns every v1 response into a deprecation notice; unset means v1 is current

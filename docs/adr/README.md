@@ -21,6 +21,7 @@ record before changing a choice it covers.
 14. [Clinic time zone and DST-safe availability](0014-clinic-time-and-dst.md)
 15. [Health liveness, readiness, and dependency breakers](0015-health-liveness-readiness.md)
 16. [Replicas, shared assistant budget, and trusted forwarded headers](0016-replicas-shared-state-and-client-ip.md)
+17. [Rate and concurrency limits shared through Redis](0017-rate-and-concurrency-limits.md)
 10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record

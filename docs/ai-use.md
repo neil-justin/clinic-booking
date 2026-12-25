@@ -27,6 +27,7 @@ audit log. Backfill earlier work when its details are known.
 | 2026-12-21 | Agent permissions | OpenCode / DeepSeek V4.1 Flash 1214 | Relax project guardrails to config-file read/edit denies only | `.opencode/opencode.jsonc`, `.opencode/plugins/index.js`, `docs/ai-guardrails.md`, ADR 0008/0010 and ADR index, `docs/ai-use.md` | JSON/JS syntax and plugin guard checks; owner requested change and review pending |
 | 2026-12-24 | Observability operations | OpenCode / DeepSeek V4.1 Flash 1214 | Point production uptime check at Render's actual service hostname | `observability/synthetic-check.json`, `docs/runbooks/clinic-api.md`, `docs/ai-use.md` | Render service URL and endpoint checks, `provision.py --dry-run`; owner review pending |
 | 2026-12-24 | Developer workflow | OpenCode / DeepSeek V4.1 Flash 1214 | Make pre-commit hook fast and fix staged secret scan in linked worktrees | `.githooks/pre-commit`, `README.md`, ADR 0007, `docs/ai-use.md` | Hook pass and staged fake-secret block checks in linked worktree; owner review pending |
+| 2026-12-25 | Rate and concurrency limits | OpenCode / DeepSeek V4.1 Flash 1214 | Share API and assistant rate limits and an in-flight concurrency lease across replicas through Redis, with a bounded wait queue and 503 Retry-After | `TrafficLimits`, `TrafficLimitMiddleware`, Redis connection holder, Program pipeline, settings, unit and integration tests, `docs/runbooks/traffic-limits.md`, ADR 0017, README | Format check, warnings-as-error build, 87 unit tests, 88 integration tests; owner review pending |
 
 ## Adding a row
 

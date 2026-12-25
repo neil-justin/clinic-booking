@@ -1,6 +1,6 @@
 # 16. Replicas, shared assistant budget, and trusted forwarded headers
 
-- Status: accepted
+- Status: accepted; the per-process rate limiter is superseded by [ADR 0017](0017-rate-and-concurrency-limits.md)
 - Date: 2026-12-24
 
 ## Context
@@ -30,7 +30,8 @@ scheme.
   in Postgres; the slot-search cache and version in Redis; outbox leases, retention, archive
   runs and startup migrations coordinated by Postgres locks. Readiness breakers, outbound
   circuit breakers, single-flight coalescing, database pool counters and the assistant request
-  rate limiter stay per process.
+  rate limiter stay per process. (Superseded by ADR 0017: API and assistant request rate
+  limits and the concurrency limit now use Redis.)
 
 ## Alternatives considered
 

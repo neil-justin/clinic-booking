@@ -10,12 +10,14 @@ deploy, or the client address looks like the balancer's.
 | Assistant daily token budget | Postgres `AssistantDailyUsage`, keyed by `(Caller, DayUtc)` | Yes; atomic upsert per reply |
 | Bookings, slots, idempotency records, audit | Postgres | Yes |
 | Slot-search cache and version | Redis | Yes |
+| API and assistant rate limits, in-flight concurrency leases | Redis keys and sorted set | Yes; process-memory fallback when Redis is unavailable |
 | Outbox claim, retention, archive, startup migrations | Postgres leases, locks | Yes; coordination happens in the database |
-| Assistant request rate limit | Process memory | No; each replica has its own fixed window |
 | Readiness breakers, outbound circuit breakers, database pool counters, single-flight coalescing | Process memory | No; local to one replica |
 
 The assistant budget caller key is the authenticated `sub` claim. The fallback for a request
-without a subject uses the remote address after forwarded-header processing.
+without a subject uses the remote address after forwarded-header processing. Rate limits
+use the same caller key, and their settings and rejection behaviour are in
+[traffic-limits.md](traffic-limits.md).
 
 ## Forwarded headers
 
@@ -37,14 +39,15 @@ in this repo; requests there use the proxy socket address and `http`.
 ## Checks
 
 ```bash
-dotnet test tests/ClinicApi.Tests --nologo --filter "FullyQualifiedName~ForwardedHeadersTests"
-dotnet test tests/ClinicApi.IntegrationTests --nologo --filter "FullyQualifiedName~ReplicaTests|FullyQualifiedName~AssistantApiTests"
+dotnet test tests/ClinicApi.Tests --nologo --filter "FullyQualifiedName~ForwardedHeadersTests|FullyQualifiedName~TrafficLimiterTests"
+dotnet test tests/ClinicApi.IntegrationTests --nologo --filter "FullyQualifiedName~ReplicaTests|FullyQualifiedName~AssistantApiTests|FullyQualifiedName~TrafficLimitTests"
 ```
 
 ## Limits
 
-- The assistant request rate limit is per replica; N replicas allow N times the configured
-  request rate until the limiter uses shared storage.
+- When Redis is unavailable, rate limits and the in-flight limit fall back to process memory:
+  each replica allows the full configured amount and a restart clears it.
+- The concurrency wait queue is per instance; permits are shared through Redis.
 - Each replica opens its own writer and reader database pools, each up to
   `Resilience:DatabasePoolMaxSize` (default 20). N replicas can open up to N × 40 connections;
   size this against the database connection limit.
