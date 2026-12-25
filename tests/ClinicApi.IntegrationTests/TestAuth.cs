@@ -17,7 +17,7 @@ public static class TestAuth
         var issuer = new AuthTokenIssuer(
             signingKey, "clinic-api", "clinic-clients", lifetimeMinutes, TimeProvider.System);
         var user = new ClinicUser(Guid.NewGuid(), $"{role}@example.test", role, patientId, "");
-        return issuer.Issue(user).Token;
+        return issuer.Issue(user, includeVersion: false).Token;
     }
 
     public static HttpClient AsPatient(this HttpClient client, Guid patientId)

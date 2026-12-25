@@ -193,6 +193,86 @@ public class AuthApiTests : IClassFixture<ClinicApiFactory>
         Assert.Equal("forbidden", await ProblemCode(response));
     }
 
+    [Fact]
+    public async Task RevokedToken_Returns401_AndNextLoginGetsWorkingToken()
+    {
+        var seeded = await SeedAsync();
+        var email = $"revoke-{seeded.PatientId:N}@example.test";
+        const string password = "correct horse battery staple";
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            db.Users.Add(new ClinicUser(
+                ClinicId.New(), email, ClinicAuth.PatientRole, seeded.PatientId, PasswordHasher.Hash(password)));
+            await db.SaveChangesAsync();
+        }
+        var client = _factory.CreateClient();
+
+        var login = await client.PostAsJsonAsync("/v1/auth/token", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var firstToken = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        Assert.Equal(HttpStatusCode.NotFound, (await GetBookingAsync(client, firstToken, Guid.NewGuid())).StatusCode);
+
+        var revoke = await RevokeAsync(client, firstToken);
+        Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
+
+        var afterRevoke = await GetBookingAsync(client, firstToken, Guid.NewGuid());
+        Assert.Equal(HttpStatusCode.Unauthorized, afterRevoke.StatusCode);
+        Assert.Equal("unauthenticated", await ProblemCode(afterRevoke));
+
+        var relogin = await client.PostAsJsonAsync("/v1/auth/token", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, relogin.StatusCode);
+        var secondToken = (await relogin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        Assert.Equal(HttpStatusCode.NotFound, (await GetBookingAsync(client, secondToken, Guid.NewGuid())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_OverRateLimit_Returns429AndBlocksCorrectPassword()
+    {
+        var seeded = await SeedAsync();
+        var email = $"throttle-{seeded.PatientId:N}@example.test";
+        const string password = "correct horse battery staple";
+        using (var scope = _factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+            db.Users.Add(new ClinicUser(
+                ClinicId.New(), email, ClinicAuth.PatientRole, seeded.PatientId, PasswordHasher.Hash(password)));
+            await db.SaveChangesAsync();
+        }
+        using var host = _factory.CreateHost("Testing", new Dictionary<string, string?>
+        {
+            ["Auth:LoginRateLimit:PermitLimit"] = "2",
+            ["Auth:LoginRateLimit:WindowSeconds"] = "60",
+        });
+        using var client = host.CreateClient();
+
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var wrong = await client.PostAsJsonAsync("/v1/auth/token", new { email, password = "wrong-password" });
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        }
+
+        var limited = await client.PostAsJsonAsync("/v1/auth/token", new { email, password });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Equal("login_rate_limited", await ProblemCode(limited));
+        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+    }
+
+    private static Task<HttpResponseMessage> GetBookingAsync(HttpClient client, string token, Guid bookingId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/bookings/{bookingId}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client.SendAsync(request);
+    }
+
+    private static Task<HttpResponseMessage> RevokeAsync(HttpClient client, string token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/v1/auth/revoke");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client.SendAsync(request);
+    }
+
     private async Task<Seeded> SeedAsync()
     {
         using var scope = _factory.CreateScope();

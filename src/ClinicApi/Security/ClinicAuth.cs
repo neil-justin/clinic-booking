@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using ClinicApi.Data;
 using ClinicApi.Domain;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -14,6 +17,7 @@ public static class ClinicAuth
     public const string PatientRole = "patient";
     public const string StaffRole = "staff";
     public const string PatientIdClaim = "patient_id";
+    public const string TokenVersionClaim = "ver";
     public const string PatientPolicy = "patient";
     public const string StaffPolicy = "staff";
 
@@ -55,6 +59,29 @@ public static class ClinicAuth
                 };
                 options.Events = new JwtBearerEvents
                 {
+                    OnTokenValidated = async context =>
+                    {
+                        var versionClaim = context.Principal?.FindFirst(TokenVersionClaim)?.Value;
+                        // tokens issued before versioning existed stay valid until they expire
+                        if (string.IsNullOrEmpty(versionClaim))
+                            return;
+                        var subject = context.Principal?.FindFirst("sub")?.Value;
+                        if (!long.TryParse(versionClaim, out var version) ||
+                            !Guid.TryParse(subject, out var userId))
+                        {
+                            context.Fail("Token is revoked.");
+                            return;
+                        }
+
+                        var db = context.HttpContext.RequestServices.GetRequiredService<ClinicReadDbContext>();
+                        var current = await db.Users.AsNoTracking()
+                            .Where(user => user.Id == userId)
+                            .Select(user => (long?)user.TokenVersion)
+                            .SingleOrDefaultAsync(context.HttpContext.RequestAborted)
+                            .ConfigureAwait(false);
+                        if (current != version)
+                            context.Fail("Token is revoked.");
+                    },
                     OnChallenge = async context =>
                     {
                         context.HandleResponse();
@@ -124,7 +151,7 @@ public sealed class AuthTokenIssuer
         _timeProvider = timeProvider;
     }
 
-    public IssuedToken Issue(ClinicUser user)
+    public IssuedToken Issue(ClinicUser user, bool includeVersion = true)
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var expires = now.AddMinutes(_lifetimeMinutes);
@@ -133,6 +160,8 @@ public sealed class AuthTokenIssuer
             new("sub", user.Id.ToString()),
             new("role", user.Role),
         };
+        if (includeVersion)
+            claims.Add(new Claim(ClinicAuth.TokenVersionClaim, user.TokenVersion.ToString(CultureInfo.InvariantCulture)));
         if (user.PatientId is { } patientId)
             claims.Add(new Claim(ClinicAuth.PatientIdClaim, patientId.ToString()));
 

@@ -83,6 +83,8 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
         modelBuilder.Entity<ClinicUser>()
             .HasIndex(user => user.Email).IsUnique();
         modelBuilder.Entity<ClinicUser>()
+            .Property(user => user.TokenVersion).HasDefaultValue(1L);
+        modelBuilder.Entity<ClinicUser>()
             .HasOne<Patient>().WithMany().HasForeignKey(user => user.PatientId)
             .OnDelete(DeleteBehavior.Restrict);
 
