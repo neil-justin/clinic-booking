@@ -23,6 +23,7 @@ record before changing a choice it covers.
 16. [Replicas, shared assistant budget, and trusted forwarded headers](0016-replicas-shared-state-and-client-ip.md)
 17. [Rate and concurrency limits shared through Redis](0017-rate-and-concurrency-limits.md)
 18. [Booking flood and slot-sniping controls](0018-booking-abuse-controls.md)
+19. [Delivery gates and auth hardening](0019-delivery-gates.md)
 10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record

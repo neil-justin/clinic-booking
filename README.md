@@ -16,6 +16,8 @@ client and the remaining operational tooling are still being added.
 - Offer cancelled slots to a waitlist from a background dispatcher, once per
   patient.
 - Keep staff and patient roles apart. A patient sees only their own bookings.
+- Revoke a user's tokens immediately with a token version, and throttle repeated login
+  attempts per email with `Retry-After`.
 - Answer booking questions in plain language, using a function-calling model
   grounded in the clinic's own rules.
 - Limit each caller's request rate and cap in-flight requests across replicas, with
@@ -122,6 +124,20 @@ dotnet test tests/ClinicApi.IntegrationTests    # needs Docker
 
 The unit suite needs nothing but the SDK. The integration suite starts its own
 Postgres through Testcontainers and calls the API in process.
+
+Delivery gates catch client and data breaks before merge:
+
+- OpenAPI breaking-change diff against [`docs/openapi/v1.json`](docs/openapi/v1.json)
+- EF migration drift check and destructive-migration lint
+- feature flag expiry check for `Features:<name>:ExpiresOn`
+- PII-in-logs test, architecture fitness tests, token revocation, and login throttle tests
+
+Update `docs/openapi/v1.json` with
+`python3 .github/scripts/export-openapi.py --output docs/openapi/v1.json` when a contract
+change is intentional. `.github/workflows/ci.yml` runs on pull requests and pushes;
+`.github/workflows/nightly.yml` is the scheduled workflow for the HTTP booking journey and
+security scans. See ADR 0019 and
+[`docs/runbooks/auth.md`](docs/runbooks/auth.md) for token revocation and login throttle.
 
 Enable the local hooks once per clone:
 

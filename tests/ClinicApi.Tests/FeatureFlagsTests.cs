@@ -7,15 +7,24 @@ namespace ClinicApi.Tests;
 
 public class FeatureFlagsTests
 {
-    private static FeatureFlags Flags(bool enabled, int percentage, int hours = 2) =>
-        new(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Features:SameDayCutoff:Enabled"] = enabled.ToString(),
-                ["Features:SameDayCutoff:Percentage"] = percentage.ToString(CultureInfo.InvariantCulture),
-                ["Features:SameDayCutoff:Hours"] = hours.ToString(CultureInfo.InvariantCulture),
-            })
-            .Build());
+    private static FeatureFlags Flags(
+        bool enabled,
+        int percentage,
+        int hours = 2,
+        string? expiresOn = null,
+        DateTimeOffset? now = null)
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["Features:SameDayCutoff:Enabled"] = enabled.ToString(),
+            ["Features:SameDayCutoff:Percentage"] = percentage.ToString(CultureInfo.InvariantCulture),
+            ["Features:SameDayCutoff:Hours"] = hours.ToString(CultureInfo.InvariantCulture),
+        };
+        if (expiresOn is not null)
+            settings["Features:SameDayCutoff:ExpiresOn"] = expiresOn;
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        return now is null ? new FeatureFlags(configuration) : new FeatureFlags(configuration, new FixedTime(now.Value));
+    }
 
     [Fact]
     public void KillSwitch_OffAtFullPercentage_ReturnsFalse()
@@ -79,5 +88,42 @@ public class FeatureFlagsTests
         var flags = Flags(enabled: true, percentage: 100);
 
         Assert.Equal(2, flags.GetInt("OtherFeature", "Hours", 2));
+    }
+
+    [Fact]
+    public void ExpiredFlag_ReturnsFalseAtFullPercentage()
+    {
+        var flags = Flags(
+            enabled: true,
+            percentage: 100,
+            expiresOn: "2027-03-31",
+            now: new DateTimeOffset(2027, 4, 1, 0, 0, 0, TimeSpan.Zero));
+
+        Assert.False(flags.IsOn("SameDayCutoff", "doctor-7"));
+    }
+
+    [Fact]
+    public void FlagExpiresOnItsExpiryDate_IsStillOn()
+    {
+        var flags = Flags(
+            enabled: true,
+            percentage: 100,
+            expiresOn: "2027-03-31",
+            now: new DateTimeOffset(2027, 3, 31, 12, 0, 0, TimeSpan.Zero));
+
+        Assert.True(flags.IsOn("SameDayCutoff", "doctor-7"));
+    }
+
+    [Fact]
+    public void FlagWithMalformedExpiry_IsOff()
+    {
+        var flags = Flags(enabled: true, percentage: 100, expiresOn: "not-a-date");
+
+        Assert.False(flags.IsOn("SameDayCutoff", "doctor-7"));
+    }
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }
