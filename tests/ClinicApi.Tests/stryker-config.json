@@ -1,0 +1,16 @@
+{
+  "stryker-config": {
+    "project": "ClinicApi.csproj",
+    "mutate": [
+      "**/Domain/ClinicTime.cs",
+      "**/Domain/SlotSearch.cs",
+      "**/Data/TransactionRetry.cs"
+    ],
+    "reporters": ["progress", "html", "json"],
+    "thresholds": {
+      "high": 85,
+      "low": 75,
+      "break": 60
+    }
+  }
+}

@@ -7,6 +7,14 @@ on:
         description: "Commit SHA of the image to redeploy (the tag CI pushed)"
         required: true
         type: string
+      environment:
+        description: "Target environment"
+        required: false
+        default: production
+        type: choice
+        options:
+          - production
+          - staging
 
 permissions:
   contents: read
@@ -18,12 +26,23 @@ env:
 jobs:
   rollback:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    environment:
+      name: ${{ inputs.environment }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Check the tag is a commit SHA and exists in the registry
         env:
           IMAGE_TAG: ${{ inputs.image_tag }}
+          TARGET_ENV: ${{ inputs.environment }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: |
+          if [ "$TARGET_ENV" = "staging" ]; then url="$STAGING_URL"; else url="$PRODUCTION_URL"; fi
+          test -n "$url" || { echo "set STAGING_URL or PRODUCTION_URL for $TARGET_ENV"; exit 1; }
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "not a commit SHA: $IMAGE_TAG"; exit 1; }
           docker manifest inspect "${GHCR_IMAGE}:${IMAGE_TAG}" > /dev/null
 
@@ -34,3 +53,14 @@ jobs:
         run: |
           image="${GHCR_IMAGE}:${IMAGE_TAG}"
           curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+
+      - name: Wait until the rolled-back version serves
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          TARGET_ENV: ${{ inputs.environment }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          if [ "$TARGET_ENV" = "staging" ]; then url="$STAGING_URL"; else url="$PRODUCTION_URL"; fi
+          test -n "$url" || { echo "set STAGING_URL or PRODUCTION_URL for $TARGET_ENV"; exit 1; }
+          python3 scripts/deploy_check.py wait --base-url "$url" --version "$IMAGE_TAG" --timeout 600

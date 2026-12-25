@@ -9,6 +9,7 @@ __pycache__/
 .opencode/audit.log
 
 BenchmarkDotNet.Artifacts/
+StrykerOutput/
 
 .terraform/
 *.tfstate

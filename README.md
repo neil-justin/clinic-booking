@@ -134,10 +134,19 @@ Delivery gates catch client and data breaks before merge:
 
 Update `docs/openapi/v1.json` with
 `python3 .github/scripts/export-openapi.py --output docs/openapi/v1.json` when a contract
-change is intentional. `.github/workflows/ci.yml` runs on pull requests and pushes;
-`.github/workflows/nightly.yml` is the scheduled workflow for the HTTP booking journey and
-security scans. See ADR 0019 and
-[`docs/runbooks/auth.md`](docs/runbooks/auth.md) for token revocation and login throttle.
+change is intentional.
+
+Property-based tests (FsCheck) check that clinic days partition the calendar and that
+slot queries return exactly the expected day range. Stryker mutation testing targets
+booking retry and time logic in nightly CI and uploads the report; see
+[`docs/mutation-testing.md`](docs/mutation-testing.md) and ADR 0020.
+
+`.github/workflows/ci.yml` runs on pull requests and pushes; its production deploy waits
+for the new version, runs post-deploy smoke, and redeploys the previous image when smoke
+fails. `.github/workflows/nightly.yml` is the scheduled workflow for the HTTP booking
+journey, 10-minute soak and 60-VU spike load profiles, mutation report, and security scans.
+See ADR 0019 and [`docs/runbooks/auth.md`](docs/runbooks/auth.md) for token revocation and
+login throttle.
 
 Enable the local hooks once per clone:
 
