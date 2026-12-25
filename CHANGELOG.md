@@ -1,5 +1,85 @@
 # Changelog
 
+## [0.5.0](https://github.com/neil-justin/clinicq/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* add delivery gates and auth hardening ([eeda8af](https://github.com/neil-justin/clinicq/commit/eeda8af92921cad8aa5bbcfc6641163b392f445e))
+* **assistant:** add booking assistant over Groq tool calls ([70db878](https://github.com/neil-justin/clinicq/commit/70db87854e1b951df26bccdb08093f9a2f3e9c61))
+* **assistant:** cap request rate and daily token spend ([33c675b](https://github.com/neil-justin/clinicq/commit/33c675bfdb29b0a9af6ac631f5f50e0a1f28650d))
+* **assistant:** fall back to slot search when the model is down ([5a8dbdc](https://github.com/neil-justin/clinicq/commit/5a8dbdc3a7c271c2cc216d3f39f4da15532a6bf1))
+* **assistant:** ground policy answers with pgvector retrieval ([39c70cc](https://github.com/neil-justin/clinicq/commit/39c70cc4a566d4c685317a9ce3e683bb03ea5973))
+* **assistant:** guard prompt injection and ungrounded replies ([5d359cb](https://github.com/neil-justin/clinicq/commit/5d359cb8794797ca1b77c87409d55fdcf1e607ae))
+* **assistant:** share daily token budget across replicas ([f9ab9ab](https://github.com/neil-justin/clinicq/commit/f9ab9abdf1b299bd154c82c9f6640f19520e728b))
+* audit trail and retention purge ([3644789](https://github.com/neil-justin/clinicq/commit/3644789a471e114a6bb61499a5f346a367ead3a2))
+* **audit:** add patient-data audit log and retention purge ([04f42f0](https://github.com/neil-justin/clinicq/commit/04f42f0572f2282449d4eb9ae08bc9ae3471d009))
+* **auth:** add patient and staff bearer authentication ([188fb19](https://github.com/neil-justin/clinicq/commit/188fb192fcdf6f5bb34cbd7e4b2fd949fe57c4ba))
+* **auth:** add token revocation and login throttle ([8e9365f](https://github.com/neil-justin/clinicq/commit/8e9365f6eacd62b52053bb6e0300f93fe22c1b1f))
+* **bookings:** add booking abuse controls ([267231b](https://github.com/neil-justin/clinicq/commit/267231b466b2b3b06df34cb80a6914f7609b0b2e))
+* **bookings:** add booking abuse controls ([0403121](https://github.com/neil-justin/clinicq/commit/040312152bbb4c03943127b51a535e5f10070114))
+* **bookings:** partition bookings and archive closed months ([daf2e7a](https://github.com/neil-justin/clinicq/commit/daf2e7a3551712675cbcf2189e5ebcc5c62dc1e3))
+* **bookings:** partition bookings and archive closed months ([d826cc4](https://github.com/neil-justin/clinicq/commit/d826cc4d696b4ff77e700cfcec07dcd7bcf71696))
+* **bookings:** serialize writes and guard reschedules with etag ([f4a1194](https://github.com/neil-justin/clinicq/commit/f4a119422301b73298d5cb23748b2f5296607460))
+* **bookings:** serialize writes and guard reschedules with etag ([b299ba0](https://github.com/neil-justin/clinicq/commit/b299ba037cf75e8e92b473e4ddf4c4e4f64d7dc7))
+* cache key prefix for shared Redis environments ([e6289c7](https://github.com/neil-justin/clinicq/commit/e6289c7955d098ad060eaa1f20958bf660bf1e5e))
+* **cache:** add edge cache headers and public compression ([2733b73](https://github.com/neil-justin/clinicq/commit/2733b73d5bdfdfdfcfb9497cefca2bdc71c1c9c1))
+* **cache:** add key prefix for shared redis environments ([b9c619e](https://github.com/neil-justin/clinicq/commit/b9c619e101049b5c0eafae8f2dfe9b75516984e6))
+* **cache:** add versioned redis cache for slot search ([eff68ca](https://github.com/neil-justin/clinicq/commit/eff68cae6061c427e47deaa3f5a696d93dfe5166))
+* **db:** add read-only Postgres login ([9802924](https://github.com/neil-justin/clinicq/commit/98029248338f0dfdc6ebed2ec3d7c986b4630678))
+* **deploy:** smoke check and roll back failed production deploys ([17519c6](https://github.com/neil-justin/clinicq/commit/17519c642631af37974effd24abcaa3600522780))
+* **edge:** add Cloudflare edge cache and public response compression ([e56839a](https://github.com/neil-justin/clinicq/commit/e56839a5f1ba12f673181c19617a426385fb5c85))
+* **edge:** add cloudflare worker cache in front of api ([66eeee0](https://github.com/neil-justin/clinicq/commit/66eeee0f55dd7b71c0721eb702b0628704a203dc))
+* **flags:** expire feature flags ([0720e9d](https://github.com/neil-justin/clinicq/commit/0720e9d84d70affc98824980fc92b74f727773f7))
+* **health:** expose image version from health endpoint ([0371e44](https://github.com/neil-justin/clinicq/commit/0371e4428a44a8ac72780f79f3f4505472690e03))
+* **health:** split liveness and readiness with dependency checks ([c20da03](https://github.com/neil-justin/clinicq/commit/c20da0358be06289df22e24f68a26542350ce6ae))
+* **health:** split liveness and readiness with dependency checks ([bf91623](https://github.com/neil-justin/clinicq/commit/bf9162337ca464d0f94e9b8be8bb843b05f03b1c))
+* **infra:** manage live resources with terraform ([6a5fb15](https://github.com/neil-justin/clinicq/commit/6a5fb15956439ba38f9f1e4df6c604f3d251e6ba))
+* **observability:** add local prometheus grafana and jaeger stack ([54ae203](https://github.com/neil-justin/clinicq/commit/54ae20342016d0da43be4ae0859fdffaa56fa988))
+* **observability:** audit and prune Grafana alert config ([141ba55](https://github.com/neil-justin/clinicq/commit/141ba55c8b625567b3814a6cf92928f42ca21e35))
+* **observability:** measure SLO over 13 days ([04bfaf7](https://github.com/neil-justin/clinicq/commit/04bfaf712f7f6e39f2f0cf6108657c2b11c6f21a))
+* **observability:** validate production rules against SLO definition ([8950e23](https://github.com/neil-justin/clinicq/commit/8950e2315168d4a6857e8a76567f3e69c9abbfed))
+* **openapi:** declare bearer auth and idempotency header ([32ae4dc](https://github.com/neil-justin/clinicq/commit/32ae4dc4e1a8e72e17c17f187fca82f46b3bf608))
+* **ops:** add scripted runbook checks ([3785f8e](https://github.com/neil-justin/clinicq/commit/3785f8e1503d5c6ca27f09adb6f78edb90cc0751))
+* partial indexes for slot search ([f85d0c4](https://github.com/neil-justin/clinicq/commit/f85d0c4d1479824d618d88595b77e4e002441932))
+* **platform:** trust forwarded headers only from configured proxies ([d1e9375](https://github.com/neil-justin/clinicq/commit/d1e9375651ebbfbbab1efc641d8f34d6e490b570))
+* redis slot-search cache with invalidation and conditional GET ([764a709](https://github.com/neil-justin/clinicq/commit/764a70921c59b0cb5ce12c5736f75ef444946662))
+* **security:** add baseline response security headers ([66c282c](https://github.com/neil-justin/clinicq/commit/66c282c1211889bbe632956111159cd4cac1ad2b))
+* **slots:** add partial indexes for slot search ([91fc7b1](https://github.com/neil-justin/clinicq/commit/91fc7b12e2c25d020d03a74a9541acedab08e86d))
+* **time:** use clinic timezone and injected clock for availability ([3dde30f](https://github.com/neil-justin/clinicq/commit/3dde30fa0226b369ca1e531b0c368c225feeef5e))
+* **time:** use clinic timezone and injected clock for availability ([0aa1f5d](https://github.com/neil-justin/clinicq/commit/0aa1f5dad317650120db48d028082a4484b18003))
+* **traffic:** share rate and concurrency limits through redis ([3e92114](https://github.com/neil-justin/clinicq/commit/3e92114aaef286e1e9470c9aa3a1388403300384))
+* **traffic:** share rate and concurrency limits through Redis ([69b88ac](https://github.com/neil-justin/clinicq/commit/69b88ac31725d1d2b922406173121576180b0b60))
+* **waitlist:** fence outbox claims with leases and tokens ([1bffa1a](https://github.com/neil-justin/clinicq/commit/1bffa1af1413fb0ef631d6852615ff13c75052f1))
+* **waitlist:** notify waitlisted patients through a transactional outbox ([043d879](https://github.com/neil-justin/clinicq/commit/043d8791f910ada2f5f5872bf1e6a4cd3f18e44b))
+* **waitlist:** park poison outbox messages and surface lag ([a655e6d](https://github.com/neil-justin/clinicq/commit/a655e6dc5c496ff353972ffdd4c34b94eb496e78))
+
+
+### Bug Fixes
+
+* **bookings:** close reschedule cap and waitlist hold bypasses ([adeeacc](https://github.com/neil-justin/clinicq/commit/adeeacca530d0d94c26166d28662d3afb7bb5dbe))
+* **cache:** keep edge ttl within origin fresh window ([d44f5eb](https://github.com/neil-justin/clinicq/commit/d44f5eb69c3914c0471b9a5742b8f70618928c3c))
+* **cache:** keep request timeout when failed connect tears down ([837d8f3](https://github.com/neil-justin/clinicq/commit/837d8f3705487c614a1498c7d1cd40ca1616d29b))
+* **ci:** give each ZAP API scan its own port ([d4a3846](https://github.com/neil-justin/clinicq/commit/d4a384609308404811f7e8d7a97370450e90cb9d))
+* **ci:** give each ZAP API scan its own port ([24eebf3](https://github.com/neil-justin/clinicq/commit/24eebf3aa01b17d65e7c6dfee53ccf22950be1c9))
+* **containers:** include tzdata in runtime image ([9096af9](https://github.com/neil-justin/clinicq/commit/9096af9db4ba96540d4c42419b81c23ee9b1d151))
+* **db:** keep booking abuse index changes online-safe ([62f2f70](https://github.com/neil-justin/clinicq/commit/62f2f70cce0fc66938b754fce2c0f2303951bbff))
+* **db:** wait longer for cold database on startup ([54a6e14](https://github.com/neil-justin/clinicq/commit/54a6e14922d0c80c268c3e9ac0ac51f750dace11))
+* **deploy:** check readiness on Render health checks ([47e12c2](https://github.com/neil-justin/clinicq/commit/47e12c2b8c4b4cc9e2bc5c46e83905daebc2446f))
+* **deploy:** keep Render health checks on liveness for rollout ([6b8985e](https://github.com/neil-justin/clinicq/commit/6b8985ecdfcefbca9405e72b63b2f9e0502e2bbb))
+* **deploy:** survive cold database startup and fail fast on staging deploys ([44d4623](https://github.com/neil-justin/clinicq/commit/44d46230d27ca17c7a068640e915a38377ae5a25))
+* **githooks:** keep pre-commit fast and worktree-safe ([1ac0bbc](https://github.com/neil-justin/clinicq/commit/1ac0bbc988f39381bb730e3f990edbed5a3a33f0))
+* **githooks:** keep pre-commit fast and worktree-safe ([2a6f72b](https://github.com/neil-justin/clinicq/commit/2a6f72bbcfb4335d79ba1de85cb43d2ed4abc381))
+* **observability:** point prod health check at live URL ([ecf2fc1](https://github.com/neil-justin/clinicq/commit/ecf2fc1a1bfbb51c23bd809d9e65bc054194ba47))
+* **observability:** point prod health check at live URL ([faab98a](https://github.com/neil-justin/clinicq/commit/faab98ae2c4ce40c82bf7094eb465ee4736d8d3d))
+* **traffic:** exempt anonymous public slot search from rate limit ([21460d5](https://github.com/neil-justin/clinicq/commit/21460d5c6392129079aef478c5ead7749ee598d0))
+* **traffic:** exempt anonymous public slot search from rate limit ([dc27cce](https://github.com/neil-justin/clinicq/commit/dc27cce25018856709161d0eb5cf06e326b863c3))
+
+
+### Reverts
+
+* cache key prefix and document Layerbase redis ([0b28674](https://github.com/neil-justin/clinicq/commit/0b28674172cbf5c8d376b26c13a102a8cb206d8d))
+
 ## [0.4.0](https://github.com/neil-justin/clinic-booking/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
