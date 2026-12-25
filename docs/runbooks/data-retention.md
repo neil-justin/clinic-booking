@@ -34,15 +34,17 @@ environment variables with `__` separators, for example `Retention__BookingDays`
 | `Retention:WaitlistDays` | `30` | waitlist entries created more than 30 days ago |
 | `Retention:BookingDays` | `365` | closed booking months whose slots are older than 365 days; detached and archived, not deleted |
 | `Retention:OutboxDays` | `7` | processed outbox messages older than 7 days; pending rows stay |
+| `Retention:BookingEventDays` | `7` | booking-abuse event rows older than 7 days |
 | `Retention:IntervalHours` | `24` | how often the background worker runs |
 | `Retention:Enabled` | `true` | turns the worker off; manual `RetentionPurge` calls still work |
 | `Archive:BatchSize` | `500` | rows moved from a detached partition to `BookingsArchive` per transaction |
 | `Archive:PollSeconds` | `5` | idle wait between archive worker polls |
 | `Archive:Enabled` | `true` | turns the booking archive worker off; manual archive calls still work |
 
-The purge runs as one transaction: take the retention advisory lock, delete stale waitlist and
-outbox rows, queue one `BookingArchiveJobs` row for each eligible closed booking month, insert
-one `retention.purged` audit row with counts, job ids, and cutoffs, commit. If the audit insert
+The purge runs as one transaction: take the retention advisory lock, delete stale waitlist,
+outbox, and booking-event rows, queue one `BookingArchiveJobs` row for each eligible closed
+booking month, insert one `retention.purged` audit row with counts, job ids, and cutoffs,
+commit. If the audit insert
 fails, the changes roll back. Each run writes an audit row even when it removes zero rows, so an
 absent row means the job did not run. Dead-letter outbox rows and `AuditLogs` rows are not
 purged.

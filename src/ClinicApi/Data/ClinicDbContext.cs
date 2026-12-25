@@ -21,6 +21,7 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
     public DbSet<OutboxDeadLetter> OutboxDeadLetters => Set<OutboxDeadLetter>();
     public DbSet<ClinicUser> Users => Set<ClinicUser>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<BookingEvent> BookingEvents => Set<BookingEvent>();
     public DbSet<AssistantDailyUsage> AssistantDailyUsage => Set<AssistantDailyUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -53,6 +54,13 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
             .IsUnique();
         modelBuilder.Entity<Booking>()
             .Property(booking => booking.Version).HasDefaultValue(1L).IsConcurrencyToken();
+
+        modelBuilder.Entity<BookingEvent>()
+            .HasIndex(entry => new { entry.PatientId, entry.Kind, entry.OccurredAtUtc })
+            .HasDatabaseName("IX_BookingEvents_PatientId_Kind_OccurredAtUtc");
+        modelBuilder.Entity<BookingEvent>()
+            .HasIndex(entry => entry.OccurredAtUtc)
+            .HasDatabaseName("IX_BookingEvents_OccurredAtUtc");
 
         modelBuilder.Entity<ArchivedBooking>().ToTable("BookingsArchive");
         modelBuilder.Entity<ArchivedBooking>().HasKey(booking => booking.Id);

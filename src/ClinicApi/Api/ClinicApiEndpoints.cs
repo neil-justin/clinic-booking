@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using ClinicApi.Assistant;
+using ClinicApi.Bookings;
 using ClinicApi.Data;
 using ClinicApi.Domain;
 using ClinicApi.Platform;
@@ -45,6 +46,7 @@ public static class ClinicApiEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .RequireAuthorization(ClinicAuth.PatientPolicy);
         v1.MapGet("/bookings/{id:guid}", GetBookingAsync)
             .Produces<BookingResponse>()
@@ -58,10 +60,12 @@ public static class ClinicApiEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed)
             .ProducesProblem(StatusCodes.Status428PreconditionRequired)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .RequireAuthorization();
         v1.MapDelete("/bookings/{id:guid}", CancelBookingAsync)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .RequireAuthorization();
         v1.MapPost("/bookings/archive", StartBookingArchiveAsync)
             .Produces<BookingArchiveStartResponse>(StatusCodes.Status202Accepted)
@@ -227,6 +231,7 @@ public static class ClinicApiEndpoints
         ClinicDbContext db,
         SlotSearchCache cache,
         ClinicTime clinicTime,
+        BookingAbuseGuard abuse,
         CancellationToken ct)
     {
         BookingRescheduleRequest? parsed;
@@ -261,15 +266,43 @@ public static class ClinicApiEndpoints
         if (targetSlot is null)
             return Problem(404, "slot_not_found", "No slot with that id.");
 
+        if (!IsStaff(user))
+        {
+            var attemptDenial = await abuse.RecordBookingAttemptAsync(booking.PatientId, newSlotId, ct);
+            if (attemptDenial is not null)
+                return Deny(request, attemptDenial);
+        }
+
         return await TransactionRetry.RunAsync(async () =>
         {
             await using var transaction = await db.Database
                 .BeginTransactionAsync(IsolationLevel.Serializable, ct).WaitAsync(ct);
             try
             {
+                var now = clinicTime.UtcNow;
+                await abuse.LockPatientAsync(booking.PatientId, ct);
+                var currentTarget = await db.Slots.AsNoTracking()
+                    .SingleAsync(slot => slot.Id == newSlotId, ct)
+                    .WaitAsync(ct);
+                if (currentTarget.StartsAtUtc > now
+                    && await abuse.IsAtActiveBookingLimitAsync(booking.PatientId, id, ct))
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(409, "booking_limit_reached", "This patient already has the maximum number of active bookings.");
+                }
+
+                var holdDenial = await abuse.CheckReleasedSlotHoldAsync(currentTarget, booking.PatientId, ct);
+                if (holdDenial is not null)
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Deny(request, holdDenial);
+                }
+
                 var claimed = await db.Slots
                     .Where(slot => slot.Id == newSlotId && !slot.IsBooked)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(slot => slot.IsBooked, true)
+                        .SetProperty(slot => slot.ReleasedAtUtc, (DateTime?)null), ct)
                     .WaitAsync(ct);
                 if (claimed == 0)
                 {
@@ -281,7 +314,7 @@ public static class ClinicApiEndpoints
                     .Where(existing => existing.Id == id && existing.Version == expectedVersion)
                     .ExecuteUpdateAsync(setters => setters
                         .SetProperty(existing => existing.SlotId, newSlotId)
-                        .SetProperty(existing => existing.SlotStartsAtUtc, targetSlot.StartsAtUtc)
+                        .SetProperty(existing => existing.SlotStartsAtUtc, currentTarget.StartsAtUtc)
                         .SetProperty(existing => existing.Version, existing => existing.Version + 1), ct)
                     .WaitAsync(ct);
                 if (updated == 0)
@@ -292,10 +325,12 @@ public static class ClinicApiEndpoints
 
                 await db.Slots
                     .Where(slot => slot.Id == booking.SlotId)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, false), ct)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(slot => slot.IsBooked, false)
+                        .SetProperty(slot => slot.ReleasedAtUtc, now), ct)
                     .WaitAsync(ct);
                 AuditTrail.Add(
-                    db, request, user, clinicTime.UtcNow, "booking.rescheduled", "Booking", id, booking.PatientId,
+                    db, request, user, now, "booking.rescheduled", "Booking", id, booking.PatientId,
                     new { oldSlotId = booking.SlotId, newSlotId });
                 await db.SaveChangesAsync(ct).WaitAsync(ct);
                 await transaction.CommitAsync(ct).WaitAsync(ct);
@@ -321,6 +356,7 @@ public static class ClinicApiEndpoints
         ClinicDbContext db,
         SlotSearchCache cache,
         ClinicTime clinicTime,
+        BookingAbuseGuard abuse,
         CancellationToken ct)
     {
         var key = request.Headers["Idempotency-Key"].ToString();
@@ -350,6 +386,10 @@ public static class ClinicApiEndpoints
         if (existing is not null)
             return Replay(existing, hash);
 
+        var attemptDenial = await abuse.RecordBookingAttemptAsync(body.PatientId, body.SlotId, ct);
+        if (attemptDenial is not null)
+            return Deny(request, attemptDenial);
+
         var slot = await db.Slots.AsNoTracking()
             .SingleOrDefaultAsync(slot => slot.Id == body.SlotId, ct)
             .WaitAsync(ct);
@@ -366,9 +406,28 @@ public static class ClinicApiEndpoints
                 .BeginTransactionAsync(IsolationLevel.Serializable, ct).WaitAsync(ct);
             try
             {
+                await abuse.LockPatientAsync(body.PatientId, ct);
+                if (await abuse.IsAtActiveBookingLimitAsync(body.PatientId, null, ct))
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Problem(409, "booking_limit_reached", "This patient already has the maximum number of active bookings.");
+                }
+
+                var currentSlot = await db.Slots.AsNoTracking()
+                    .SingleAsync(slot => slot.Id == body.SlotId, ct)
+                    .WaitAsync(ct);
+                var holdDenial = await abuse.CheckReleasedSlotHoldAsync(currentSlot, body.PatientId, ct);
+                if (holdDenial is not null)
+                {
+                    await transaction.RollbackAsync(ct).WaitAsync(ct);
+                    return Deny(request, holdDenial);
+                }
+
                 var claimed = await db.Slots
                     .Where(slot => slot.Id == body.SlotId && !slot.IsBooked)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(slot => slot.IsBooked, true), ct)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(slot => slot.IsBooked, true)
+                        .SetProperty(slot => slot.ReleasedAtUtc, (DateTime?)null), ct)
                     .WaitAsync(ct);
                 if (claimed == 0)
                 {
@@ -378,7 +437,7 @@ public static class ClinicApiEndpoints
 
                 var now = clinicTime.UtcNow;
                 var booking = new Booking(
-                    ClinicId.New(), body.SlotId, body.PatientId, now, slot.StartsAtUtc);
+                    ClinicId.New(), body.SlotId, body.PatientId, now, currentSlot.StartsAtUtc);
                 db.Bookings.Add(booking);
 
                 var response = new BookingResponse(booking.Id, booking.SlotId, booking.PatientId, booking.CreatedAtUtc);
@@ -469,6 +528,7 @@ public static class ClinicApiEndpoints
         ClinicDbContext db,
         SlotSearchCache cache,
         ClinicTime clinicTime,
+        BookingAbuseGuard abuse,
         CancellationToken ct)
     {
         var traceParent = request.Headers["traceparent"].ToString();
@@ -483,6 +543,14 @@ public static class ClinicApiEndpoints
         if (booking is null || (!IsStaff(user) && booking.PatientId != PatientId(user)))
             return Problem(404, "booking_not_found", "No booking with that id.");
 
+        if (!IsStaff(user))
+        {
+            var cancellationDenial = await abuse.RecordCancellationAsync(booking.PatientId, booking.SlotId, ct);
+            if (cancellationDenial is not null)
+                return Deny(request, cancellationDenial);
+        }
+
+        var now = clinicTime.UtcNow;
         await using var transaction = await db.Database.BeginTransactionAsync(ct).WaitAsync(ct);
         try
         {
@@ -501,7 +569,9 @@ public static class ClinicApiEndpoints
                 .WaitAsync(ct);
             await db.Slots
                 .Where(existing => existing.Id == booking.SlotId)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(existing => existing.IsBooked, false), ct)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(existing => existing.IsBooked, false)
+                    .SetProperty(existing => existing.ReleasedAtUtc, now), ct)
                 .WaitAsync(ct);
 
             var doctorName = await db.Doctors.AsNoTracking()
@@ -529,12 +599,12 @@ public static class ClinicApiEndpoints
                     ClinicId.New(),
                     "waitlist.slot_opened",
                     JsonSerializer.Serialize(notification, JsonOptions),
-                    clinicTime.UtcNow,
+                    now,
                     traceParent));
             }
 
             AuditTrail.Add(
-                db, request, user, clinicTime.UtcNow, "booking.cancelled", "Booking", booking.Id, booking.PatientId,
+                db, request, user, now, "booking.cancelled", "Booking", booking.Id, booking.PatientId,
                 new { booking.SlotId });
 
             await db.SaveChangesAsync(ct).WaitAsync(ct);
@@ -767,6 +837,16 @@ public static class ClinicApiEndpoints
         Guid.TryParse(user.FindFirst(ClinicAuth.PatientIdClaim)?.Value, out var id) ? id : null;
 
     private static bool IsStaff(ClaimsPrincipal user) => user.IsInRole(ClinicAuth.StaffRole);
+
+    private static IResult Deny(HttpRequest request, BookingDenial denial)
+    {
+        if (denial.RetryAfterSeconds > 0)
+        {
+            request.HttpContext.Response.Headers.RetryAfter =
+                denial.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        }
+        return Problem(denial.StatusCode, denial.Code, denial.Detail);
+    }
 
     private static IResult Problem(int status, string code, string detail) =>
         Results.Problem(

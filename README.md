@@ -11,6 +11,8 @@ client and the operational tooling are still being added.
 - Search open slots by clinic-local date; calendar-day boundaries stay correct across DST.
 - Create a booking. The request is idempotent, so a retry cannot double-book.
 - Reschedule a booking with an `If-Match` ETag; stale updates get `412`.
+- Limit booking floods and slot sniping: per-patient attempt and cancellation windows,
+  an active-booking cap, and a short waitlist hold on released slots.
 - Offer cancelled slots to a waitlist from a background dispatcher, once per
   patient.
 - Keep staff and patient roles apart. A patient sees only their own bookings.

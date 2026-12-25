@@ -190,6 +190,36 @@ namespace ClinicApi.Data.Migrations
                     b.ToTable("BookingArchiveJobs", (string)null);
                 });
 
+            modelBuilder.Entity("ClinicApi.Domain.BookingEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SlotId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("IX_BookingEvents_OccurredAtUtc");
+
+                    b.HasIndex("PatientId", "Kind", "OccurredAtUtc")
+                        .HasDatabaseName("IX_BookingEvents_PatientId_Kind_OccurredAtUtc");
+
+                    b.ToTable("BookingEvents");
+                });
+
             modelBuilder.Entity("ClinicApi.Domain.ClinicDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -413,6 +443,9 @@ namespace ClinicApi.Data.Migrations
 
                     b.Property<bool>("IsBooked")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("StartsAtUtc")
                         .HasColumnType("timestamp with time zone");
