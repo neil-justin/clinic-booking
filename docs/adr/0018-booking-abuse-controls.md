@@ -17,19 +17,23 @@ may be absent or flushed; process memory is per replica and resets on deploy.
 ## Decision
 
 - Record booking attempts and patient cancellations in `BookingEvents` in Postgres, indexed
-  by `(PatientId, Kind, OccurredAtUtc)`. Each is a sliding window checked while holding a
-  transaction-scoped advisory lock keyed by patient id, so concurrent requests share one
-  window. Rejected requests return `429` with `Retry-After` and a problem code
-  (`booking_rate_limited` or `cancellation_rate_limited`).
+  by `(PatientId, Kind, OccurredAtUtc)` for window checks and `(OccurredAtUtc)` for
+  retention. Each is a sliding window checked while holding a transaction-scoped advisory
+  lock keyed by patient id, so concurrent requests share one window. Rejected requests
+  return `429` with `Retry-After` and a problem code (`booking_rate_limited` or
+  `cancellation_rate_limited`).
 - Cap each patient at a configured number of future bookings in `Bookings`. The count uses
-  the new `(PatientId, SlotStartsAtUtc)` index and is checked inside the create transaction
-  while holding the same patient lock. Exceeding it returns `409 booking_limit_reached`.
-  Patient reschedules count as booking attempts; staff reschedules and cancellations do not.
+  the existing `IX_Bookings_PatientId` index and is checked inside the create and reschedule
+  transactions while holding the same patient lock. On reschedule the moving booking is
+  excluded, and the cap applies when the target slot is in the future. Exceeding it returns
+  `409 booking_limit_reached`. Patient reschedules count as booking attempts; staff
+  reschedules and cancellations do not count in either patient window.
 - On cancellation or when a reschedule frees the old slot, set `Slots.ReleasedAtUtc`. During
   `BookingAbuse:ReleasedSlotHoldSeconds` only a patient with a waitlist row for that doctor
-  may claim the slot, on create or reschedule; others get `409 slot_on_hold` with
-  `Retry-After`. Claiming the slot clears `ReleasedAtUtc`. The hold is checked inside the
-  serializable transaction after re-reading the slot row.
+  that was created before `ReleasedAtUtc` may claim the slot, on create or reschedule;
+  others get `409 slot_on_hold` with `Retry-After`. Claiming the slot clears
+  `ReleasedAtUtc`. The hold is checked inside the serializable transaction after re-reading
+  the slot row.
 - Delete `BookingEvents` older than `Retention:BookingEventDays` in the retention purge and
   include the count and cutoff in its audit row.
 
@@ -58,8 +62,8 @@ seconds, a 60 second released-slot hold, and 7 day event retention.
   short transaction; the hold also blocks the patient who released the slot unless they are
   waitlisted; attempts are recorded even when the later booking transaction rolls back.
 - Unresolved items: controls are per patient account, so many accounts can still coordinate;
-  an existing waitlist row permanently exempts that patient from the hold until retention
-  removes it; denials have no metrics or alerts yet.
+  a waitlist row created before a release permanently exempts that patient from all later
+  holds until retention removes it; denials have no metrics or alerts yet.
 
 ## Use of AI
 

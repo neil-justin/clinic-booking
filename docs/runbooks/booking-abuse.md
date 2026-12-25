@@ -19,13 +19,16 @@ or `429 cancellation_rate_limited`, or a released slot is refused with `409 slot
 - Cancellations by a patient use the cancellation window. Staff cancellations and staff
   reschedules are not counted in either patient window.
 - Active bookings are rows in `Bookings` for that patient whose `SlotStartsAtUtc` is in the
-  future at the injected clinic clock. The cap is checked when a booking is created;
-  rescheduling keeps the same booking count.
+  future at the injected clinic clock. The cap is checked when a booking is created and when
+  a patient reschedules into a future slot, excluding the booking being moved. Moving a
+  future booking to another future slot at the cap is allowed; moving a past booking into
+  the future at the cap returns `409 booking_limit_reached`.
 - Cancelling a booking or moving away from a slot sets `Slots.ReleasedAtUtc`. During the hold
-  only a patient with a `Waitlist` row for that slot's doctor may claim the slot, on create or
-  reschedule. Claiming clears `ReleasedAtUtc`. After the hold expires any patient may claim
-  it. The hold applies even when nobody is on the waitlist, so it doubles as a cooldown for
-  the patient who released the slot.
+  only a patient with a `Waitlist` row for that slot's doctor created before
+  `Slots.ReleasedAtUtc` may claim the slot, on create or reschedule. Claiming clears
+  `ReleasedAtUtc`. After the hold expires any patient may claim it. The hold applies even
+  when nobody is on the waitlist, so it doubles as a cooldown for the patient who released
+  the slot.
 - `429` responses and `409 slot_on_hold` carry `Retry-After` in seconds.
 
 ## Settings
@@ -43,16 +46,19 @@ or `429 cancellation_rate_limited`, or a released slot is refused with `409 slot
 ## How it works
 
 - `BookingAbuseGuard` stores attempt and cancellation rows in `BookingEvents`, indexed by
-  `(PatientId, Kind, OccurredAtUtc)`. Both windows are sliding: a request counts events newer
-  than `now - window`, and `Retry-After` points at the oldest event leaving the window.
-- Recording an event and creating a booking take a transaction-scoped Postgres advisory lock
-  keyed by patient id, so concurrent requests through different replicas see one window and
-  one active-booking count. Limits survive restarts and do not depend on Redis.
-- The active-booking count uses `IX_Bookings_PatientId_SlotStartsAtUtc`. The released-slot
-  check runs inside the serializable create and reschedule transaction after re-reading the
-  slot row, so a concurrent release cannot be missed.
+  `(PatientId, Kind, OccurredAtUtc)` for window checks and `(OccurredAtUtc)` for retention.
+  Both windows are sliding: a request counts events newer than `now - window`, and
+  `Retry-After` points at the oldest event leaving the window.
+- Recording an event, creating a booking, and patient reschedules take a transaction-scoped
+  Postgres advisory lock keyed by patient id, so concurrent requests through different
+  replicas see one window and one active-booking count. Limits survive restarts and do not
+  depend on Redis.
+- The active-booking count uses the existing `IX_Bookings_PatientId` index and filters on
+  future `SlotStartsAtUtc`. The released-slot check runs inside the serializable create and
+  reschedule transaction after re-reading the slot row, so a concurrent release cannot be
+  missed.
 - `RetentionPurge` deletes `BookingEvents` older than `Retention:BookingEventDays` and records
-  the count in the `retention.purged` audit details.
+  the `bookingEvents` count and `bookingEventCutoff` in the `retention.purged` audit details.
 
 ## Checks
 
@@ -66,10 +72,12 @@ dotnet test tests/ClinicApi.IntegrationTests --nologo --filter "FullyQualifiedNa
 
 - The controls are per patient account. Many accounts can still coordinate to hoard slots;
   rate limiting per account and identity checks are separate controls.
-- A waitlist row for the doctor is enough to pass the hold. Waitlist rows are not removed
-  when a patient books, so a patient who joined once keeps that exemption until retention
-  removes the row.
-- The hold also blocks the patient who released the slot unless they are waitlisted.
+- A waitlist row for the doctor created before the release is enough to pass the hold.
+  Waitlist rows are not removed when a patient books, so a patient who joined once keeps
+  that exemption for later releases until retention removes the row; joining after a release
+  does not pass the hold.
+- The hold also blocks the patient who released the slot unless they were already waitlisted
+  before the release.
 - Attempts count even when the slot does not exist or the patient is at the active cap, and an
   event row is committed even if the later booking transaction rolls back.
 - Booking attempts and cancellations are checked in the database, so each booking write adds
