@@ -562,22 +562,44 @@ jobs:
       name: staging
     steps:
       - name: Redeploy the image this run pushed
+        id: deploy
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           image="${GHCR_IMAGE}:${GITHUB_SHA}"
-          curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}"
+          response=$(curl --fail-with-body --silent --show-error --retry 3 "$DEPLOY_HOOK&imgURL=${image}")
+          echo "deploy_id=$(printf '%s' "$response" | jq -r '.deploy.id // empty')" >> "$GITHUB_OUTPUT"
 
       - name: Wait until staging serves this commit
         env:
           BASE_URL: ${{ vars.STAGING_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ vars.RENDER_STAGING_SERVICE_ID }}
+          DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
         run: |
           test -n "$BASE_URL" || { echo "set STAGING_URL repository or staging environment variable"; exit 1; }
-          for i in $(seq 1 180); do
-            if curl -fsS "$BASE_URL/health/ready" | grep -q "$GITHUB_SHA"; then exit 0; fi
+          test -n "$SERVICE_ID" || { echo "set RENDER_STAGING_SERVICE_ID repository variable"; exit 1; }
+          test -n "$DEPLOY_ID" || { echo "Render deploy hook did not return a deploy id"; exit 1; }
+          deadline=$((SECONDS + 720))
+          attempt=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
+            status=$(curl -fsS --connect-timeout 5 --max-time 10 \
+              -H "Authorization: Bearer $RENDER_API_KEY" \
+              "https://api.render.com/v1/services/$SERVICE_ID/deploys/$DEPLOY_ID" | jq -r '.status // "unknown"')
+            case "$status" in
+              update_failed|build_failed|canceled|deactivated)
+                echo "Render deploy $DEPLOY_ID ended with status $status"
+                exit 1
+                ;;
+            esac
+            body=$(curl -fsS --connect-timeout 5 --max-time 10 "$BASE_URL/health/ready" || true)
+            version=$(printf '%s' "$body" | jq -r '.version // empty' 2>/dev/null || true)
+            echo "attempt $attempt: deploy=$status version=${version:-none}"
+            if [ "$status" = "live" ] && [ "$version" = "$GITHUB_SHA" ]; then exit 0; fi
             sleep 5
           done
-          curl -sS "$BASE_URL/health/ready" || true
+          echo "staging did not serve $GITHUB_SHA before timeout; last version=${version:-none}"
           exit 1
 
   production:
