@@ -18,8 +18,8 @@ PostgreSQL schema managed by EF Core migrations, so a host must run a container 
 than a language-specific buildpack, and the database must be Postgres, not a proprietary
 engine.
 
-Availability is not a requirement of this phase, but being reachable is: later lessons
-measure, alert on and break this deployment, so it must be a real deployment on the public
+Availability is not a requirement of this phase, but being reachable is: later reliability
+work measures, alerts on and breaks this deployment, so it must be a real deployment on the public
 internet, not a local Compose stack with a different hostname.
 
 ## Decision
@@ -41,9 +41,9 @@ running image always has a commit tag.
   card on file.
 - **Railway.** Card required for anything beyond a short trial.
 - **A cheap VPS (Hetzner, DigitalOcean).** Around $4–5 a month, which is both a card and a
-  standing cost, plus the operational work this course is meant to teach but cannot practise
+  standing cost, plus the operational work this project needs but cannot practise
   on one box: no managed TLS, no managed backups, and a single point of failure that makes
-  the restore drill in `m13` meaningless.
+  a restore drill meaningless.
 - **Cloudflare Workers plus D1 or Hyperdrive.** Attractive for latency and cost, but a .NET
   API cannot run there without a rewrite, and D1 is not PostgreSQL.
 - **Render's own free Postgres.** Would keep one vendor and a private network between
@@ -65,14 +65,14 @@ running image always has a commit tag.
 - **The service sleeps.** Render spins down after 15 minutes without traffic and takes about
   a minute to wake; Neon suspends compute after 5 minutes idle. The first request after a
   quiet period is slow by design. No latency claim can be made from a cold service, and
-  `m07l4` must warm it before measuring.
+  load testing must warm it before measuring.
 - **One instance, no redundancy.** There is no second copy of the data and no failover. A
   restart is downtime. Nothing in this deployment may be described as highly available.
 - **The database is outside the host's private network.** Connections cross the public
   internet, so TLS is required and the connection string is a secret held by the host. This
   is why `sslmode=require` survives the URL conversion in `ClinicConnectionString`.
 - **Backups are thin.** Neon Free keeps a 6-hour restore window and one manual snapshot.
-  The restore drill in `m13` establishes what that is actually worth.
+  A restore drill establishes what that is actually worth.
 - **Not approved for real patient data.** Neon's SOC 2 and HIPAA offerings are Scale-plan
   features; the free tier has no SLA, no audit support and no compliance posture. This
   deployment models the production problem; it must not hold a real clinic's records.
@@ -82,7 +82,7 @@ running image always has a commit tag.
 - A real clinic wants to use it: move to the first paid tier on both sides (about $30 a
   month), reassess compliance before any patient data moves, and accept that a single
   primary is still a single primary.
-- Load testing in `m07l4` shows 0.1 CPU is the bottleneck rather than the database: raise the
+- Load testing shows 0.1 CPU is the bottleneck rather than the database: raise the
   Render plan before adding caching.
 - A second instance is needed for a zero-downtime deploy: the free plan does not provide one,
   and single-instance-safe migrations stop being sufficient at that point.

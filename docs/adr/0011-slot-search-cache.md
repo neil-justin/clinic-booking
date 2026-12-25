@@ -38,8 +38,9 @@ on the current time, so that request also bypasses the cache.
 - **Delete cache keys on every write.** Precise invalidation needs an index of keys per date and
   doctor and races with in-flight fills. A monotonic version is one atomic counter and cannot
   miss a stale entry.
-- **Cache responses in the CDN only.** CDN caching is `m12l3`; it protects the edge but does not
-  help internal callers or replace a database-side cache, and invalidation still needs a version.
+- **Cache responses in the CDN only.** CDN caching is a separate edge change; it protects the
+  edge but does not help internal callers or replace a database-side cache, and invalidation
+  still needs a version.
 - **Cross-instance single-flight lock in Redis.** Useful when many replicas take the same cold
   key, but adds lock expiry and retry handling before there is more than one instance.
 
@@ -66,4 +67,4 @@ on the current time, so that request also bypasses the cache.
 
 - Multiple API replicas make per-process single-flight or global invalidation expensive.
 - Slot writes become frequent enough that global version bumps hurt hit rate.
-- Edge caching in `m12l3` takes over fresh/stale delivery or requires a shared cache contract.
+- Edge caching takes over fresh/stale delivery or requires a shared cache contract.

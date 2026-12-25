@@ -116,7 +116,7 @@ Expected error: `ERROR: AuditLogs is append-only`.
 - The trigger stops ordinary SQL updates and deletes, including from the owner. A database
   superuser can still drop the trigger or restore an older backup; ship audit rows to external
   append-only storage before claiming tamper evidence.
-- There is no legal hold, per-patient erase, or export endpoint yet. Export lands in `m13l4`.
+- There is no legal hold, per-patient erase, or export endpoint yet.
 - Archiving keeps a second copy of booking identifiers and dates in `BookingsArchive`; it is not
   encrypted separately and has no hold or export path of its own.
 - Render free sleeps when idle. The worker runs when the service is awake and its first pass is

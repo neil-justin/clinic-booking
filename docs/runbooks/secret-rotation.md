@@ -124,4 +124,4 @@ Render env vars and manual runbook for now.
 
 The same steps run against Compose with `AUTH_SIGNING_KEY` and `CLINIC_DB_PASSWORD` set in
 `.env.local`. `docker compose up -d --force-recreate api` restarts the API with the new
-values. The lesson captures one run of this drill.
+values. The change record captures one run of this drill.
