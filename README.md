@@ -55,7 +55,7 @@ flowchart LR
   end
 
   subgraph Edge
-    Cdn["Cloudflare CDN<br/>GET /v1/slots cache"]
+    Cdn["Cloudflare Worker edge cache<br/>GET /v1/slots"]
   end
 
   subgraph "Render: N stateless replicas"

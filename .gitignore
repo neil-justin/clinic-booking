@@ -24,3 +24,5 @@ terraform.tfvars
 .ua/diff-overlay.json
 .ua/.update.lock
 .ua/.update.log
+
+.wrangler/

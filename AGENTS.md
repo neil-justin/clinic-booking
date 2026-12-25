@@ -182,7 +182,8 @@ rule.
 
 ## Pull requests
 
-Describe the purpose, the scope of AI assistance, the tests run and their results,
-any dependency, configuration, or migration changes, and remaining risks or
-unresolved items. Confirm that no secrets or personal data are included. Run the
-applicable checks in `docs/review-checklist.md` before merge.
+Fill out `.github/pull_request_template.md` as the PR body. Describe the purpose, the
+scope of AI assistance, the tests run and their results, any dependency, configuration, or
+migration changes, and remaining risks or unresolved items. Check the template's change
+boxes and confirm that no secrets or personal data are included. Run the applicable checks
+in `docs/review-checklist.md` before merge.

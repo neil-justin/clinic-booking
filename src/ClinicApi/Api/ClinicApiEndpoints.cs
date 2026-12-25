@@ -190,6 +190,8 @@ public static class ClinicApiEndpoints
         response.Headers["X-Slot-Version"] = result.Version.ToString(CultureInfo.InvariantCulture);
         response.Headers["X-Cache"] = result.CacheStatus;
         response.Headers.CacheControl = cache.CacheControl;
+        response.Headers["CDN-Cache-Control"] = cache.EdgeCacheControl;
+        response.Headers.Vary = "Accept-Encoding";
         if (IsNotModified(request.Headers.IfNoneMatch.ToString(), result.ETag))
             return Results.StatusCode(StatusCodes.Status304NotModified);
 
