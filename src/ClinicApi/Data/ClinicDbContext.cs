@@ -53,14 +53,14 @@ public abstract class ClinicContextBase<TContext>(DbContextOptions<TContext> opt
             .HasDatabaseName("IX_Bookings_SlotId")
             .IsUnique();
         modelBuilder.Entity<Booking>()
-            .HasIndex(booking => new { booking.PatientId, booking.SlotStartsAtUtc })
-            .HasDatabaseName("IX_Bookings_PatientId_SlotStartsAtUtc");
-        modelBuilder.Entity<Booking>()
             .Property(booking => booking.Version).HasDefaultValue(1L).IsConcurrencyToken();
 
         modelBuilder.Entity<BookingEvent>()
             .HasIndex(entry => new { entry.PatientId, entry.Kind, entry.OccurredAtUtc })
             .HasDatabaseName("IX_BookingEvents_PatientId_Kind_OccurredAtUtc");
+        modelBuilder.Entity<BookingEvent>()
+            .HasIndex(entry => entry.OccurredAtUtc)
+            .HasDatabaseName("IX_BookingEvents_OccurredAtUtc");
 
         modelBuilder.Entity<ArchivedBooking>().ToTable("BookingsArchive");
         modelBuilder.Entity<ArchivedBooking>().HasKey(booking => booking.Id);

@@ -141,8 +141,7 @@ namespace ClinicApi.Data.Migrations
 
                     b.HasKey("Id", "SlotStartsAtUtc");
 
-                    b.HasIndex("PatientId", "SlotStartsAtUtc")
-                        .HasDatabaseName("IX_Bookings_PatientId_SlotStartsAtUtc");
+                    b.HasIndex("PatientId");
 
                     b.HasIndex("SlotId", "SlotStartsAtUtc")
                         .IsUnique()
@@ -211,6 +210,9 @@ namespace ClinicApi.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("IX_BookingEvents_OccurredAtUtc");
 
                     b.HasIndex("PatientId", "Kind", "OccurredAtUtc")
                         .HasDatabaseName("IX_BookingEvents_PatientId_Kind_OccurredAtUtc");
