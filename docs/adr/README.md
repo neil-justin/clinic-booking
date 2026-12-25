@@ -24,6 +24,7 @@ record before changing a choice it covers.
 17. [Rate and concurrency limits shared through Redis](0017-rate-and-concurrency-limits.md)
 18. [Booking flood and slot-sniping controls](0018-booking-abuse-controls.md)
 19. [Delivery gates and auth hardening](0019-delivery-gates.md)
+20. [Mutation testing, property tests, and automatic rollback](0020-proof-tests-and-rollback.md)
 10. [Relax agent permissions to config-file protection only](0010-relax-agent-permissions.md)
 
 ## Adding a record
