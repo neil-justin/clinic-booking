@@ -1,5 +1,13 @@
 # Clinicq API alerts runbook
 
+Use this when a Grafana alert fires or a smoke check fails. Start with
+[operations.md](operations.md) for the first-response flow and the runbook index, and
+[alert-hygiene.md](alert-hygiene.md) when changing or auditing these rules.
+
+Alert rules deep-link to the sections below. Keep the heading text stable when renaming one,
+because the GitHub anchors in `observability/alerts.json` are checked by
+`observability/audit_alerts.py`.
+
 ## Clinicq API availability fast burn
 
 Means more than 5% of `/v1` requests returned `5xx` over 5 minutes (burn rate above 10
@@ -40,6 +48,38 @@ Means the external Singapore probe cannot get a valid TLS `200` from
 3. Check Render logs for the latest deploy and confirm the service is listening on `PORT`.
 4. If a deploy broke it, roll back; if the free service slept, confirm whether the check
    frequency is keeping it awake as intended.
+
+## Clinicq API waitlist outbox lag
+
+Means the oldest pending waitlist outbox row has waited more than 60 seconds, so a released
+slot's notification is stuck behind a slow sender, a paused worker, or a poison message.
+
+1. Check the `clinic.outbox.lag` panel and confirm the outbox worker is enabled
+   (`Outbox:Enabled` is not `false`; `Outbox:PollSeconds` defaults to 2).
+2. In Grafana Explore, search the API logs for `Waitlist outbox dispatch failed.` and open
+   one trace by its `TraceId`; compare the `waitlist.notify` span with the notification
+   sender.
+3. Against Neon, inspect pending and dead-letter rows:
+
+   ```sql
+   SELECT "Id", "Attempts", "CreatedAtUtc", "LockedUntilUtc"
+   FROM "OutboxMessages"
+   WHERE "ProcessedAtUtc" IS NULL
+   ORDER BY "CreatedAtUtc"
+   LIMIT 20;
+
+   SELECT "Id", "Attempts", "FailedAtUtc", "LastError"
+   FROM "OutboxDeadLetters"
+   ORDER BY "FailedAtUtc" DESC
+   LIMIT 20;
+   ```
+
+4. Replay a poisoned row by id with a staff token:
+   `POST /v1/outbox/dead-letters/{id}/replay` returns `204` and re-queues it with a fresh
+   attempt count. If rows are pending behind a paused worker or a replica lease, restart the
+   service or wait for `Outbox:LeaseSeconds` (default 30) to expire.
+5. Record the lag, pending count, dead-letter count, and whether any message was lost. Do not
+   copy payloads or error text that contain patient contact details into the incident record.
 
 ## Security or AI incident
 

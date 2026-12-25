@@ -4,7 +4,7 @@ Appointment booking and waitlist for a single clinic. A .NET API, an Angular web
 client and a Flutter Android client, all deployed from a push to `main`.
 
 Status: the API and its deployment path are in place. The web client, the Android
-client and the operational tooling are still being added.
+client and the remaining operational tooling are still being added.
 
 ## What it does
 
@@ -132,6 +132,28 @@ git config core.hooksPath .githooks
 The pre-commit hook runs gitleaks on staged changes; gitleaks uses the local binary
 or the pinned Docker image when Docker is available. Full formatting checks stay in
 CI.
+
+## Operate
+
+Start at [`docs/runbooks/operations.md`](docs/runbooks/operations.md) for the deployed API:
+service map, first response, alert-to-runbook table, rollback, and scripted checks. Supporting
+procedures:
+
+- [`docs/runbooks/alert-hygiene.md`](docs/runbooks/alert-hygiene.md): alert rule audit, record,
+  and Grafana Cloud apply workflow.
+- [`docs/runbooks/chaos-calendar.md`](docs/runbooks/chaos-calendar.md): weekly database-kill and
+  dependency-blackhole drills in `.github/workflows/chaos.yml`.
+- `.github/workflows/observability.yml`: applies the Grafana config from the observability
+  files on `main` (or by manual dispatch) through the `observability` environment.
+
+Run the scripted runbook checks against an environment:
+
+```bash
+python3 scripts/ops.py health --base-url http://localhost:18080
+python3 scripts/ops.py smoke --base-url http://localhost:18080
+python3 scripts/ops.py archive --base-url http://localhost:18080 --token "$STAFF_TOKEN"
+python3 observability/provision.py --dry-run   # SLO and alert hygiene audit, no credentials
+```
 
 ## Also here
 
