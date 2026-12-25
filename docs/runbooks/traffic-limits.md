@@ -65,3 +65,4 @@ dotnet test tests/ClinicApi.IntegrationTests --nologo --filter "FullyQualifiedNa
   that Redis traffic.
 - Rate-limit and concurrency counters are not exported to metrics or dashboards yet.
 - Kong is not deployed; the optional edge limiter is not configured on the live path.
+- The CI load test disables the general API rate limit and concurrency limiter so k6 measures the slot-search path; the limit behavior is covered by the traffic limiter unit and integration tests.

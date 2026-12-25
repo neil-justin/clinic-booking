@@ -529,6 +529,8 @@ jobs:
             -e ConnectionStrings__Clinic='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic;Password=clinic' \
             -e ConnectionStrings__ClinicReadOnly='Host=127.0.0.1;Port=5432;Database=clinic;Username=clinic_reader;Password=clinic_reader' \
             -e Database__MigrateOnStartup=true \
+            -e Traffic__RateLimit__Enabled=false \
+            -e Traffic__Concurrency__Enabled=false \
             -e Auth__SigningKey="$signing_key" \
             "${GHCR_IMAGE}:${GITHUB_SHA}"
           for i in $(seq 1 60); do
